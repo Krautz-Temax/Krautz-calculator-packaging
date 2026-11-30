@@ -85,6 +85,9 @@
                 <button type="button" onclick="switchTab('pack-truck')" id="btn-pack-truck" class="tab-btn px-2.5 py-1.5 text-xs font-medium rounded-lg transition-all text-slate-400 hover:text-white flex items-center gap-1">
                     <i data-lucide="truck" class="w-3.5 h-3.5"></i> <span data-i18n="tabTruck">Truck / ULD</span>
                 </button>
+                <button type="button" onclick="switchTab('pack-calc')" id="btn-pack-calc" class="tab-btn px-2.5 py-1.5 text-xs font-medium rounded-lg transition-all text-slate-400 hover:text-white flex items-center gap-1">
+                    <i data-lucide="calculator" class="w-3.5 h-3.5 text-amber-400"></i> <span data-i18n="tabCalc">Calculator</span>
+                </button>
                 <button type="button" onclick="switchTab('pack-thermal')" id="btn-pack-thermal" class="tab-btn px-2.5 py-1.5 text-xs font-medium rounded-lg transition-all text-slate-400 hover:text-white flex items-center gap-1">
                     <i data-lucide="thermometer-snowflake" class="w-3.5 h-3.5 text-cyan-400"></i> <span data-i18n="tabThermal">ROI & Compare</span>
                 </button>
@@ -778,7 +781,7 @@
                         <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 border-t border-slate-800/80 pt-3 gap-2">
                             <span id="effectiveVolume">Effective Cargo Volume: 960.0 L</span>
                             <span id="unitVolume">Unit Volume: 15.00 L</span>
-                            <span class="text-slate-500 font-medium">Krautz-Temax 3D Thermal & CCRM Engine v8.4</span>
+                            <span class="text-slate-500 font-medium">Krautz-Temax 3D Thermal & CCRM Engine v8.5</span>
                         </div>
                     </div>
 
@@ -1192,7 +1195,84 @@
             </div>
         </section>
 
-        <!-- TAB 6: WAREHOUSE ROI, AIRFREIGHT DIM, ROLL YIELD & SIDE-BY-SIDE GRADE COMPARISON -->
+        <!-- TAB 6: MULTI-METHOD CALCULATOR (THERMAL HEAT, PALLET FIT & FUEL / 100 KM) -->
+        <section id="tab-pack-calc" class="tab-content space-y-6 hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-4 space-y-4 bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
+                    <div class="flex items-center gap-2.5 border-b border-slate-800 pb-3">
+                        <div class="p-2 bg-amber-500/15 rounded-lg border border-amber-500/30 text-amber-400"><i data-lucide="calculator" class="w-5 h-5"></i></div>
+                        <div>
+                            <h2 data-i18n="calcTitle" class="text-sm font-bold text-white">Multi-Method Logistics Calculator</h2>
+                            <p class="text-[11px] text-slate-400">Switch calculation formulas & compare results side-by-side.</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="text-[11px] font-semibold uppercase tracking-wider text-amber-300 block">1. Calculation Method</label>
+                        <select id="calc-method-select" onchange="runMultiMethodCalculator()" class="w-full bg-slate-950 border border-amber-500/40 rounded-xl px-3 py-2 text-xs font-bold text-white">
+                            <option value="thermal_q">Thermal Heat Load (Q = m·c·ΔT & U·A·ΔT)</option>
+                            <option value="pallet_fit">Pallet Fit (Max-Orientations vs. Interlock)</option>
+                            <option value="fuel_100km">Fuel / 100 km (Linear vs. Reefer/Heavy Load)</option>
+                        </select>
+                    </div>
+
+                    <div class="space-y-2.5 pt-2 border-t border-slate-800">
+                        <label class="text-[11px] font-semibold uppercase tracking-wider text-sky-400 block">2. Product & Load Parameters</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="text-[10px] text-slate-400 block mb-1">Unit Weight (kg)</label>
+                                <div class="flex gap-1">
+                                    <button type="button" onclick="setProductUnitWeight(1); runMultiMethodCalculator();" class="flex-1 py-1 text-[10px] font-bold rounded bg-sky-500/20 text-sky-300 border border-sky-500/40">1 kg</button>
+                                    <button type="button" onclick="setProductUnitWeight(2); runMultiMethodCalculator();" class="flex-1 py-1 text-[10px] font-bold rounded bg-slate-800 text-slate-300 border border-slate-700">2 kg</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-slate-400 block mb-1">Order Boxes</label>
+                                <input type="number" id="calc-boxes" value="500" min="1" oninput="syncOrderQtyFromDual(this.value); runMultiMethodCalculator();" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="text-[10px] text-slate-400 block mb-1">ΔT (°C)</label>
+                                <input type="number" id="calc-delta-t" value="25" step="0.5" oninput="runMultiMethodCalculator()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-amber-300">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-slate-400 block mb-1">Transit Hours (h)</label>
+                                <input type="number" id="calc-hours" value="24" min="0.5" step="0.5" oninput="runMultiMethodCalculator()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-cyan-300">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="text-[10px] text-slate-400 block mb-1">Specific Heat c (J/kg·K)</label>
+                                <input type="number" id="calc-cp" value="4186" min="100" oninput="runMultiMethodCalculator()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-emerald-300">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-slate-400 block mb-1">Pallet Tare (kg)</label>
+                                <input type="number" id="calc-tare" value="13.5" min="0" step="0.5" oninput="document.getElementById('palletTareKg').value=this.value; calculateAll(); runMultiMethodCalculator();" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-200">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="runMultiMethodCalculator()" class="w-full py-2.5 bg-krautz-500 hover:bg-krautz-600 text-white text-sm font-semibold rounded-xl transition-all shadow-lg">Calculate All Methods</button>
+                </div>
+
+                <div class="lg:col-span-8 space-y-5">
+                    <div id="calc-kpi-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <div>
+                                <h3 id="calc-active-heading" class="text-sm font-bold text-white">Calculation Method Breakdown</h3>
+                                <p id="calc-active-formula" class="text-[11px] text-cyan-300 font-mono">Formula & step-by-step values</p>
+                            </div>
+                        </div>
+                        <div id="calc-method-cards" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+                        <div id="calc-method-notes" class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 space-y-1"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 7: WAREHOUSE ROI, AIRFREIGHT DIM, ROLL YIELD & SIDE-BY-SIDE GRADE COMPARISON -->
         <section id="tab-pack-thermal" class="tab-content space-y-6 hidden">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div class="lg:col-span-4 space-y-4">
@@ -1288,7 +1368,7 @@
         <div>© 2026 Krautz-Temax NV. All rights reserved. CCRM Cold Chain Risk Management & 3D Thermal Packaging Technology.</div>
         <div>Visit our official website at <a href="https://krautz.org/" target="_blank" class="text-blue-500 hover:text-blue-400 underline font-medium">krautz.org</a>.</div>
     </footer>
-    <!-- JavaScript Application: Part 2 (Flush TEMAX Docking Bay, Hinged Rear Doors, Contoured Thermo King Reefer, Tri-Axle Wheels, 1.80m Human Scale, 1kg/2kg Product Presets, Weight Distribution Bias, Gas/Diesel L/100km Calculator, 13.5kg Default Pallet Tare & Crash-Proof Single Render Loop) -->
+    <!-- JavaScript Application: Part 2 (Multi-Method Calculator Tab, Flush TEMAX Docking Bay, Hinged Rear Doors, Contoured Thermo King Reefer, Tri-Axle Wheels, 1.80m Human Scale, 1kg/2kg Product Presets, Weight Distribution Bias, Gas/Diesel L/100km Calculator, 13.5kg Default Pallet Tare & Crash-Proof Single Render Loop) -->
     <script>
         (function preventUnwantedAutoRefresh() {
             document.querySelectorAll('meta[http-equiv="refresh" i]').forEach(el => el.remove());
@@ -1319,6 +1399,8 @@
             if (!Number.isFinite(num)) return;
             const input = document.getElementById('palletTareKg');
             if (input) input.value = num.toFixed(1);
+            const calcTare = document.getElementById('calc-tare');
+            if (calcTare) calcTare.value = num.toFixed(1);
             calculateAll();
         }
 
@@ -1400,15 +1482,21 @@
 
         function syncOrderQtyFromDual(val) {
             const q = Math.max(1, parseInt(val) || 1);
+            const dualInput = document.getElementById('orderTotalQty');
             const trInput = document.getElementById('tr-order-boxes');
+            const calcInput = document.getElementById('calc-boxes');
+            if (dualInput && parseInt(dualInput.value) !== q) dualInput.value = q;
             if (trInput && parseInt(trInput.value) !== q) trInput.value = q;
+            if (calcInput && parseInt(calcInput.value) !== q) calcInput.value = q;
             calculateAll();
         }
 
         function syncOrderQtyFromTruck(val) {
             const q = Math.max(1, parseInt(val) || 1);
             const dualInput = document.getElementById('orderTotalQty');
+            const calcInput = document.getElementById('calc-boxes');
             if (dualInput && parseInt(dualInput.value) !== q) dualInput.value = q;
+            if (calcInput && parseInt(calcInput.value) !== q) calcInput.value = q;
             calculateAll();
         }
 
@@ -1442,6 +1530,7 @@
                 tabSphere: 'Spherical 3D',
                 tabIrregular: 'Irregular Scan',
                 tabTruck: 'Truck / ULD',
+                tabCalc: 'Calculator',
                 tabThermal: 'ROI & Compare',
                 btnShare: 'Form Link',
                 btnSpec: 'Spec PDF',
@@ -1489,6 +1578,7 @@
                 sphereTitle: 'Spherical Density 3D Engine',
                 irrTitle: 'Irregular Object Scan 3D',
                 truckTitle: 'Reefer Trailer, TEMAX Dock & ULD 3D',
+                calcTitle: 'Multi-Method Logistics Calculator',
                 lblLength: 'Length (X)',
                 lblWidth: 'Width (Z)',
                 lblHeight: 'Height (Y)',
@@ -1533,6 +1623,7 @@
                 tabSphere: 'Bollen 3D',
                 tabIrregular: 'Onregelmatige Scan',
                 tabTruck: 'Vrachtwagen / ULD',
+                tabCalc: 'Calculator',
                 tabThermal: 'ROI & Vergelijk',
                 btnShare: 'Formulier Link',
                 btnSpec: 'Spec PDF',
@@ -1580,6 +1671,7 @@
                 sphereTitle: 'Bollen Stapeldichtheid 3D',
                 irrTitle: 'Onregelmatige 3D Objectscan',
                 truckTitle: 'Koeltrailer, TEMAX Dock & ULD 3D',
+                calcTitle: 'Multi-Methode Logistieke Calculator',
                 lblLength: 'Lengte (X)',
                 lblWidth: 'Breedte (Z)',
                 lblHeight: 'Hoogte (Y)',
@@ -1624,6 +1716,7 @@
                 tabSphere: 'Kugeldichte 3D',
                 tabIrregular: 'Unregelmäßiger Scan',
                 tabTruck: 'LKW / Luftfracht ULD',
+                tabCalc: 'Rechner',
                 tabThermal: 'ROI & Vergleich',
                 btnShare: 'Formular-Link',
                 btnSpec: 'Spec PDF',
@@ -1671,6 +1764,7 @@
                 sphereTitle: 'Kugeldichte 3D-Engine',
                 irrTitle: 'Unregelmäßiger 3D-Objektscan',
                 truckTitle: 'Kühltrailer, TEMAX Dock & ULD 3D',
+                calcTitle: 'Multi-Methoden Logistikrechner',
                 lblLength: 'Länge (X)',
                 lblWidth: 'Breite (Z)',
                 lblHeight: 'Höhe (Y)',
@@ -1715,6 +1809,7 @@
                 tabSphere: 'Densité Sphérique',
                 tabIrregular: 'Scan Irrégulier',
                 tabTruck: 'Camion / ULD Avion',
+                tabCalc: 'Calculateur',
                 tabThermal: 'ROI & Comparer',
                 btnShare: 'Lien Formulaire',
                 btnSpec: 'Fiche PDF',
@@ -1762,6 +1857,7 @@
                 sphereTitle: 'Moteur 3D Densité Sphérique',
                 irrTitle: 'Scan 3D Objet Irrégulier',
                 truckTitle: 'Remorque Frigo, Quai TEMAX & ULD 3D',
+                calcTitle: 'Calculateur Logistique Multi-Méthodes',
                 lblLength: 'Longueur (X)',
                 lblWidth: 'Largeur (Z)',
                 lblHeight: 'Hauteur (Y)',
@@ -1925,10 +2021,14 @@
                 updateUnitWeightButtonStyles(parseFloat(cfg.wt) || 1);
             }
             if (cfg.mp) document.getElementById('maxPayload').value = cfg.mp;
-            if (cfg.pt !== undefined && document.getElementById('palletTareKg')) document.getElementById('palletTareKg').value = cfg.pt;
+            if (cfg.pt !== undefined) {
+                if (document.getElementById('palletTareKg')) document.getElementById('palletTareKg').value = cfg.pt;
+                if (document.getElementById('calc-tare')) document.getElementById('calc-tare').value = cfg.pt;
+            }
             if (cfg.qty) {
                 document.getElementById('orderTotalQty').value = cfg.qty;
                 if (document.getElementById('tr-order-boxes')) document.getElementById('tr-order-boxes').value = cfg.qty;
+                if (document.getElementById('calc-boxes')) document.getElementById('calc-boxes').value = cfg.qty;
             }
             if (cfg.pv && document.getElementById('palletViewSelector')) document.getElementById('palletViewSelector').value = cfg.pv;
             if (cfg.tg) document.getElementById('temaxThermalGrade').value = cfg.tg;
@@ -1950,7 +2050,10 @@
                 if (cfg.ccrm.st !== undefined) document.getElementById('ccrm-start-temp').value = cfg.ccrm.st;
                 if (cfg.ccrm.mn !== undefined) document.getElementById('ccrm-min-temp').value = cfg.ccrm.mn;
                 if (cfg.ccrm.mx !== undefined) document.getElementById('ccrm-max-temp').value = cfg.ccrm.mx;
-                if (cfg.ccrm.cp !== undefined) document.getElementById('ccrm-cp').value = cfg.ccrm.cp;
+                if (cfg.ccrm.cp !== undefined) {
+                    document.getElementById('ccrm-cp').value = cfg.ccrm.cp;
+                    if (document.getElementById('calc-cp')) document.getElementById('calc-cp').value = cfg.ccrm.cp;
+                }
                 if (cfg.ccrm.envMode) setCcrmEnvMode(cfg.ccrm.envMode);
                 if (Array.isArray(cfg.ccrm.steps10)) {
                     cfg.ccrm.steps10.forEach((st, idx) => {
@@ -2096,7 +2199,9 @@
         function applyProductCpPreset(val) {
             if (val !== 'custom') {
                 document.getElementById('ccrm-cp').value = val;
+                if (document.getElementById('calc-cp')) document.getElementById('calc-cp').value = val;
                 calculateCcrmEngine();
+                runMultiMethodCalculator();
             }
         }
 
@@ -2775,7 +2880,7 @@
                 palletBtn.className = "px-2.5 py-2 rounded-xl text-xs font-semibold border transition flex flex-col items-center justify-center gap-0.5 bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200";
             }
 
-            if (key === 'dual') { calculateDualBoxAndVisualizer(); calculateTruckLoad(); calculateThermalAndRoi(); }
+            if (key === 'dual') { calculateDualBoxAndVisualizer(); calculateTruckLoad(); calculateThermalAndRoi(); runMultiMethodCalculator(); }
             if (key === 'puzzle') calculatePuzzle();
             if (key === 'sphere') calculateSpheres();
             if (key === 'irr') calculateIrregular();
@@ -2794,6 +2899,7 @@
                 colBtn.className = "px-3 py-2 rounded-xl text-xs font-semibold border transition flex flex-col items-center justify-center gap-0.5 bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200";
             }
             calculateDualBoxAndVisualizer();
+            runMultiMethodCalculator();
         }
 
         function setSpherePattern(pattern) {
@@ -3579,6 +3685,7 @@
                 if (tabId === 'pack-sphere') resetCamera('sphere');
                 if (tabId === 'pack-irregular') resetCamera('irr');
                 if (tabId === 'pack-truck') { calculateTruckLoad(); resetCamera('truck'); }
+                if (tabId === 'pack-calc') runMultiMethodCalculator();
                 if (tabId === 'pack-thermal') calculateThermalAndRoi();
             }, 30);
         }
@@ -4381,6 +4488,9 @@
             if (document.getElementById('orderTotalQty') && parseInt(document.getElementById('orderTotalQty').value) !== orderTotalQty) {
                 document.getElementById('orderTotalQty').value = orderTotalQty;
             }
+            if (document.getElementById('calc-boxes') && parseInt(document.getElementById('calc-boxes').value) !== orderTotalQty) {
+                document.getElementById('calc-boxes').value = orderTotalQty;
+            }
 
             const fullPalletsOrder = Math.floor(orderTotalQty / unitsPerPallet);
             const remainderUnitsOrder = orderTotalQty % unitsPerPallet;
@@ -4537,7 +4647,7 @@
                 container: { l: TL, w: TW, h: TH },
                 pallets,
                 cog: { x: cogX, frontPct: frontSharePct, rearPct: rearSharePct, balanced: isBalanced },
-                fuel: { fuelLabel, fuelLitersPer100Km, routeKm, totalTripFuelLiters },
+                fuel: { fuelLabel, fuelLitersPer100Km, routeKm, totalTripFuelLiters, baseFuel100, fuelPer10t, totalFleetKg },
                 boxSpec: {
                     l: dualSum.IL || 30,
                     w: dualSum.IW || 20,
@@ -4549,6 +4659,102 @@
                     : null
             };
             updateTruck3DScene();
+        }
+
+        function runMultiMethodCalculator() {
+            const kpiEl = document.getElementById('calc-kpi-grid');
+            const headEl = document.getElementById('calc-active-heading');
+            const formEl = document.getElementById('calc-active-formula');
+            const cardsEl = document.getElementById('calc-method-cards');
+            const notesEl = document.getElementById('calc-method-notes');
+            if (!kpiEl || !cardsEl) return;
+
+            const method = document.getElementById('calc-method-select')?.value || 'thermal_q';
+            const boxes = Math.max(1, parseInt(document.getElementById('calc-boxes')?.value) || 500);
+            const deltaT = parseFloat(document.getElementById('calc-delta-t')?.value) ?? 25;
+            const hours = Math.max(0.5, parseFloat(document.getElementById('calc-hours')?.value) || 24);
+            const cp = Math.max(100, parseFloat(document.getElementById('calc-cp')?.value) || 4186);
+            const tareKg = Math.max(0, parseFloat(document.getElementById('calc-tare')?.value) ?? getPalletTareKg());
+
+            const dualSum = packedState.dual.summary || {};
+            const trData = packedState.truck || {};
+            const unitWt = dualSum.unitWeightKg ?? 1;
+            const netOrderKg = boxes * unitWt;
+            const unitsPerPlt = Math.max(1, dualSum.unitsOnPallet || 64);
+            const totalPlts = Math.ceil(boxes / unitsPerPlt);
+            const grossOrderKg = netOrderKg + totalPlts * tareKg;
+
+            const L = dualSum.CL || 120;
+            const W = dualSum.CW || 80;
+            const H = dualSum.CH || 100;
+            const surfaceM2 = 2 * ((L * W + L * H + W * H) / 10000);
+            const rVal = THERMAL_SPECS[dualSum.thermalKey || 'temax4000']?.rValue || 3.4;
+            const uVal = 1 / rVal;
+
+            if (method === 'thermal_q') {
+                const sensibleKj = (netOrderKg * cp * Math.abs(deltaT)) / 1000;
+                const sensibleKwh = sensibleKj / 3600;
+                const fluxWattsOnePallet = uVal * surfaceM2 * Math.abs(deltaT);
+                const fluxKjAllPallets = (fluxWattsOnePallet * totalPlts * hours * 3.6);
+                const pcmKgNeeded = Math.ceil(fluxKjAllPallets / 210);
+
+                kpiEl.innerHTML = `
+                    <div class="bg-slate-900 p-4 rounded-xl border border-slate-800"><span class="text-[11px] text-slate-400 block">Sensible Heat (Q)</span><span class="text-xl font-bold text-amber-400">${Math.round(sensibleKj).toLocaleString()} kJ</span><span class="text-[10px] text-slate-500 block">${sensibleKwh.toFixed(1)} kWh</span></div>
+                    <div class="bg-slate-900 p-4 rounded-xl border border-slate-800"><span class="text-[11px] text-slate-400 block">Barrier Heat Flux</span><span class="text-xl font-bold text-cyan-400">${fluxWattsOnePallet.toFixed(1)} W</span><span class="text-[10px] text-slate-500 block">R-${rVal.toFixed(2)} / pallet</span></div>
+                    <div class="bg-slate-900 p-4 rounded-xl border border-slate-800"><span class="text-[11px] text-slate-400 block">${hours}h Infiltration</span><span class="text-xl font-bold text-sky-400">${Math.round(fluxKjAllPallets).toLocaleString()} kJ</span><span class="text-[10px] text-slate-500 block">Across ${totalPlts} pallets</span></div>
+                    <div class="bg-slate-900 p-4 rounded-xl border border-slate-800"><span class="text-[11px] text-slate-400 block">Est. PCM Buffer</span><span class="text-xl font-bold text-emerald-400">${pcmKgNeeded} kg</span><span class="text-[10px] text-slate-500 block">@ 210 kJ/kg latent</span></div>
+                `;
+                if (headEl) headEl.innerText = 'Thermal Heat Load & Barrier Methods';
+                if (formEl) formEl.innerText = 'Method A: Q = m · c · ΔT  |  Method B: Q_flux = (1 / R) · A · ΔT · t';
+                cardsEl.innerHTML = `
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-amber-500/30 space-y-1"><span class="text-[11px] font-bold text-amber-300 block">1. Product Thermal Mass</span><div class="text-base font-extrabold text-white">${Math.round(sensibleKj).toLocaleString()} kJ</div><p class="text-[11px] text-slate-400">${netOrderKg.toLocaleString()} kg × ${cp} J/kg·K × ${Math.abs(deltaT)}°C</p></div>
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-cyan-500/30 space-y-1"><span class="text-[11px] font-bold text-cyan-300 block">2. Insulated Barrier Loss</span><div class="text-base font-extrabold text-white">${Math.round(fluxKjAllPallets).toLocaleString()} kJ</div><p class="text-[11px] text-slate-400">${totalPlts} pallets × ${surfaceM2.toFixed(2)} m² × U=${uVal.toFixed(2)} W/m²K</p></div>
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-emerald-500/30 space-y-1"><span class="text-[11px] font-bold text-emerald-300 block">3. PCM Phase-Change Reserve</span><div class="text-base font-extrabold text-white">${pcmKgNeeded} kg PCM</div><p class="text-[11px] text-slate-400">Latent heat absorption at 210 kJ/kg</p></div>
+                `;
+                if (notesEl) notesEl.innerHTML = `<div><strong class="text-cyan-300">Note:</strong> Lowering ΔT or upgrading to <strong>Temax-4000 (R-3.40)</strong> cuts conductive infiltration across your ${hours}h transit window.</div>`;
+            } else if (method === 'pallet_fit') {
+                const maxPayload = dualSum.maxPayloadKg || 1000;
+                const weightCapUnits = unitWt > 0 ? Math.max(1, Math.floor((maxPayload - tareKg) / unitWt)) : unitsPerPlt;
+                const fullPltGross = unitsPerPlt * unitWt + tareKg;
+                const trucksEst = Math.max(1, Math.ceil(totalPlts / 33));
+
+                kpiEl.innerHTML = `
+                    <div class="bg-slate-900 p-4 rounded-xl border border-slate-800"><span class="text-[11px] text-slate-400 block">Units / Pallet</span><span class="text-xl font-bold text-krautz-400">${unitsPerPlt}</span><span class="text-[10px] text-slate-500 block">Weight cap: ${weightCapUnits}</span></div>
+                    <div class="bg-slate-900 p-4 rounded-xl border border-slate-800"><span class="text-[11px] text-slate-400 block">Total Pallets</span><span class="text-xl font-bold text-emerald-400">${totalPlts}</span><span class="text-[10px] text-slate-500 block">For ${boxes.toLocaleString()} boxes</span></div>
+                    <div class="bg-slate-900 p-4 rounded-xl border border-slate-800"><span class="text-[11px] text-slate-400 block">Full Pallet Gross</span><span class="text-xl font-bold text-amber-400">${fullPltGross.toFixed(1)} kg</span><span class="text-[10px] text-slate-500 block">Incl. ${tareKg.toFixed(1)} kg tare</span></div>
+                    <div class="bg-slate-900 p-4 rounded-xl border border-slate-800"><span class="text-[11px] text-slate-400 block">Order Gross Mass</span><span class="text-xl font-bold text-sky-400">${Math.round(grossOrderKg).toLocaleString()} kg</span><span class="text-[10px] text-slate-500 block">~${trucksEst} Euro-trailer(s)</span></div>
+                `;
+                if (headEl) headEl.innerText = 'Palletization & Payload Capping Methods';
+                if (formEl) formEl.innerText = 'Method A: Geometric 6-Orientation Fit  |  Method B: Payload-Capped Fit ((MaxKg - Tare) / UnitKg)';
+                cardsEl.innerHTML = `
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-sky-500/30 space-y-1"><span class="text-[11px] font-bold text-sky-300 block">1. Geometric Volume Fit</span><div class="text-base font-extrabold text-white">${unitsPerPlt} boxes / pallet</div><p class="text-[11px] text-slate-400">Fill efficiency: ${dualSum.efficiency || '100.0'}%</p></div>
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-amber-500/30 space-y-1"><span class="text-[11px] font-bold text-amber-300 block">2. Payload Weight Limit</span><div class="text-base font-extrabold text-white">${weightCapUnits} boxes max</div><p class="text-[11px] text-slate-400">${maxPayload} kg limit minus ${tareKg.toFixed(1)} kg pallet</p></div>
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-emerald-500/30 space-y-1"><span class="text-[11px] font-bold text-emerald-300 block">3. Total Order Pallets</span><div class="text-base font-extrabold text-white">${totalPlts} pallets</div><p class="text-[11px] text-slate-400">Net ${netOrderKg.toLocaleString()} kg + ${(totalPlts * tareKg).toFixed(1)} kg wood tare</p></div>
+                `;
+                if (notesEl) notesEl.innerHTML = `<div><strong class="text-amber-300">Note:</strong> Switching between <strong>1 kg</strong> and <strong>2 kg</strong> unit weights doubles net cargo mass while keeping your <strong>${tareKg.toFixed(1)} kg</strong> pallet tare constant.</div>`;
+            } else {
+                const fuel = trData.fuel || { fuelLabel: 'Diesel', baseFuel100: 24.0, fuelPer10t: 1.8, routeKm: 100 };
+                const tons = grossOrderKg / 1000;
+                const standardL100 = fuel.baseFuel100 + (tons / 10) * fuel.fuelPer10t;
+                const reeferL100 = standardL100 + 3.2; // Thermo King reefer compressor draw (~3.2 L/100km)
+                const tripStandard = standardL100 * (fuel.routeKm / 100);
+                const tripReefer = reeferL100 * (fuel.routeKm / 100);
+
+                kpiEl.innerHTML = `
+                    <div class="bg-slate-900 p-4 rounded-xl border border-slate-800"><span class="text-[11px] text-slate-400 block">Standard ${fuel.fuelLabel} / 100km</span><span class="text-xl font-bold text-emerald-400">${standardL100.toFixed(1)} L</span><span class="text-[10px] text-slate-500 block">${tons.toFixed(2)} t gross load</span></div>
+                    <div class="bg-slate-900 p-4 rounded-xl border border-slate-800"><span class="text-[11px] text-slate-400 block">Active Reefer / 100km</span><span class="text-xl font-bold text-cyan-400">${reeferL100.toFixed(1)} L</span><span class="text-[10px] text-slate-500 block">+3.2 L Thermo King draw</span></div>
+                    <div class="bg-slate-900 p-4 rounded-xl border border-slate-800"><span class="text-[11px] text-slate-400 block">Passive Temax Saving</span><span class="text-xl font-bold text-amber-400">-3.2 L/100km</span><span class="text-[10px] text-slate-500 block">No active diesel reefer</span></div>
+                    <div class="bg-slate-900 p-4 rounded-xl border border-slate-800"><span class="text-[11px] text-slate-400 block">Trip Fuel (${fuel.routeKm} km)</span><span class="text-xl font-bold text-sky-400">${tripStandard.toFixed(1)} L</span><span class="text-[10px] text-slate-500 block">vs ${tripReefer.toFixed(1)} L active reefer</span></div>
+                `;
+                if (headEl) headEl.innerText = 'Fuel Burn per 100 km: Passive Temax Dry Van vs. Active Reefer';
+                if (formEl) formEl.innerText = 'Method A: Base + (Tons/10)·k  |  Method B: Active Thermo King Compressor (+3.2 L/100 km)';
+                cardsEl.innerHTML = `
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-emerald-500/30 space-y-1"><span class="text-[11px] font-bold text-emerald-300 block">1. Temax Passive Dry-Trailer</span><div class="text-base font-extrabold text-white">${standardL100.toFixed(1)} L / 100 km</div><p class="text-[11px] text-slate-400">Zero refrigeration fuel burn</p></div>
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-cyan-500/30 space-y-1"><span class="text-[11px] font-bold text-cyan-300 block">2. Active Reefer Trailer</span><div class="text-base font-extrabold text-white">${reeferL100.toFixed(1)} L / 100 km</div><p class="text-[11px] text-slate-400">Includes ~3.2 L/100 km reefer unit</p></div>
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-amber-500/30 space-y-1"><span class="text-[11px] font-bold text-amber-300 block">3. Axle Balance Split</span><div class="text-base font-extrabold text-white">${trData.cog?.frontPct ?? 50}%F / ${trData.cog?.rearPct ?? 50}%R</div><p class="text-[11px] text-slate-400">From Truck / ULD bias setting</p></div>
+                `;
+                if (notesEl) notesEl.innerHTML = `<div><strong class="text-emerald-300">Note:</strong> Using passive <strong>Krautz-Temax</strong> thermal blankets inside a standard trailer saves ~<strong>3.2 L / 100 km</strong> of reefer diesel compared to running an active refrigeration unit.</div>`;
+            }
         }
 
         function buildHumanContour180cm() {
@@ -4603,13 +4809,11 @@
             const chassisThick = 14;
             const chassisY = 92;
 
-            // Steel I-beam chassis & insulated floor deck
             const deckGeo = new THREE.BoxGeometry(TL + 12, chassisThick, TW + 8);
             const deckMesh = new THREE.Mesh(deckGeo, chassisMat);
             deckMesh.position.set(0, chassisY - chassisThick / 2, 0);
             group.add(deckMesh);
 
-            // Side underrun guards on both sides
             const skirtGeo = new THREE.BoxGeometry(TL * 0.62, 16, 4);
             [-TW / 2 - 4, TW / 2 + 4].forEach(sz => {
                 const skirtMesh = new THREE.Mesh(skirtGeo, trailerWhiteMat);
@@ -4617,7 +4821,6 @@
                 group.add(skirtMesh);
             });
 
-            // Tri-axle wheels & dual-look rims tucked cleanly beneath rear half of trailer
             const wheelRadius = 46;
             const tireWidth = 28;
             const axleXs = [TL * 0.08, TL * 0.19, TL * 0.30];
@@ -4640,7 +4843,6 @@
                 });
             });
 
-            // Front landing gear support legs near nose (-X)
             const legGeo = new THREE.BoxGeometry(12, chassisY - chassisThick, 12);
             [-TW / 2 + 22, TW / 2 - 22].forEach(lz => {
                 const leg = new THREE.Mesh(legGeo, chassisMat);
@@ -4648,7 +4850,6 @@
                 group.add(leg);
             });
 
-            // Nose-mounted Thermo King refrigeration unit + overhead ceiling air chute
             if (showReefer) {
                 const tkGroup = new THREE.Group();
                 const tkH = Math.min(182, TH * 0.68);
@@ -4658,7 +4859,6 @@
                 tkBody.add(new THREE.LineSegments(new THREE.EdgesGeometry(tkBodyGeo), new THREE.LineBasicMaterial({ color: 0x0284c7 })));
                 tkGroup.add(tkBody);
 
-                // Recessed condenser grille & control panel
                 const grilleGeo = new THREE.BoxGeometry(4, tkH * 0.44, tkW * 0.64);
                 const grille = new THREE.Mesh(grilleGeo, new THREE.MeshLambertMaterial({ color: 0x0f172a }));
                 grille.position.set(-24, 6, 0);
@@ -4671,14 +4871,12 @@
                 tkGroup.position.set(-TL / 2 - 23, chassisY + TH * 0.56, 0);
                 group.add(tkGroup);
 
-                // Internal ceiling evaporator air duct running inside top of trailer
                 const ductGeo = new THREE.BoxGeometry(TL * 0.88, 12, 36);
                 const duct = new THREE.Mesh(ductGeo, new THREE.MeshLambertMaterial({ color: 0x94a3b8 }));
                 duct.position.set(-TL * 0.04, chassisY + TH - 6, 0);
                 group.add(duct);
             }
 
-            // Insulated / PVC batch walls & thermal side shell (cleanly bounded to trailer envelope)
             if (showPvcWalls) {
                 const pvcMat = new THREE.MeshPhongMaterial({
                     color: 0x22d3ee,
@@ -4693,7 +4891,6 @@
                     opacity: 0.36
                 });
 
-                // Front bulkhead + far-side insulated wall + roof panel
                 const frontWall = new THREE.Mesh(new THREE.BoxGeometry(8, TH, TW), pvcMat);
                 frontWall.position.set(-TL / 2 + 4, chassisY + TH / 2, 0);
                 group.add(frontWall);
@@ -4706,7 +4903,6 @@
                 roofShell.position.set(0, chassisY + TH - 3, 0);
                 group.add(roofShell);
 
-                // Mid-trailer PVC batch divider curtain/wall
                 const batchWallGeo = new THREE.BoxGeometry(4, TH - 14, TW - 8);
                 const batchWall = new THREE.Mesh(batchWallGeo, batchPartitionMat);
                 batchWall.add(new THREE.LineSegments(new THREE.EdgesGeometry(batchWallGeo), new THREE.LineBasicMaterial({ color: 0x38bdf8 })));
@@ -4714,7 +4910,6 @@
                 group.add(batchWall);
             }
 
-            // Rear barn doors hinged cleanly onto rear trailer pillars (+X tail)
             const doorW = TW / 2 - 2;
             const doorH = TH - 4;
             const doorGeo = new THREE.BoxGeometry(5, doorH, doorW);
@@ -4745,7 +4940,6 @@
             rightDoorPivot.rotation.y = 0.35;
             group.add(rightDoorPivot);
 
-            // Docking bay portal snapped flush against the rear of the trailer with "TEMAX" header on top
             if (showDock) {
                 const dockGroup = new THREE.Group();
                 const dockX = TL / 2 + 24;
@@ -4759,7 +4953,6 @@
                 const wallEdgeMat = new THREE.LineBasicMaterial({ color: 0x38bdf8 });
                 const sealPadMat = new THREE.MeshLambertMaterial({ color: 0x0f172a });
 
-                // Left & right warehouse dock pillars flanking the trailer rear
                 [-portalW / 2 - sidePillarW / 2, portalW / 2 + sidePillarW / 2].forEach(pz => {
                     const pillarGeo = new THREE.BoxGeometry(26, dockH, sidePillarW);
                     const pillar = new THREE.Mesh(pillarGeo, wallMat);
@@ -4768,7 +4961,6 @@
                     dockGroup.add(pillar);
                 });
 
-                // Lower dock leveler wall below trailer bed
                 const baseWallH = chassisY - 4;
                 const baseWallGeo = new THREE.BoxGeometry(26, baseWallH, portalW);
                 const baseWall = new THREE.Mesh(baseWallGeo, wallMat);
@@ -4776,7 +4968,6 @@
                 baseWall.position.set(dockX, baseWallH / 2, 0);
                 dockGroup.add(baseWall);
 
-                // Top header lintel above trailer roof holding the "TEMAX" sign
                 const lintelY = chassisY + portalH - 8;
                 const lintelH = Math.max(44, dockH - lintelY);
                 const lintelGeo = new THREE.BoxGeometry(28, lintelH, dockW);
@@ -4785,7 +4976,6 @@
                 lintel.position.set(dockX, lintelY + lintelH / 2, 0);
                 dockGroup.add(lintel);
 
-                // Foam dock shelter seal cushions hugging the trailer rear frame
                 const sideSealGeo = new THREE.BoxGeometry(16, portalH, 10);
                 [-portalW / 2 + 5, portalW / 2 - 5].forEach(sz => {
                     const seal = new THREE.Mesh(sideSealGeo, sealPadMat);
@@ -4797,7 +4987,6 @@
                 topSeal.position.set(TL / 2 + 8, chassisY + TH + 4, 0);
                 dockGroup.add(topSeal);
 
-                // Heavy-duty rubber dock bumpers at chassis level
                 const bumperGeo = new THREE.BoxGeometry(12, 42, 20);
                 [-TW / 2 + 12, TW / 2 - 12].forEach(bz => {
                     const bump = new THREE.Mesh(bumperGeo, sealPadMat);
@@ -4805,7 +4994,6 @@
                     dockGroup.add(bump);
                 });
 
-                // Prominent "TEMAX" header banner on top of the docking bay
                 const temaxSign = createLabelSprite('TEMAX', '#38bdf8', 1.75);
                 temaxSign.position.set(dockX - 16, lintelY + lintelH / 2 + 4, 0);
                 dockGroup.add(temaxSign);
@@ -4813,7 +5001,6 @@
                 group.add(dockGroup);
             }
 
-            // 1.80 m human contour standing in front of the last pallet for clear scale comparison
             if (showPerson) {
                 const person = buildHumanContour180cm();
                 const px = lastPalletPos
@@ -5251,6 +5438,7 @@
             calculateIrregular();
             calculateTruckLoad();
             calculateThermalAndRoi();
+            runMultiMethodCalculator();
             updateSop3DScene();
         }
 
