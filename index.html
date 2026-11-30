@@ -624,9 +624,10 @@
                             </div>
                             <div class="grid grid-cols-2 gap-2">
                                 <input type="number" id="orderTotalQty" value="500" min="1" oninput="calculateAll()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-semibold text-sm focus:outline-none focus:border-emerald-500 transition">
-                                <select id="palletViewSelector" onchange="calculateDualBoxAndVisualizer()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-200 focus:outline-none focus:border-krautz-500">
-                                    <option value="full">View: Full Pallet</option>
+                                <select id="palletViewSelector" onchange="calculateDualBoxAndVisualizer(); resetCamera('dual');" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-200 focus:outline-none focus:border-krautz-500">
+                                    <option value="full">View: 1 Full Pallet</option>
                                     <option value="partial">View: Partial Remainder</option>
+                                    <option value="all">View: All Pallets Needed</option>
                                 </select>
                             </div>
                         </div>
@@ -695,10 +696,13 @@
                                 <span class="text-krautz-400 text-lg">🧊</span>
                                 <div>
                                     <h2 data-i18n="viewportTitle" class="text-sm font-semibold text-white tracking-wide">3D Perspective & Cross-Section</h2>
-                                    <p class="text-[11px] text-slate-400">Drag to rotate • Scroll to zoom • Right-drag to pan</p>
+                                    <p id="dualViewportSubtext" class="text-[11px] text-slate-400">Drag to rotate • Scroll to zoom • Right-drag to pan</p>
                                 </div>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" id="showAllPalletsBtn" onclick="toggleShowAllPallets()" class="px-2.5 py-1.5 bg-emerald-600/20 hover:bg-emerald-600/35 text-xs text-emerald-300 font-semibold rounded-lg border border-emerald-500/40 transition flex items-center gap-1">
+                                    <i data-lucide="layers" class="w-3.5 h-3.5"></i> <span id="showAllPalletsLabel">Show All Pallets</span>
+                                </button>
                                 <button type="button" onclick="switchTab('pack-ccrm')" class="px-2.5 py-1.5 bg-cyan-500/20 hover:bg-cyan-500/30 text-xs text-cyan-300 font-medium rounded-lg border border-cyan-500/40 transition flex items-center gap-1">
                                     <i data-lucide="file-check-2" class="w-3.5 h-3.5"></i> CCRM & 2-Flap SOP →
                                 </button>
@@ -753,7 +757,7 @@
                         <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 border-t border-slate-800/80 pt-3 gap-2">
                             <span id="effectiveVolume">Effective Cargo Volume: 960.0 L</span>
                             <span id="unitVolume">Unit Volume: 15.00 L</span>
-                            <span class="text-slate-500 font-medium">Krautz-Temax 3D Thermal & CCRM Engine v8.0</span>
+                            <span class="text-slate-500 font-medium">Krautz-Temax 3D Thermal & CCRM Engine v8.1</span>
                         </div>
                     </div>
 
@@ -1139,7 +1143,7 @@
         <div>© 2026 Krautz-Temax NV. All rights reserved. CCRM Cold Chain Risk Management & 3D Thermal Packaging Technology.</div>
         <div>Visit our official website at <a href="https://krautz.org/" target="_blank" class="text-blue-500 hover:text-blue-400 underline font-medium">krautz.org</a>.</div>
     </footer>
-    <!-- JavaScript Application: Part 2 (Crash-Proof Single Render Loop, Anchored 3D Dims, Symmetric Stack Centering, Anti-Refresh Guards, CCRM Engine, PCM Estimator, Roll Offcut, JSON Backup/Restore & Movable 3D 5-Step SOP) -->
+    <!-- JavaScript Application: Part 2 (Show All Pallets 3D Grid Mode, Crash-Proof Single Render Loop, Anchored 3D Dims, Symmetric Stack Centering, Anti-Refresh Guards, CCRM Engine, PCM Estimator, Roll Offcut, JSON Backup/Restore & Movable 3D 5-Step SOP) -->
     <script>
         (function preventUnwantedAutoRefresh() {
             document.querySelectorAll('meta[http-equiv="refresh" i]').forEach(el => el.remove());
@@ -1157,6 +1161,7 @@
         const CORNER_WING = 5.5;
         const BLANKET_OVERLAP_CM = 15;
         const MAX_RENDERED_ITEMS = 800;
+        const MAX_RENDERED_PALLETS_MULTI = 60;
 
         const STANDARD_ROLLS = {
             '1.25x12.5': { id: '1.25x12.5', label: '1.25 m × 12.5 m', widthM: 1.25, lengthM: 12.5, areaM2: 15.625 },
@@ -1573,7 +1578,7 @@
         const viewers = {};
         const packedState = {
             ccrm:    { L: 120, W: 80, H: 100, startTemp: 5, minTemp: 2, maxTemp: 8, timeline: [{ hr: 0, amb: 20, core: 5 }, { hr: 4, amb: 35, core: 6.2 }, { hr: 12, amb: 16, core: 6.8 }, { hr: 19, amb: 26, core: 7.1 }], allSims: [] },
-            dual:    { container: { l: 120, w: 80, h: 100 }, items: [], sheetYs: [], thermal: null, summary: {} },
+            dual:    { container: { l: 120, w: 80, h: 100 }, items: [], sheetYs: [], thermal: null, summary: {}, multiPalletLayout: null },
             puzzle:  { container: { l: 120, w: 80, h: 100 }, items: [], sheetYs: [] },
             sphere:  { container: { l: 100, w: 100, h: 100 }, items: [], sheetYs: [] },
             irr:     { container: { l: 120, w: 80, h: 100 }, items: [], sheetYs: [] },
@@ -1593,6 +1598,14 @@
         document.addEventListener('visibilitychange', () => {
             pageVisible = !document.hidden;
         });
+
+        function toggleShowAllPallets() {
+            const sel = document.getElementById('palletViewSelector');
+            if (!sel) return;
+            sel.value = (sel.value === 'all') ? 'full' : 'all';
+            calculateDualBoxAndVisualizer();
+            resetCamera('dual');
+        }
 
         function buildFullConfigObject() {
             const steps10 = [];
@@ -1615,6 +1628,7 @@
                 wt: document.getElementById('itemWeight').value,
                 mp: document.getElementById('maxPayload').value,
                 qty: document.getElementById('orderTotalQty').value,
+                pv: document.getElementById('palletViewSelector')?.value || 'full',
                 pm: document.getElementById('dualPlacementMode').value,
                 sp: document.getElementById('dualStackPattern').value,
                 tg: document.getElementById('temaxThermalGrade').value,
@@ -1658,6 +1672,7 @@
             if (cfg.wt) document.getElementById('itemWeight').value = cfg.wt;
             if (cfg.mp) document.getElementById('maxPayload').value = cfg.mp;
             if (cfg.qty) document.getElementById('orderTotalQty').value = cfg.qty;
+            if (cfg.pv && document.getElementById('palletViewSelector')) document.getElementById('palletViewSelector').value = cfg.pv;
             if (cfg.tg) document.getElementById('temaxThermalGrade').value = cfg.tg;
             if (cfg.tz) document.getElementById('temaxTempZone').value = cfg.tz;
             if (cfg.rl && document.getElementById('standardRollSelect')) document.getElementById('standardRollSelect').value = cfg.rl;
@@ -2467,7 +2482,6 @@
             }
         }
 
-        // Single crash-proof master render loop (renders ONLY the currently visible tab's WebGL viewport)
         function startMasterRenderLoop() {
             if (masterRafId) cancelAnimationFrame(masterRafId);
             function tick() {
@@ -2549,7 +2563,7 @@
             const width = container.clientWidth || 600;
             const height = container.clientHeight || 390;
 
-            const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 10000);
+            const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 20000);
             camera.position.set(170, 150, 190);
 
             const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'low-power' });
@@ -2641,6 +2655,16 @@
             const mode = document.getElementById(`${key}PlacementMode`)?.value || 'pallet';
             const baseOffset = mode === 'pallet' ? PALLET_HEIGHT : 0;
             const totalH = c.h + baseOffset;
+
+            if (key === 'dual' && packedState.dual?.multiPalletLayout) {
+                const mp = packedState.dual.multiPalletLayout;
+                const maxSpan = Math.max(mp.totalSpanX, mp.totalSpanZ, totalH * 1.4);
+                v.camera.position.set(maxSpan * 0.95, maxSpan * 0.85, maxSpan * 1.15);
+                v.controls.target.set(0, totalH * 0.45, 0);
+                v.controls.update();
+                return;
+            }
+
             const maxDim = Math.max(c.l, c.w, totalH);
             v.camera.position.set(maxDim * 1.45, maxDim * 1.15, maxDim * 1.6);
             v.controls.target.set(0, totalH * 0.48, 0);
@@ -2706,7 +2730,7 @@
                 <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-3 flex flex-col justify-between space-y-1">
                     <div class="flex items-center justify-between">
                         <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-400">
-                            ${isPalletized ? '🪵 Total Palletized Load' : '🏭 Total Floor Envelope'}
+                            ${isPalletized ? '🪵 Single Palletized Load' : '🏭 Total Floor Envelope'}
                         </span>
                         <span class="text-[10px] text-slate-400 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">${baseLabel}</span>
                     </div>
@@ -2740,7 +2764,6 @@
             `;
         }
 
-        // Anchored L / W / H callout lines with corner leader ticks so badges never float or overlap
         function build3DDimensionCallouts(L, W, totalH) {
             const group = new THREE.Group();
             const offset = 8;
@@ -2777,7 +2800,6 @@
                 group.add(new THREE.Line(geo, mat));
             }
 
-            // Length (X) along front edge + subtle leader ticks
             const zFront = W / 2 + offset;
             addAxisLine(new THREE.Vector3(-L / 2, 0.5, zFront), new THREE.Vector3(L / 2, 0.5, zFront), 0x38bdf8);
             addAxisLine(new THREE.Vector3(-L / 2, 0.5, W / 2), new THREE.Vector3(-L / 2, 0.5, zFront), 0x38bdf8);
@@ -2786,7 +2808,6 @@
             lblL.position.set(0, 4, zFront + 9);
             group.add(lblL);
 
-            // Width (Z) along right edge + leader ticks
             const xRight = L / 2 + offset;
             addAxisLine(new THREE.Vector3(xRight, 0.5, -W / 2), new THREE.Vector3(xRight, 0.5, W / 2), 0x10b981);
             addAxisLine(new THREE.Vector3(L / 2, 0.5, -W / 2), new THREE.Vector3(xRight, 0.5, -W / 2), 0x10b981);
@@ -2795,7 +2816,6 @@
             lblW.position.set(xRight + 13, 4, 0);
             group.add(lblW);
 
-            // Height (Y) anchored directly on the front-right corner (xRight, zFront) with top & bottom ticks
             addAxisLine(new THREE.Vector3(xRight, 0, zFront), new THREE.Vector3(xRight, totalH, zFront), 0xf59e0b);
             addAxisLine(new THREE.Vector3(L / 2, totalH, W / 2), new THREE.Vector3(xRight, totalH, zFront), 0xf59e0b);
             const lblH = createTextSprite(`H: ${totalH.toFixed(0)} cm`, '#f59e0b');
@@ -2805,9 +2825,11 @@
             return group;
         }
 
-        function buildConcreteFloorMesh(L, W) {
+        function buildConcreteFloorMesh(L, W, spanX = null, spanZ = null) {
             const floorGroup = new THREE.Group();
-            const slabSize = Math.max(L, W) * 2.6;
+            const slabX = Math.max(L * 2.6, (spanX || L) * 1.35);
+            const slabZ = Math.max(W * 2.6, (spanZ || W) * 1.35);
+            const slabSize = Math.max(slabX, slabZ);
             const slabThickness = 3.0;
 
             const slabGeo = new THREE.BoxGeometry(slabSize, slabThickness, slabSize);
@@ -2820,7 +2842,7 @@
             slabMesh.add(slabLine);
             floorGroup.add(slabMesh);
 
-            const grid = new THREE.GridHelper(slabSize, 12, 0x3f4752, 0x47505c);
+            const grid = new THREE.GridHelper(slabSize, 14, 0x3f4752, 0x47505c);
             grid.position.set(0, 0.05, 0);
             floorGroup.add(grid);
 
@@ -3019,6 +3041,66 @@
             return geo;
         }
 
+        // Builds one complete pallet assembly (pallet base + outer wireframe + thermal liner + dunnage + cargo boxes)
+        function buildSinglePalletAssembly(CL, CW, CH, itemsSubset, sheetYs, thermal, isPalletized, useCorners, useSheets, maxYCut, maxXCut, explodeFactor, sharedMats) {
+            const assembly = new THREE.Group();
+            const baseOffsetY = isPalletized ? PALLET_HEIGHT : 0;
+
+            if (isPalletized) {
+                assembly.add(buildBrownPalletMesh(CL, CW, maxXCut));
+            }
+
+            const outerGeo = new THREE.BoxGeometry(CL, CH, CW);
+            const outerMesh = new THREE.Mesh(outerGeo, sharedMats.outerMat);
+            outerMesh.position.set(0, baseOffsetY + CH / 2, 0);
+            assembly.add(outerMesh);
+
+            const edgesGeo = new THREE.EdgesGeometry(outerGeo);
+            const wireframe = new THREE.LineSegments(edgesGeo, sharedMats.outerEdgeMat);
+            wireframe.position.set(0, baseOffsetY + CH / 2, 0);
+            assembly.add(wireframe);
+
+            if (thermal) {
+                assembly.add(buildThermalLinerMesh(CL, CW, CH, thermal, baseOffsetY, maxYCut, maxXCut));
+            }
+
+            const stackBounds = getPackedStackBounds(itemsSubset, CL, CW, CH);
+
+            if (useCorners && itemsSubset.length > 0) {
+                assembly.add(buildCornerGuardsMesh(CL, CW, stackBounds, baseOffsetY, maxYCut, maxXCut, explodeFactor));
+            }
+
+            if (useSheets && sheetYs && sheetYs.length > 0 && itemsSubset.length > 0) {
+                assembly.add(buildSheetCartonsMesh(CL, CW, stackBounds, sheetYs, baseOffsetY, maxYCut, maxXCut, explodeFactor));
+            }
+
+            itemsSubset.forEach(item => {
+                if (item.y + item.h * 0.15 > maxYCut) return;
+                if (item.x + item.l * 0.15 > maxXCut) return;
+
+                const gap = 0.25;
+                const geo = new THREE.BoxGeometry(
+                    Math.max(0.5, item.l - gap),
+                    Math.max(0.5, item.h - gap),
+                    Math.max(0.5, item.w - gap)
+                );
+
+                const mat = item.type === 2 ? sharedMats.matBatch2 : (item.altLayer ? sharedMats.matBatch1Alt : sharedMats.matBatch1);
+                const mesh = new THREE.Mesh(geo, mat);
+                mesh.position.set(
+                    (item.x + item.l / 2 - CL / 2) * explodeFactor,
+                    baseOffsetY + (item.y + item.h / 2) * explodeFactor,
+                    (item.z + item.w / 2 - CW / 2) * explodeFactor
+                );
+
+                const bEdges = new THREE.EdgesGeometry(geo);
+                mesh.add(new THREE.LineSegments(bEdges, item.type === 2 ? sharedMats.edgeMat2 : sharedMats.edgeMat1));
+                assembly.add(mesh);
+            });
+
+            return assembly;
+        }
+
         function update3DScene(key) {
             const v = viewers[key];
             const data = packedState[key];
@@ -3043,6 +3125,46 @@
             const maxXCut = (sliceXPercent / 100) * CL;
             const explodeFactor = explode ? 1.18 : 1.0;
 
+            const sharedMats = {
+                outerMat: new THREE.MeshPhongMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.05, depthWrite: false, side: THREE.DoubleSide }),
+                outerEdgeMat: new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 }),
+                matBatch1: new THREE.MeshLambertMaterial({ color: 0x0077ee }),
+                matBatch1Alt: new THREE.MeshLambertMaterial({ color: 0x0284c7 }),
+                matBatch2: new THREE.MeshLambertMaterial({ color: 0x10b981 }),
+                edgeMat1: new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.65 }),
+                edgeMat2: new THREE.LineBasicMaterial({ color: 0xa7f3d0, transparent: true, opacity: 0.75 })
+            };
+
+            // Multi-pallet view on Dual Box & 3D when "Show All Pallets" is active
+            if (key === 'dual' && data.multiPalletLayout) {
+                const mp = data.multiPalletLayout;
+                v.rootGroup.add(buildConcreteFloorMesh(CL, CW, mp.totalSpanX, mp.totalSpanZ));
+
+                const stackBounds = getPackedStackBounds(data.fullItems || data.items, CL, CW, CH);
+                updateDimensionStatusBar(key, CL, CW, CH, isPalletized, stackBounds, data.weightInfo || null);
+
+                const perPalletBoxCap = Math.max(12, Math.floor(MAX_RENDERED_ITEMS / Math.max(1, mp.palletsToRender)));
+
+                mp.positions.forEach((pos, idx) => {
+                    const isLastPartial = (idx === mp.totalPalletsNeeded - 1) && (mp.remainderUnits > 0);
+                    const sourceItems = isLastPartial ? (data.partialItems || []) : (data.fullItems || []);
+                    const subset = sourceItems.slice(0, perPalletBoxCap);
+                    const palletGroup = buildSinglePalletAssembly(
+                        CL, CW, CH, subset, data.sheetYs, data.thermal,
+                        isPalletized, useCorners, useSheets, maxYCut, maxXCut, explodeFactor, sharedMats
+                    );
+                    palletGroup.position.set(pos.x, 0, pos.z);
+                    v.rootGroup.add(palletGroup);
+                });
+
+                if (document.getElementById('dualShowDims')?.checked && mp.positions.length > 0) {
+                    const dims = build3DDimensionCallouts(CL, CW, CH + baseOffsetY);
+                    dims.position.set(mp.positions[0].x, 0, mp.positions[0].z);
+                    v.rootGroup.add(dims);
+                }
+                return;
+            }
+
             v.rootGroup.add(buildConcreteFloorMesh(CL, CW));
 
             if (isPalletized) {
@@ -3054,20 +3176,12 @@
             }
 
             const outerGeo = new THREE.BoxGeometry(CL, CH, CW);
-            const outerMat = new THREE.MeshPhongMaterial({
-                color: 0x38bdf8,
-                transparent: true,
-                opacity: 0.05,
-                depthWrite: false,
-                side: THREE.DoubleSide
-            });
-            const outerMesh = new THREE.Mesh(outerGeo, outerMat);
+            const outerMesh = new THREE.Mesh(outerGeo, sharedMats.outerMat);
             outerMesh.position.set(0, baseOffsetY + CH / 2, 0);
             v.rootGroup.add(outerMesh);
 
             const edgesGeo = new THREE.EdgesGeometry(outerGeo);
-            const edgesMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 });
-            const wireframe = new THREE.LineSegments(edgesGeo, edgesMat);
+            const wireframe = new THREE.LineSegments(edgesGeo, sharedMats.outerEdgeMat);
             wireframe.position.set(0, baseOffsetY + CH / 2, 0);
             v.rootGroup.add(wireframe);
 
@@ -3087,9 +3201,6 @@
             }
 
             const itemsToRender = data.items.slice(0, MAX_RENDERED_ITEMS);
-            const matBatch1 = new THREE.MeshLambertMaterial({ color: 0x0077ee });
-            const matBatch1Alt = new THREE.MeshLambertMaterial({ color: 0x0284c7 });
-            const matBatch2 = new THREE.MeshLambertMaterial({ color: 0x10b981 });
             const matSphere = new THREE.MeshPhongMaterial({
                 color: 0x0ea5e9,
                 emissive: 0x0369a1,
@@ -3102,8 +3213,6 @@
                 emissiveIntensity: 0.22,
                 shininess: 55
             });
-            const edgeMat1 = new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.65 });
-            const edgeMat2 = new THREE.LineBasicMaterial({ color: 0xa7f3d0, transparent: true, opacity: 0.75 });
 
             let sharedSphereGeo = null;
             let sharedIrregularGeo = null;
@@ -3160,7 +3269,7 @@
                         Math.max(0.5, item.w - gap)
                     );
 
-                    const mat = item.type === 2 ? matBatch2 : (item.altLayer ? matBatch1Alt : matBatch1);
+                    const mat = item.type === 2 ? sharedMats.matBatch2 : (item.altLayer ? sharedMats.matBatch1Alt : sharedMats.matBatch1);
                     const mesh = new THREE.Mesh(geo, mat);
                     mesh.position.set(
                         (item.x + item.l / 2 - CL / 2) * explodeFactor,
@@ -3169,7 +3278,7 @@
                     );
 
                     const bEdges = new THREE.EdgesGeometry(geo);
-                    mesh.add(new THREE.LineSegments(bEdges, item.type === 2 ? edgeMat2 : edgeMat1));
+                    mesh.add(new THREE.LineSegments(bEdges, item.type === 2 ? sharedMats.edgeMat2 : sharedMats.edgeMat1));
                     v.rootGroup.add(mesh);
                 }
             });
@@ -3233,6 +3342,70 @@
                 }
             });
             return unique;
+        }
+
+        function buildItemsForCount(countLimit, best, wall, innerL, innerW, IL, IW, IH, stackPattern, useSheets) {
+            const items = [];
+            const sheetYs = [];
+            let packedCount = 0;
+
+            const stackSpanX = best.cols * best.dim.l;
+            const stackSpanZ = best.rows * best.dim.w;
+            const centerOffsetX = Math.max(0, (innerL - stackSpanX) / 2);
+            const centerOffsetZ = Math.max(0, (innerW - stackSpanZ) / 2);
+
+            const rotCols = Math.floor(innerL / best.dim.w);
+            const rotRows = Math.floor(innerW / best.dim.l);
+            const rotCenterX = Math.max(0, (innerL - rotCols * best.dim.w) / 2);
+            const rotCenterZ = Math.max(0, (innerW - rotRows * best.dim.l) / 2);
+            const canRotateAltLayer = (stackPattern === 'interlock') && (rotCols * rotRows >= best.cols * best.rows * 0.85) && (rotCols > 0 && rotRows > 0);
+
+            for (let y = 0; y < best.layers && packedCount < countLimit; y++) {
+                const layerY = wall + y * (best.dim.h + (useSheets ? SHEET_THICKNESS : 0));
+                if (useSheets && y > 0) {
+                    sheetYs.push(layerY - SHEET_THICKNESS);
+                }
+
+                const isOddLayer = (y % 2 === 1);
+                if (stackPattern === 'interlock' && isOddLayer && canRotateAltLayer) {
+                    for (let z = 0; z < rotRows && packedCount < countLimit; z++) {
+                        for (let x = 0; x < rotCols && packedCount < countLimit; x++) {
+                            items.push({
+                                shape: 'box',
+                                x: wall + rotCenterX + x * best.dim.w,
+                                y: layerY,
+                                z: wall + rotCenterZ + z * best.dim.l,
+                                l: best.dim.w,
+                                w: best.dim.l,
+                                h: best.dim.h,
+                                unitVolCm3: IL * IW * IH,
+                                altLayer: true,
+                                type: 1
+                            });
+                            packedCount++;
+                        }
+                    }
+                } else {
+                    for (let z = 0; z < best.rows && packedCount < countLimit; z++) {
+                        for (let x = 0; x < best.cols && packedCount < countLimit; x++) {
+                            items.push({
+                                shape: 'box',
+                                x: wall + centerOffsetX + x * best.dim.l,
+                                y: layerY,
+                                z: wall + centerOffsetZ + z * best.dim.w,
+                                l: best.dim.l,
+                                w: best.dim.w,
+                                h: best.dim.h,
+                                unitVolCm3: IL * IW * IH,
+                                altLayer: isOddLayer && stackPattern === 'interlock',
+                                type: 1
+                            });
+                            packedCount++;
+                        }
+                    }
+                }
+            }
+            return { items, sheetYs };
         }
 
         function calculateDualBoxAndVisualizer() {
@@ -3315,69 +3488,70 @@
                     : `${totalPalletsNeeded} Full Pallet${totalPalletsNeeded > 1 ? 's' : ''}`;
             }
 
-            const unitsToPack = (palletViewMode === 'partial' && remainderUnits > 0)
-                ? remainderUnits
-                : maxUnitsPerPallet;
-
-            const items = [];
-            const sheetYs = [];
-            let packedCount = 0;
-
-            const stackSpanX = best.cols * best.dim.l;
-            const stackSpanZ = best.rows * best.dim.w;
-            const centerOffsetX = Math.max(0, (innerL - stackSpanX) / 2);
-            const centerOffsetZ = Math.max(0, (innerW - stackSpanZ) / 2);
-
-            const rotCols = Math.floor(innerL / best.dim.w);
-            const rotRows = Math.floor(innerW / best.dim.l);
-            const rotCenterX = Math.max(0, (innerL - rotCols * best.dim.w) / 2);
-            const rotCenterZ = Math.max(0, (innerW - rotRows * best.dim.l) / 2);
-            const canRotateAltLayer = (stackPattern === 'interlock') && (rotCols * rotRows >= best.cols * best.rows * 0.85) && (rotCols > 0 && rotRows > 0);
-
-            for (let y = 0; y < best.layers && packedCount < unitsToPack; y++) {
-                const layerY = wall + y * (best.dim.h + (useSheets ? SHEET_THICKNESS : 0));
-                if (useSheets && y > 0) {
-                    sheetYs.push(layerY - SHEET_THICKNESS);
-                }
-
-                const isOddLayer = (y % 2 === 1);
-                if (stackPattern === 'interlock' && isOddLayer && canRotateAltLayer) {
-                    for (let z = 0; z < rotRows && packedCount < unitsToPack; z++) {
-                        for (let x = 0; x < rotCols && packedCount < unitsToPack; x++) {
-                            items.push({
-                                shape: 'box',
-                                x: wall + rotCenterX + x * best.dim.w,
-                                y: layerY,
-                                z: wall + rotCenterZ + z * best.dim.l,
-                                l: best.dim.w,
-                                w: best.dim.l,
-                                h: best.dim.h,
-                                unitVolCm3: IL * IW * IH,
-                                altLayer: true,
-                                type: 1
-                            });
-                            packedCount++;
-                        }
-                    }
+            // Update "Show All Pallets" button and dropdown option label dynamically
+            const showAllBtn = document.getElementById('showAllPalletsBtn');
+            const showAllLbl = document.getElementById('showAllPalletsLabel');
+            const allOption = document.querySelector('#palletViewSelector option[value="all"]');
+            if (allOption) {
+                allOption.innerText = `View: All ${totalPalletsNeeded} Pallet${totalPalletsNeeded > 1 ? 's' : ''}`;
+            }
+            if (showAllBtn && showAllLbl) {
+                if (palletViewMode === 'all') {
+                    showAllBtn.className = "px-2.5 py-1.5 bg-emerald-600 text-white text-xs font-semibold rounded-lg border border-emerald-400 shadow transition flex items-center gap-1";
+                    showAllLbl.innerText = `Showing All ${totalPalletsNeeded} Pallets (1 Pallet)`;
                 } else {
-                    for (let z = 0; z < best.rows && packedCount < unitsToPack; z++) {
-                        for (let x = 0; x < best.cols && packedCount < unitsToPack; x++) {
-                            items.push({
-                                shape: 'box',
-                                x: wall + centerOffsetX + x * best.dim.l,
-                                y: layerY,
-                                z: wall + centerOffsetZ + z * best.dim.w,
-                                l: best.dim.l,
-                                w: best.dim.w,
-                                h: best.dim.h,
-                                unitVolCm3: IL * IW * IH,
-                                altLayer: isOddLayer && stackPattern === 'interlock',
-                                type: 1
-                            });
-                            packedCount++;
-                        }
-                    }
+                    showAllBtn.className = "px-2.5 py-1.5 bg-emerald-600/20 hover:bg-emerald-600/35 text-xs text-emerald-300 font-semibold rounded-lg border border-emerald-500/40 transition flex items-center gap-1";
+                    showAllLbl.innerText = `Show All ${totalPalletsNeeded} Pallets`;
                 }
+            }
+
+            const fullBuild = buildItemsForCount(maxUnitsPerPallet, best, wall, innerL, innerW, IL, IW, IH, stackPattern, useSheets);
+            const partialBuild = remainderUnits > 0
+                ? buildItemsForCount(remainderUnits, best, wall, innerL, innerW, IL, IW, IH, stackPattern, useSheets)
+                : fullBuild;
+
+            const activeBuild = (palletViewMode === 'partial' && remainderUnits > 0) ? partialBuild : fullBuild;
+            const items = activeBuild.items;
+            const sheetYs = activeBuild.sheetYs;
+
+            // Compute centered multi-pallet grid positions when "all" is selected
+            let multiPalletLayout = null;
+            const subtextEl = document.getElementById('dualViewportSubtext');
+            if (palletViewMode === 'all') {
+                const palletsToRender = Math.min(MAX_RENDERED_PALLETS_MULTI, totalPalletsNeeded);
+                const colsGrid = Math.ceil(Math.sqrt(palletsToRender));
+                const rowsGrid = Math.ceil(palletsToRender / colsGrid);
+                const gapX = 28;
+                const gapZ = 28;
+                const stepX = CL + gapX;
+                const stepZ = CW + gapZ;
+                const totalSpanX = colsGrid * stepX - gapX;
+                const totalSpanZ = rowsGrid * stepZ - gapZ;
+
+                const positions = [];
+                for (let idx = 0; idx < palletsToRender; idx++) {
+                    const r = Math.floor(idx / colsGrid);
+                    const c = idx % colsGrid;
+                    positions.push({
+                        x: -totalSpanX / 2 + CL / 2 + c * stepX,
+                        z: -totalSpanZ / 2 + CW / 2 + r * stepZ
+                    });
+                }
+                multiPalletLayout = {
+                    totalPalletsNeeded,
+                    palletsToRender,
+                    remainderUnits,
+                    totalSpanX,
+                    totalSpanZ,
+                    positions
+                };
+                if (subtextEl) {
+                    subtextEl.innerText = palletsToRender < totalPalletsNeeded
+                        ? `Showing ${palletsToRender} of ${totalPalletsNeeded} pallets (WebGL safe cap) • ${orderTotalQty.toLocaleString()} total units`
+                        : `Showing all ${totalPalletsNeeded} pallet${totalPalletsNeeded > 1 ? 's' : ''} for ${orderTotalQty.toLocaleString()} units (${fullPallets} full${remainderUnits > 0 ? ` + 1 partial: ${remainderUnits} u` : ''})`;
+                }
+            } else if (subtextEl) {
+                subtextEl.innerText = 'Drag to rotate • Scroll to zoom • Right-drag to pan';
             }
 
             const dunnageKg = (useSheets ? sheetYs.length * 0.45 : 0) + (useCorners ? 1.2 : 0);
@@ -3390,8 +3564,10 @@
             const efficiency = Math.min(100, ((utilizedVol / (CL * CW * CH)) * 100)).toFixed(1);
             const totalHeight = isPalletized ? (CH + PALLET_HEIGHT) : CH;
 
-            document.getElementById('maxUnits').innerText = items.length;
-            document.getElementById('chosenOrientation').innerText = `Placed as ${best.dim.l.toFixed(1)}×${best.dim.w.toFixed(1)}×${best.dim.h.toFixed(1)} cm`;
+            document.getElementById('maxUnits').innerText = palletViewMode === 'all' ? orderTotalQty.toLocaleString() : items.length;
+            document.getElementById('chosenOrientation').innerText = palletViewMode === 'all'
+                ? `${totalPalletsNeeded} Pallets (${maxUnitsPerPallet} u/plt)`
+                : `Placed as ${best.dim.l.toFixed(1)}×${best.dim.w.toFixed(1)}×${best.dim.h.toFixed(1)} cm`;
             document.getElementById('volumeUtil').innerText = efficiency + '%';
             document.getElementById('totalStackHeight').innerText = isPalletized
                 ? `Total Height: ${totalHeight.toFixed(1)} cm (Incl. Pallet)`
@@ -3425,13 +3601,16 @@
             packedState.dual = {
                 container: { l: CL, w: CW, h: CH },
                 items,
+                fullItems: fullBuild.items,
+                partialItems: partialBuild.items,
                 sheetYs,
+                multiPalletLayout,
                 thermal: thermalData,
                 weightInfo: { netKg: netCargoKg, grossKg: grossPalletKg },
                 summary: {
                     CL, CW, CH, totalHeight, isPalletized,
                     IL, IW, IH, unitWeightKg, maxPayloadKg,
-                    unitsOnPallet: items.length,
+                    unitsOnPallet: maxUnitsPerPallet,
                     efficiency,
                     grossPalletKg,
                     netCargoKg,
