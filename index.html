@@ -623,8 +623,14 @@
 
                         <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-800">
                             <div>
-                                <label data-i18n="lblUnitWeight" class="block text-xs font-medium text-slate-400 mb-1">Unit Weight (kg)</label>
-                                <input type="number" id="itemWeight" value="12.5" min="0" step="0.1" oninput="calculateAll()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-semibold text-sm focus:outline-none focus:border-krautz-500 transition">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label data-i18n="lblUnitWeight" class="text-xs font-medium text-slate-400">Unit Weight (kg)</label>
+                                    <div class="flex gap-1">
+                                        <button type="button" onclick="setProductUnitWeight(1)" id="unitWt1Btn" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-sky-500/20 text-sky-300 border border-sky-500/40 hover:bg-sky-500/35 transition">1 kg</button>
+                                        <button type="button" onclick="setProductUnitWeight(2)" id="unitWt2Btn" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">2 kg</button>
+                                    </div>
+                                </div>
+                                <input type="number" id="itemWeight" value="1" min="0" step="0.1" oninput="syncUnitWeightFromDual(this.value)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-semibold text-sm focus:outline-none focus:border-krautz-500 transition">
                             </div>
                             <div>
                                 <label data-i18n="lblMaxPayload" class="block text-xs font-medium text-slate-400 mb-1">Max Payload (kg)</label>
@@ -695,7 +701,7 @@
                         </div>
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl text-center flex flex-col justify-center">
                             <span data-i18n="kpiWeight" class="text-[11px] font-medium text-slate-400 mb-1">GROSS WEIGHT</span>
-                            <div id="grossWeightDisplay" class="text-2xl font-extrabold text-sky-400">813.5 kg</div>
+                            <div id="grossWeightDisplay" class="text-2xl font-extrabold text-sky-400">82.7 kg</div>
                             <span id="weightLimitBadge" class="text-[10px] text-emerald-400 mt-1">Volume-Limited</span>
                         </div>
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl text-center flex flex-col justify-center">
@@ -772,7 +778,7 @@
                         <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 border-t border-slate-800/80 pt-3 gap-2">
                             <span id="effectiveVolume">Effective Cargo Volume: 960.0 L</span>
                             <span id="unitVolume">Unit Volume: 15.00 L</span>
-                            <span class="text-slate-500 font-medium">Krautz-Temax 3D Thermal & CCRM Engine v8.2</span>
+                            <span class="text-slate-500 font-medium">Krautz-Temax 3D Thermal & CCRM Engine v8.3</span>
                         </div>
                     </div>
 
@@ -1006,7 +1012,7 @@
                 <div class="lg:col-span-4 space-y-4 bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
                     <div class="flex items-center gap-2.5 border-b border-slate-800 pb-3">
                         <div class="p-2 bg-krautz-500/10 rounded-lg border border-krautz-500/30 text-krautz-400"><i data-lucide="truck" class="w-5 h-5"></i></div>
-                        <div><h2 data-i18n="truckTitle" class="text-sm font-bold text-white">Reefer Trailer, TEMAX Dock & ULD 3D</h2><p class="text-[11px] text-slate-400">Thermo King unit, tri-axle wheels, 1.80m person scale & Dual Box sync.</p></div>
+                        <div><h2 data-i18n="truckTitle" class="text-sm font-bold text-white">Reefer Trailer, TEMAX Dock & ULD 3D</h2><p class="text-[11px] text-slate-400">1kg/2kg product weights, weight distribution & fuel per 100 km.</p></div>
                     </div>
                     <div class="space-y-2">
                         <label class="text-xs font-semibold uppercase tracking-wider text-krautz-400">1. Road, Reefer & Air ULD Presets</label>
@@ -1021,18 +1027,31 @@
                     </div>
                     <hr class="border-slate-800">
 
-                    <!-- Connected Order Box Input & Load Scope (Synced with Dual Box & 3D) -->
+                    <!-- Connected Order Box Input & 1kg / 2kg Product Weight (Synced with Dual Box & 3D) -->
                     <div class="space-y-2.5 bg-slate-950/90 p-3 rounded-xl border border-emerald-500/30">
                         <div class="flex items-center justify-between">
                             <span class="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
-                                <i data-lucide="link-2" class="w-3.5 h-3.5"></i> 2. Order Boxes (Dual 3D Sync)
+                                <i data-lucide="link-2" class="w-3.5 h-3.5"></i> 2. Order Boxes & Product Weight (1 kg / 2 kg)
                             </span>
-                            <button type="button" onclick="switchTab('pack-dual')" class="text-[10px] text-sky-400 hover:underline font-semibold">Edit Box Size →</button>
+                            <button type="button" onclick="switchTab('pack-dual')" class="text-[10px] text-sky-400 hover:underline font-semibold">Dual 3D →</button>
                         </div>
                         <div class="grid grid-cols-2 gap-2">
                             <div>
                                 <label class="text-[10px] text-slate-400 block mb-1">Order Quantity (Boxes)</label>
                                 <input type="number" id="tr-order-boxes" value="500" min="1" oninput="syncOrderQtyFromTruck(this.value)" class="w-full bg-slate-900 border border-emerald-500/40 rounded-lg px-2.5 py-1.5 text-xs font-bold text-emerald-200">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-slate-400 block mb-1">Product Unit Weight</label>
+                                <div class="grid grid-cols-2 gap-1">
+                                    <button type="button" onclick="setProductUnitWeight(1)" id="trWt1Btn" class="py-1.5 rounded-lg text-xs font-bold border bg-sky-500/20 border-sky-400 text-sky-200 transition">1 kg</button>
+                                    <button type="button" onclick="setProductUnitWeight(2)" id="trWt2Btn" class="py-1.5 rounded-lg text-xs font-bold border bg-slate-900 border-slate-700 text-slate-300 transition">2 kg</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="text-[10px] text-slate-400 block mb-1">Custom Box Weight (kg)</label>
+                                <input type="number" id="tr-unit-weight" value="1" min="0" step="0.1" oninput="syncUnitWeightFromTruck(this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
                             </div>
                             <div>
                                 <label class="text-[10px] text-slate-400 block mb-1">Trailer Load Mode</label>
@@ -1043,12 +1062,70 @@
                             </div>
                         </div>
                         <div id="tr-order-pallet-breakdown" class="text-[11px] text-slate-300 bg-slate-900/90 px-2.5 py-2 rounded-lg border border-slate-800 space-y-0.5">
-                            Order: 500 Boxes → 8 Pallets (7 Full + 1 Partial)
+                            Order: 500 Boxes (1 kg/box) → 8 Pallets
+                        </div>
+                    </div>
+
+                    <!-- Weight Distribution Setting -->
+                    <div class="space-y-2.5 bg-slate-950/90 p-3 rounded-xl border border-amber-500/30">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                                <i data-lucide="scale" class="w-3.5 h-3.5"></i> 3. Weight Distribution Setting
+                            </span>
+                            <span id="tr-dist-badge" class="text-[10px] font-bold text-emerald-300">50% Nose / 50% Tail</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+                            <button type="button" onclick="setWeightDistributionPreset('front')" id="distFrontBtn" class="py-1.5 px-2 rounded-lg border bg-slate-900 border-slate-700 text-slate-300 font-semibold transition">Front (60%)</button>
+                            <button type="button" onclick="setWeightDistributionPreset('balanced')" id="distBalancedBtn" class="py-1.5 px-2 rounded-lg border bg-amber-500/20 border-amber-400 text-amber-200 font-semibold transition">Balanced (50%)</button>
+                            <button type="button" onclick="setWeightDistributionPreset('rear')" id="distRearBtn" class="py-1.5 px-2 rounded-lg border bg-slate-900 border-slate-700 text-slate-300 font-semibold transition">Rear (40%)</button>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[10px] mb-1">
+                                <span class="text-slate-400">Nose Load Bias (%)</span>
+                                <span id="tr-nose-bias-label" class="text-amber-300 font-bold">50%</span>
+                            </div>
+                            <input type="range" id="tr-nose-bias" min="25" max="75" value="50" oninput="calculateTruckLoad()" class="w-full accent-amber-500 cursor-pointer h-1.5 bg-slate-800 rounded-lg">
+                        </div>
+                    </div>
+
+                    <!-- Gas / Diesel Needed per 100 km -->
+                    <div class="space-y-2.5 bg-slate-950/90 p-3 rounded-xl border border-sky-500/30">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-sky-300 flex items-center gap-1.5">
+                                <i data-lucide="fuel" class="w-3.5 h-3.5"></i> 4. Gas / Diesel Needed per 100 km
+                            </span>
+                            <span id="tr-fuel-per-100km-badge" class="text-xs font-extrabold text-emerald-400">28.5 L / 100 km</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="text-[10px] text-slate-400 block mb-1">Fuel Type</label>
+                                <select id="tr-fuel-type" onchange="calculateTruckLoad()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-semibold text-white">
+                                    <option value="diesel" selected>🛢️ Diesel</option>
+                                    <option value="gas">⛽ Gas / Petrol</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-slate-400 block mb-1">Base Empty (L / 100 km)</label>
+                                <input type="number" id="tr-base-fuel-100km" value="24.0" min="5" max="120" step="0.5" oninput="calculateTruckLoad()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-sky-200">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="text-[10px] text-slate-400 block mb-1">+L / 100 km per 10t Cargo</label>
+                                <input type="number" id="tr-fuel-per-10t" value="1.8" min="0" max="15" step="0.1" oninput="calculateTruckLoad()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-slate-400 block mb-1">Route Distance (km)</label>
+                                <input type="number" id="tr-route-km" value="100" min="1" max="10000" step="10" oninput="calculateTruckLoad()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-amber-200">
+                            </div>
+                        </div>
+                        <div id="tr-fuel-summary-line" class="text-[11px] text-slate-300 bg-slate-900/90 px-2.5 py-1.5 rounded-lg border border-slate-800">
+                            Per 100 km: 28.5 L Diesel • Trip (100 km): 28.5 L
                         </div>
                     </div>
 
                     <div class="space-y-3">
-                        <h3 class="text-xs font-semibold uppercase tracking-wider text-sky-400">3. Inner Trailer / ULD Dimensions & Payload</h3>
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-sky-400">5. Inner Trailer / ULD Dimensions & Payload</h3>
                         <div class="grid grid-cols-3 gap-2">
                             <div><label class="text-[11px] text-slate-400">Length (X)</label><input type="number" id="tr-l" value="1360" min="100" step="0.5" oninput="calculateTruckLoad()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-semibold"></div>
                             <div><label class="text-[11px] text-slate-400">Width (Z)</label><input type="number" id="tr-w" value="248" min="100" step="0.5" oninput="calculateTruckLoad()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-semibold"></div>
@@ -1063,7 +1140,7 @@
 
                     <!-- Detailed Trailer Visual Features -->
                     <div class="space-y-2 pt-2 border-t border-slate-800">
-                        <h3 class="text-xs font-semibold uppercase tracking-wider text-cyan-400">4. Trailer, Thermal & Scale Details</h3>
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-cyan-400">6. Trailer, Thermal & Scale Details</h3>
                         <div class="grid grid-cols-2 gap-2 text-xs">
                             <label class="flex items-center gap-2 bg-slate-950/80 px-2.5 py-2 rounded-xl border border-slate-800 cursor-pointer">
                                 <input type="checkbox" id="tr-show-person" checked onchange="updateTruck3DScene()" class="accent-cyan-400">
@@ -1211,7 +1288,7 @@
         <div>© 2026 Krautz-Temax NV. All rights reserved. CCRM Cold Chain Risk Management & 3D Thermal Packaging Technology.</div>
         <div>Visit our official website at <a href="https://krautz.org/" target="_blank" class="text-blue-500 hover:text-blue-400 underline font-medium">krautz.org</a>.</div>
     </footer>
-    <!-- JavaScript Application: Part 2 (13.5kg Default Pallet Tare, Dual-3D Sync, Detailed Reefer Trailer, Thermo King, PVC/Insulated Batch Walls, Rear Doors, TEMAX Docking Bay, 1.80m Human Scale, Show All Pallets & Crash-Proof Single Render Loop) -->
+    <!-- JavaScript Application: Part 2 (1kg/2kg Product Presets, Weight Distribution Bias, Gas/Diesel L/100km Calculator, 13.5kg Default Pallet Tare, Detailed Reefer Trailer, Thermo King, PVC/Insulated Batch Walls, Rear Doors, TEMAX Docking Bay, 1.80m Human Scale, Show All Pallets & Crash-Proof Single Render Loop) -->
     <script>
         (function preventUnwantedAutoRefresh() {
             document.querySelectorAll('meta[http-equiv="refresh" i]').forEach(el => el.remove());
@@ -1243,6 +1320,82 @@
             const input = document.getElementById('palletTareKg');
             if (input) input.value = num.toFixed(1);
             calculateAll();
+        }
+
+        function updateUnitWeightButtonStyles(wt) {
+            const is1 = Math.abs(wt - 1) < 0.01;
+            const is2 = Math.abs(wt - 2) < 0.01;
+
+            const d1 = document.getElementById('unitWt1Btn');
+            const d2 = document.getElementById('unitWt2Btn');
+            if (d1 && d2) {
+                d1.className = is1
+                    ? "px-1.5 py-0.5 text-[10px] font-bold rounded bg-sky-500/20 text-sky-300 border border-sky-500/40 hover:bg-sky-500/35 transition"
+                    : "px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition";
+                d2.className = is2
+                    ? "px-1.5 py-0.5 text-[10px] font-bold rounded bg-sky-500/20 text-sky-300 border border-sky-500/40 hover:bg-sky-500/35 transition"
+                    : "px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition";
+            }
+
+            const t1 = document.getElementById('trWt1Btn');
+            const t2 = document.getElementById('trWt2Btn');
+            if (t1 && t2) {
+                t1.className = is1
+                    ? "py-1.5 rounded-lg text-xs font-bold border bg-sky-500/20 border-sky-400 text-sky-200 transition"
+                    : "py-1.5 rounded-lg text-xs font-bold border bg-slate-900 border-slate-700 text-slate-300 transition";
+                t2.className = is2
+                    ? "py-1.5 rounded-lg text-xs font-bold border bg-sky-500/20 border-sky-400 text-sky-200 transition"
+                    : "py-1.5 rounded-lg text-xs font-bold border bg-slate-900 border-slate-700 text-slate-300 transition";
+            }
+        }
+
+        function setProductUnitWeight(kg) {
+            const val = Math.max(0, parseFloat(kg) || 1);
+            const dualEl = document.getElementById('itemWeight');
+            const trEl = document.getElementById('tr-unit-weight');
+            if (dualEl) dualEl.value = val;
+            if (trEl) trEl.value = val;
+            updateUnitWeightButtonStyles(val);
+            calculateAll();
+        }
+
+        function syncUnitWeightFromDual(val) {
+            const num = Math.max(0, parseFloat(val) || 0);
+            const trEl = document.getElementById('tr-unit-weight');
+            if (trEl && parseFloat(trEl.value) !== num) trEl.value = num;
+            updateUnitWeightButtonStyles(num);
+            calculateAll();
+        }
+
+        function syncUnitWeightFromTruck(val) {
+            const num = Math.max(0, parseFloat(val) || 0);
+            const dualEl = document.getElementById('itemWeight');
+            if (dualEl && parseFloat(dualEl.value) !== num) dualEl.value = num;
+            updateUnitWeightButtonStyles(num);
+            calculateAll();
+        }
+
+        function setWeightDistributionPreset(mode) {
+            const slider = document.getElementById('tr-nose-bias');
+            if (!slider) return;
+            if (mode === 'front') slider.value = 60;
+            else if (mode === 'rear') slider.value = 40;
+            else slider.value = 50;
+            calculateTruckLoad();
+        }
+
+        function updateWeightDistributionButtons(noseBias) {
+            const fBtn = document.getElementById('distFrontBtn');
+            const bBtn = document.getElementById('distBalancedBtn');
+            const rBtn = document.getElementById('distRearBtn');
+            if (!fBtn || !bBtn || !rBtn) return;
+
+            const activeCls = "py-1.5 px-2 rounded-lg border bg-amber-500/20 border-amber-400 text-amber-200 font-semibold transition";
+            const idleCls = "py-1.5 px-2 rounded-lg border bg-slate-900 border-slate-700 text-slate-300 font-semibold transition";
+
+            fBtn.className = noseBias > 54 ? activeCls : idleCls;
+            bBtn.className = (noseBias >= 46 && noseBias <= 54) ? activeCls : idleCls;
+            rBtn.className = noseBias < 46 ? activeCls : idleCls;
         }
 
         function syncOrderQtyFromDual(val) {
@@ -1678,7 +1831,7 @@
             puzzle:  { container: { l: 120, w: 80, h: 100 }, items: [], sheetYs: [] },
             sphere:  { container: { l: 100, w: 100, h: 100 }, items: [], sheetYs: [] },
             irr:     { container: { l: 120, w: 80, h: 100 }, items: [], sheetYs: [] },
-            truck:   { container: { l: 1360, w: 248, h: 270 }, pallets: [], cog: { x: 0, frontPct: 50, rearPct: 50, balanced: true }, summary: {}, boxSpec: { l: 30, w: 20, h: 25, weightKg: 12.5 }, thermal: null },
+            truck:   { container: { l: 1360, w: 248, h: 270 }, pallets: [], cog: { x: 0, frontPct: 50, rearPct: 50, balanced: true }, summary: {}, boxSpec: { l: 30, w: 20, h: 25, weightKg: 1 }, thermal: null },
             thermal: { totalHours: 19, degreeHours: 0, riskStatus: 'PASS', packCount: 0, coolantKg: 0, dimSavingsKg: 0, co2SavedKg: 0, cutSheet: {}, sopSteps: [] }
         };
 
@@ -1766,7 +1919,11 @@
             if (cfg.il) document.getElementById('itemL').value = cfg.il;
             if (cfg.iw) document.getElementById('itemW').value = cfg.iw;
             if (cfg.ih) document.getElementById('itemH').value = cfg.ih;
-            if (cfg.wt) document.getElementById('itemWeight').value = cfg.wt;
+            if (cfg.wt !== undefined) {
+                document.getElementById('itemWeight').value = cfg.wt;
+                if (document.getElementById('tr-unit-weight')) document.getElementById('tr-unit-weight').value = cfg.wt;
+                updateUnitWeightButtonStyles(parseFloat(cfg.wt) || 1);
+            }
             if (cfg.mp) document.getElementById('maxPayload').value = cfg.mp;
             if (cfg.pt !== undefined && document.getElementById('palletTareKg')) document.getElementById('palletTareKg').value = cfg.pt;
             if (cfg.qty) {
@@ -4194,15 +4351,31 @@
             const allowRotate = document.getElementById('tr-rotate-pallets').checked;
             const loadScope = document.getElementById('tr-load-scope')?.value || 'order';
 
+            // Weight distribution bias (50% = centered, >50% = nose/front heavy, <50% = rear/tail heavy)
+            const noseBiasPct = Math.max(25, Math.min(75, parseFloat(document.getElementById('tr-nose-bias')?.value) || 50));
+            const tailBiasPct = 100 - noseBiasPct;
+            updateWeightDistributionButtons(noseBiasPct);
+            const noseLbl = document.getElementById('tr-nose-bias-label');
+            const distBadge = document.getElementById('tr-dist-badge');
+            if (noseLbl) noseLbl.innerText = `${noseBiasPct}%`;
+            if (distBadge) distBadge.innerText = `${noseBiasPct}% Nose / ${tailBiasPct}% Tail`;
+
             const dualSum = packedState.dual.summary || {};
             const pL = dualSum.CL || 120;
             const pW = dualSum.CW || 80;
             const pH = dualSum.totalHeight || 115;
             const isPalletized = dualSum.isPalletized !== false;
             const tareKg = dualSum.palletTareKg ?? getPalletTareKg();
-            const unitWeightKg = dualSum.unitWeightKg ?? 12.5;
-            const fullPalletGrossKg = dualSum.fullPalletGrossKg || 813.5;
+
+            const trWtInput = document.getElementById('tr-unit-weight');
+            const unitWeightKg = Math.max(0, parseFloat(trWtInput?.value ?? dualSum.unitWeightKg ?? 1) || 0);
+            if (document.getElementById('itemWeight') && parseFloat(document.getElementById('itemWeight').value) !== unitWeightKg) {
+                document.getElementById('itemWeight').value = unitWeightKg;
+            }
+            updateUnitWeightButtonStyles(unitWeightKg);
+
             const unitsPerPallet = Math.max(1, dualSum.unitsOnPallet || 64);
+            const fullPalletGrossKg = (unitsPerPallet * unitWeightKg) + tareKg;
 
             const trBoxInput = document.getElementById('tr-order-boxes');
             const orderTotalQty = Math.max(1, parseInt(trBoxInput?.value ?? dualSum.orderTotalQty ?? 500) || 500);
@@ -4217,8 +4390,8 @@
             const orderBreakdownEl = document.getElementById('tr-order-pallet-breakdown');
             if (orderBreakdownEl) {
                 orderBreakdownEl.innerHTML = remainderUnitsOrder > 0
-                    ? `Order: <strong class="text-white">${orderTotalQty.toLocaleString()} boxes</strong> → <strong class="text-emerald-400">${totalOrderPallets} pallets</strong> (${fullPalletsOrder} full × ${unitsPerPallet}u + 1 partial: <strong class="text-amber-300">${remainderUnitsOrder}u</strong>)`
-                    : `Order: <strong class="text-white">${orderTotalQty.toLocaleString()} boxes</strong> → <strong class="text-emerald-400">${totalOrderPallets} full pallets</strong> (${unitsPerPallet}u/pallet)`;
+                    ? `Order: <strong class="text-white">${orderTotalQty.toLocaleString()} boxes</strong> (${unitWeightKg} kg/box) → <strong class="text-emerald-400">${totalOrderPallets} pallets</strong> (${fullPalletsOrder} full + 1 partial: <strong class="text-amber-300">${remainderUnitsOrder}u</strong>)`
+                    : `Order: <strong class="text-white">${orderTotalQty.toLocaleString()} boxes</strong> (${unitWeightKg} kg/box) → <strong class="text-emerald-400">${totalOrderPallets} full pallets</strong> (${unitsPerPallet}u/pallet)`;
             }
 
             const candidates = [{ l: pL, w: pW }];
@@ -4249,11 +4422,19 @@
             let totalFleetKg = 0;
 
             const rowCenterZ = Math.max(0, (TW - bestLayout.rows * bestLayout.dim.w) / 2);
+            const usedCols = bestLayout.rows * bestLayout.tiers > 0
+                ? Math.min(bestLayout.cols, Math.ceil(targetPalletCount / (bestLayout.rows * bestLayout.tiers)))
+                : 0;
+            const usedSpanX = usedCols * bestLayout.dim.l;
+            const freeSpanX = Math.max(0, TL - usedSpanX);
+            // Nose bias shifts the starting X offset between front (0) and rear (freeSpanX)
+            const shiftFactor = (75 - noseBiasPct) / 50; // 75% nose -> 0.0 (front), 50% -> 0.5 (center), 25% -> 1.0 (rear)
+            const startOffsetX = Math.max(0, Math.min(freeSpanX, freeSpanX * shiftFactor));
 
             for (let x = 0; x < bestLayout.cols && count < targetPalletCount; x++) {
                 for (let z = 0; z < bestLayout.rows && count < targetPalletCount; z++) {
                     for (let y = 0; y < bestLayout.tiers && count < targetPalletCount; y++) {
-                        const px = x * bestLayout.dim.l;
+                        const px = startOffsetX + x * bestLayout.dim.l;
                         const isOrderRemainderPallet = (loadScope === 'order') && (count === totalOrderPallets - 1) && (remainderUnitsOrder > 0);
                         const boxCountOnThisPallet = isOrderRemainderPallet ? remainderUnitsOrder : unitsPerPallet;
                         const palletGrossKg = (boxCountOnThisPallet * unitWeightKg) + tareKg;
@@ -4284,6 +4465,24 @@
             const rearSharePct = 100 - frontSharePct;
             const isBalanced = cogPct >= 38 && cogPct <= 62;
 
+            // Gas / Diesel needed per 100 km calculation
+            const fuelType = document.getElementById('tr-fuel-type')?.value || 'diesel';
+            const fuelLabel = fuelType === 'gas' ? 'Gas' : 'Diesel';
+            const baseFuel100 = Math.max(1, parseFloat(document.getElementById('tr-base-fuel-100km')?.value) || 24.0);
+            const fuelPer10t = Math.max(0, parseFloat(document.getElementById('tr-fuel-per-10t')?.value) || 1.8);
+            const routeKm = Math.max(1, parseFloat(document.getElementById('tr-route-km')?.value) || 100);
+
+            const loadTons = totalFleetKg / 1000;
+            const fuelLitersPer100Km = baseFuel100 + (loadTons / 10) * fuelPer10t;
+            const totalTripFuelLiters = fuelLitersPer100Km * (routeKm / 100);
+
+            const fuelBadgeEl = document.getElementById('tr-fuel-per-100km-badge');
+            const fuelSummaryEl = document.getElementById('tr-fuel-summary-line');
+            if (fuelBadgeEl) fuelBadgeEl.innerText = `${fuelLitersPer100Km.toFixed(1)} L / 100 km`;
+            if (fuelSummaryEl) {
+                fuelSummaryEl.innerHTML = `Per 100 km: <strong class="text-emerald-400">${fuelLitersPer100Km.toFixed(1)} L ${fuelLabel}</strong> • Route (${routeKm} km): <strong class="text-sky-300">${totalTripFuelLiters.toFixed(1)} L</strong>`;
+            }
+
             const floorSpotsUsed = Math.ceil(pallets.length / Math.max(1, bestLayout.tiers));
             const floorFillPct = ((floorSpotsUsed * bestLayout.dim.l * bestLayout.dim.w) / (TL * TW) * 100).toFixed(1);
 
@@ -4303,18 +4502,19 @@
                         <span class="text-xl font-bold text-krautz-400">${pallets.length} <span class="text-xs font-normal text-slate-500">/ ${maxVehiclePallets} max</span></span>
                     </div>
                     <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
-                        <span class="text-[11px] text-slate-400 block">Boxes Loaded</span>
-                        <span class="text-xl font-bold text-emerald-400">${totalBoxesLoaded.toLocaleString()} <span class="text-xs font-normal text-slate-500">/ ${orderTotalQty.toLocaleString()}</span></span>
-                    </div>
-                    <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
                         <span class="text-[11px] text-slate-400 block">Fleet Gross Weight</span>
                         <span class="text-xl font-bold text-amber-400">${Math.round(totalFleetKg).toLocaleString()} kg</span>
-                        <span class="text-[10px] text-slate-500 block">Pallet tare: ${tareKg.toFixed(1)} kg</span>
+                        <span class="text-[10px] text-slate-500 block">${totalBoxesLoaded.toLocaleString()} boxes @ ${unitWeightKg}kg</span>
                     </div>
                     <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
-                        <span class="text-[11px] text-slate-400 block">Vehicles Needed</span>
-                        <span class="text-xl font-bold ${isBalanced ? 'text-emerald-400' : 'text-amber-400'}">${vehiclesNeededForOrder} truck${vehiclesNeededForOrder > 1 ? 's' : ''}</span>
-                        <span class="text-[10px] text-slate-400 block">CoG: ${frontSharePct}%F / ${rearSharePct}%R</span>
+                        <span class="text-[11px] text-slate-400 block">${fuelLabel} / 100 km</span>
+                        <span class="text-xl font-bold text-emerald-400">${fuelLitersPer100Km.toFixed(1)} L</span>
+                        <span class="text-[10px] text-slate-500 block">Trip (${routeKm}km): ${totalTripFuelLiters.toFixed(1)} L</span>
+                    </div>
+                    <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
+                        <span class="text-[11px] text-slate-400 block">Axle / CoG & Fleet</span>
+                        <span class="text-sm font-bold ${isBalanced ? 'text-emerald-400' : 'text-amber-400'}">${frontSharePct}%F / ${rearSharePct}%R</span>
+                        <span class="text-[10px] text-slate-400 block">${vehiclesNeededForOrder} truck${vehiclesNeededForOrder > 1 ? 's' : ''} needed</span>
                     </div>
                 `;
             }
@@ -4323,14 +4523,14 @@
             if (statusEl) {
                 statusEl.innerHTML = `
                     <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-3 space-y-1">
-                        <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-400 block">🚛 Trailer Inner Envelope & Pallet Spec</span>
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-400 block">🚛 Trailer Inner Envelope & Fuel Burn</span>
                         <div class="text-sm font-bold text-white">${TL} × ${TW} × ${TH} cm <span class="text-[11px] font-normal text-slate-400">(${((TL * TW * TH) / 1000000).toFixed(2)} m³)</span></div>
-                        <div class="text-[11px] text-slate-300">Floor Fill: <span class="text-emerald-400 font-semibold">${floorFillPct}%</span> • Pallet: ${pL}×${pW}×${pH.toFixed(0)}cm (${fullPalletGrossKg.toFixed(1)} kg/full, ${tareKg.toFixed(1)} kg tare)</div>
+                        <div class="text-[11px] text-slate-300">Floor Fill: <span class="text-emerald-400 font-semibold">${floorFillPct}%</span> • ${fuelLabel}: <span class="text-emerald-400 font-bold">${fuelLitersPer100Km.toFixed(1)} L / 100 km</span> (${loadTons.toFixed(2)}t cargo)</div>
                     </div>
                     <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-3 space-y-1">
-                        <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-400 block">📦 Last Pallet & Order Fleet Summary</span>
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-400 block">📦 Last Pallet & Weight Distribution</span>
                         <div class="text-sm font-bold text-white">${lastPalletInfo}</div>
-                        <div class="text-[11px] text-slate-300">Order needs <strong class="text-emerald-400">${totalOrderPallets} pallets</strong> → <strong class="text-krautz-400">${vehiclesNeededForOrder} vehicle(s)</strong> at ${maxVehiclePallets} pallets/truck • 1.80m human scale ref</div>
+                        <div class="text-[11px] text-slate-300">CoG: <strong class="text-amber-300">${cogX.toFixed(0)} cm</strong> (${frontSharePct}% Front / ${rearSharePct}% Rear) • ${vehiclesNeededForOrder} truck(s) for ${totalOrderPallets} pallets</div>
                     </div>
                 `;
             }
@@ -4339,6 +4539,7 @@
                 container: { l: TL, w: TW, h: TH },
                 pallets,
                 cog: { x: cogX, frontPct: frontSharePct, rearPct: rearSharePct, balanced: isBalanced },
+                fuel: { fuelLabel, fuelLitersPer100Km, routeKm, totalTripFuelLiters },
                 boxSpec: {
                     l: dualSum.IL || 30,
                     w: dualSum.IW || 20,
@@ -4352,7 +4553,6 @@
             updateTruck3DScene();
         }
 
-        // Builds a 1.80 m (180 cm) human contour / silhouette mesh in 3D space
         function buildHumanContour180cm() {
             const group = new THREE.Group();
             const mat = new THREE.MeshPhongMaterial({
@@ -4371,7 +4571,6 @@
                 group.add(m);
             }
 
-            // Total height = 180 cm (legs ~86cm, torso ~54cm, neck+head ~40cm)
             const legGeo = new THREE.CylinderGeometry(7.5, 6.2, 86, 12);
             addPart(legGeo, 0, 43, -10);
             addPart(legGeo, 0, 43, 10);
@@ -4393,7 +4592,6 @@
             return group;
         }
 
-        // Builds a detailed reefer trailer with Thermo King unit, tri-axle wheels, rear doors, PVC/insulated batch walls & TEMAX docking bay
         function buildDetailedReeferAndDock(TL, TW, TH, showPerson, showDock, showReefer, showPvcWalls, lastPalletPos) {
             const group = new THREE.Group();
 
@@ -4405,21 +4603,18 @@
             const sealMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
 
             const chassisThick = 14;
-            const chassisY = 92; // Trailer deck floor height above ground (92 cm)
+            const chassisY = 92;
 
-            // Main chassis rails & floor deck
             const deckGeo = new THREE.BoxGeometry(TL + 12, chassisThick, TW + 8);
             const deckMesh = new THREE.Mesh(deckGeo, chassisMat);
             deckMesh.position.set(0, chassisY - chassisThick / 2, 0);
             group.add(deckMesh);
 
-            // Side underrun guard & skirt rails
             const skirtGeo = new THREE.BoxGeometry(TL * 0.65, 18, 4);
             const skirtMesh = new THREE.Mesh(skirtGeo, trailerWhiteMat);
             skirtMesh.position.set(0, 44, TW / 2 + 4);
             group.add(skirtMesh);
 
-            // Tri-axle wheels beneath trailer (radius ~46 cm -> diameter ~92 cm touching y = 0)
             const wheelRadius = 46;
             const tireWidth = 28;
             const axleXs = [-TL * 0.24, -TL * 0.14, -TL * 0.04];
@@ -4442,7 +4637,6 @@
                 });
             });
 
-            // Thermo King front nose refrigeration unit (at -X nose of trailer)
             if (showReefer) {
                 const tkGroup = new THREE.Group();
                 const tkBodyGeo = new THREE.BoxGeometry(52, Math.min(185, TH * 0.72), TW * 0.78);
@@ -4450,18 +4644,15 @@
                 tkBody.add(new THREE.LineSegments(new THREE.EdgesGeometry(tkBodyGeo), new THREE.LineBasicMaterial({ color: 0x0284c7 })));
                 tkGroup.add(tkBody);
 
-                // Cooling grille / fan louvers on front face
                 const grilleGeo = new THREE.BoxGeometry(4, 68, TW * 0.56);
                 const grille = new THREE.Mesh(grilleGeo, new THREE.MeshLambertMaterial({ color: 0x0f172a }));
                 grille.position.set(-27, 10, 0);
                 tkGroup.add(grille);
 
-                // Thermo King label badge
                 const tkBadge = createLabelSprite('THERMO KING', '#38bdf8', 0.9);
                 tkBadge.position.set(-30, 56, 0);
                 tkGroup.add(tkBadge);
 
-                // Internal evaporator air duct along top ceiling
                 const ductGeo = new THREE.BoxGeometry(TL * 0.75, 14, 34);
                 const duct = new THREE.Mesh(ductGeo, new THREE.MeshLambertMaterial({ color: 0x94a3b8 }));
                 duct.position.set(TL * 0.12, TH - 10, 0);
@@ -4471,7 +4662,6 @@
                 group.add(tkGroup);
             }
 
-            // Insulated / PVC batch walls & thermal side panels
             if (showPvcWalls) {
                 const pvcMat = new THREE.MeshPhongMaterial({
                     color: 0x22d3ee,
@@ -4486,7 +4676,6 @@
                     opacity: 0.42
                 });
 
-                // Front nose wall + roof insulated shell
                 const frontWall = new THREE.Mesh(new THREE.BoxGeometry(10, TH, TW), pvcMat);
                 frontWall.position.set(-TL / 2 + 5, chassisY + TH / 2, 0);
                 group.add(frontWall);
@@ -4495,7 +4684,6 @@
                 roofShell.position.set(0, chassisY + TH + 4, 0);
                 group.add(roofShell);
 
-                // Mid-trailer PVC batch divider curtain/wall
                 const batchWallGeo = new THREE.BoxGeometry(6, TH - 4, TW - 4);
                 const batchWall = new THREE.Mesh(batchWallGeo, batchPartitionMat);
                 batchWall.add(new THREE.LineSegments(new THREE.EdgesGeometry(batchWallGeo), new THREE.LineBasicMaterial({ color: 0x38bdf8 })));
@@ -4503,7 +4691,6 @@
                 group.add(batchWall);
             }
 
-            // Rear barn doors at +X tail of trailer (hinged slightly open so interior load & doors are both visible)
             const doorW = TW / 2 - 2;
             const doorH = TH - 4;
             const doorGeo = new THREE.BoxGeometry(6, doorH, doorW);
@@ -4534,7 +4721,6 @@
             rightDoorPivot.rotation.y = 0.32;
             group.add(rightDoorPivot);
 
-            // Docking bay wall with "TEMAX" header on top (docked at +X rear face)
             if (showDock) {
                 const dockGroup = new THREE.Group();
                 const dockX = TL / 2 + 135;
@@ -4547,7 +4733,6 @@
                 dockWall.position.set(dockX, dockH / 2, 0);
                 dockGroup.add(dockWall);
 
-                // Dock bumper pads
                 const bumperGeo = new THREE.BoxGeometry(16, 55, 22);
                 const bumperMat = new THREE.MeshLambertMaterial({ color: 0x0f172a });
                 [-TW / 2 - 8, TW / 2 + 8].forEach(bz => {
@@ -4556,7 +4741,6 @@
                     dockGroup.add(bump);
                 });
 
-                // Top "TEMAX" dock signage
                 const temaxSign = createLabelSprite('TEMAX', '#38bdf8', 1.65);
                 temaxSign.position.set(dockX - 16, dockH + 22, 0);
                 dockGroup.add(temaxSign);
@@ -4564,7 +4748,6 @@
                 group.add(dockGroup);
             }
 
-            // 1.80 m human contour standing in front of the last pallet (on trailer deck)
             if (showPerson) {
                 const person = buildHumanContour180cm();
                 const px = lastPalletPos
@@ -4672,7 +4855,6 @@
                 cMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(cGeo), cargoEdgeMat));
                 v.rootGroup.add(cMesh);
 
-                // Subtle box grid lines inside each pallet load for clearer box-count detail
                 const bCols = Math.max(1, Math.min(6, Math.floor((p.l - 4) / Math.max(12, boxSpec.l))));
                 const bRows = Math.max(1, Math.min(5, Math.floor((p.w - 4) / Math.max(12, boxSpec.w))));
                 const bLayers = Math.max(1, Math.min(5, Math.floor((cargoH - 2) / Math.max(14, boxSpec.h))));
@@ -4840,6 +5022,7 @@
             calculateThermalAndRoi();
             const s = packedState.dual.summary || {};
             const c = packedState.ccrm || {};
+            const trFuel = packedState.truck.fuel || {};
             const text = [
                 `KRAUTZ-TEMAX CCRM & INSULATION RFQ`,
                 `----------------------------------------`,
@@ -4853,8 +5036,9 @@
                 `  - Flap / Blanket 1: ${c.blanketA?.l} x ${c.blanketA?.w} cm (${c.blanketA?.areaM2?.toFixed(2)} m²)`,
                 `  - Flap / Blanket 2: ${c.blanketB?.l} x ${c.blanketB?.w} cm (${c.blanketB?.areaM2?.toFixed(2)} m²)`,
                 `  - Rolls Needed: ${c.rollsNeededOrder || 1} roll(s)/pallet (${(c.rollsNeededExact || 0).toFixed(2)} exact)`,
-                `Order Requirement: ${s.orderTotalQty} units (${s.totalPalletsNeeded} pallets total, ${s.palletTareKg ?? 13.5}kg pallet tare)`
-            ].join('\n');
+                `Order Requirement: ${s.orderTotalQty} units @ ${s.unitWeightKg ?? 1} kg/box (${s.totalPalletsNeeded} pallets total, ${s.palletTareKg ?? 13.5}kg pallet tare)`,
+                trFuel.fuelLitersPer100Km ? `Est. ${trFuel.fuelLabel}: ${trFuel.fuelLitersPer100Km.toFixed(1)} L / 100 km` : ''
+            ].filter(Boolean).join('\n');
 
             document.getElementById('rfqCompany').value = c.company || '';
             document.getElementById('rfqSummaryText').value = text;
@@ -4966,7 +5150,7 @@
         <div class="card">
             <h3>2. Unit Capacity, Weight & Sustainability ROI</h3>
             <div class="row"><span>Load Envelope (L × W × H):</span><span class="val">${s.CL} × ${s.CW} × ${s.totalHeight?.toFixed(1)} cm</span></div>
-            <div class="row"><span>Units per Pallet:</span><span class="val">${s.unitsOnPallet} units (${s.efficiency}% fill)</span></div>
+            <div class="row"><span>Units per Pallet:</span><span class="val">${s.unitsOnPallet} units @ ${s.unitWeightKg ?? 1} kg (${s.efficiency}% fill)</span></div>
             <div class="row"><span>Net / Gross Pallet Weight:</span><span class="val">${s.netCargoKg?.toFixed(1)} kg / ${s.grossPalletKg?.toFixed(1)} kg (Tare ${s.palletTareKg ?? 13.5}kg)</span></div>
             <div class="row"><span>Order (${s.orderTotalQty} units):</span><span class="val">${s.totalPalletsNeeded} Pallets</span></div>
             <div class="row"><span>DIM / CO₂ Savings vs EPS:</span><span class="val">${t.dimSavingsKg || 0} kg DIM • -${t.co2SavedKg || 0} kg CO₂</span></div>
