@@ -778,7 +778,7 @@
                         <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 border-t border-slate-800/80 pt-3 gap-2">
                             <span id="effectiveVolume">Effective Cargo Volume: 960.0 L</span>
                             <span id="unitVolume">Unit Volume: 15.00 L</span>
-                            <span class="text-slate-500 font-medium">Krautz-Temax 3D Thermal & CCRM Engine v8.3</span>
+                            <span class="text-slate-500 font-medium">Krautz-Temax 3D Thermal & CCRM Engine v8.4</span>
                         </div>
                     </div>
 
@@ -1062,7 +1062,7 @@
                             </div>
                         </div>
                         <div id="tr-order-pallet-breakdown" class="text-[11px] text-slate-300 bg-slate-900/90 px-2.5 py-2 rounded-lg border border-slate-800 space-y-0.5">
-                            Order: 500 Boxes (1 kg/box) → 8 Pallets
+                            Order: 500 Boxes (1 kg/box) → 14 Pallets
                         </div>
                     </div>
 
@@ -1094,7 +1094,7 @@
                             <span class="text-xs font-bold text-sky-300 flex items-center gap-1.5">
                                 <i data-lucide="fuel" class="w-3.5 h-3.5"></i> 4. Gas / Diesel Needed per 100 km
                             </span>
-                            <span id="tr-fuel-per-100km-badge" class="text-xs font-extrabold text-emerald-400">28.5 L / 100 km</span>
+                            <span id="tr-fuel-per-100km-badge" class="text-xs font-extrabold text-emerald-400">24.1 L / 100 km</span>
                         </div>
                         <div class="grid grid-cols-2 gap-2">
                             <div>
@@ -1120,7 +1120,7 @@
                             </div>
                         </div>
                         <div id="tr-fuel-summary-line" class="text-[11px] text-slate-300 bg-slate-900/90 px-2.5 py-1.5 rounded-lg border border-slate-800">
-                            Per 100 km: 28.5 L Diesel • Trip (100 km): 28.5 L
+                            Per 100 km: 24.1 L Diesel • Route (100 km): 24.1 L
                         </div>
                     </div>
 
@@ -1168,7 +1168,7 @@
                     <div id="truck-results" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
                         <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-3 gap-3">
-                            <div class="flex items-center space-x-2"><span class="text-sky-400 text-lg">🚛</span><div><h2 class="text-sm font-semibold text-white tracking-wide">3D Reefer Trailer at TEMAX Dock & 1.80m Scale Check</h2><p class="text-[11px] text-slate-400">Cutaway side reveals PVC insulated batch walls, Thermo King evaporator, individual boxes & 1.80m person</p></div></div>
+                            <div class="flex items-center space-x-2"><span class="text-sky-400 text-lg">🚛</span><div><h2 class="text-sm font-semibold text-white tracking-wide">3D Reefer Trailer at TEMAX Dock & 1.80m Scale Check</h2><p class="text-[11px] text-slate-400">Docked rear bay with TEMAX header, Thermo King reefer, tri-axle wheels, PVC/batch walls, cargo boxes & 1.80m person</p></div></div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <button type="button" onclick="resetCamera('truck')" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 rounded-lg border border-slate-700 transition">Reset View</button>
                                 <label class="flex items-center gap-1.5 text-xs bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-800 cursor-pointer"><input type="checkbox" id="truckExplode" onchange="updateTruck3DScene()" class="accent-krautz-500"><span>Explode</span></label>
@@ -1288,7 +1288,7 @@
         <div>© 2026 Krautz-Temax NV. All rights reserved. CCRM Cold Chain Risk Management & 3D Thermal Packaging Technology.</div>
         <div>Visit our official website at <a href="https://krautz.org/" target="_blank" class="text-blue-500 hover:text-blue-400 underline font-medium">krautz.org</a>.</div>
     </footer>
-    <!-- JavaScript Application: Part 2 (1kg/2kg Product Presets, Weight Distribution Bias, Gas/Diesel L/100km Calculator, 13.5kg Default Pallet Tare, Detailed Reefer Trailer, Thermo King, PVC/Insulated Batch Walls, Rear Doors, TEMAX Docking Bay, 1.80m Human Scale, Show All Pallets & Crash-Proof Single Render Loop) -->
+    <!-- JavaScript Application: Part 2 (Flush TEMAX Docking Bay, Hinged Rear Doors, Contoured Thermo King Reefer, Tri-Axle Wheels, 1.80m Human Scale, 1kg/2kg Product Presets, Weight Distribution Bias, Gas/Diesel L/100km Calculator, 13.5kg Default Pallet Tare & Crash-Proof Single Render Loop) -->
     <script>
         (function preventUnwantedAutoRefresh() {
             document.querySelectorAll('meta[http-equiv="refresh" i]').forEach(el => el.remove());
@@ -2905,8 +2905,8 @@
             if (!c) return;
             if (key === 'truck') {
                 const maxDim = Math.max(c.l, c.w * 2.2, c.h * 2.2);
-                v.camera.position.set(maxDim * 0.78, maxDim * 0.56, maxDim * 0.88);
-                v.controls.target.set(0, c.h * 0.52, 0);
+                v.camera.position.set(maxDim * 0.72, maxDim * 0.50, maxDim * 0.86);
+                v.controls.target.set(20, c.h * 0.52, 0);
                 v.controls.update();
                 return;
             }
@@ -4351,7 +4351,6 @@
             const allowRotate = document.getElementById('tr-rotate-pallets').checked;
             const loadScope = document.getElementById('tr-load-scope')?.value || 'order';
 
-            // Weight distribution bias (50% = centered, >50% = nose/front heavy, <50% = rear/tail heavy)
             const noseBiasPct = Math.max(25, Math.min(75, parseFloat(document.getElementById('tr-nose-bias')?.value) || 50));
             const tailBiasPct = 100 - noseBiasPct;
             updateWeightDistributionButtons(noseBiasPct);
@@ -4427,8 +4426,7 @@
                 : 0;
             const usedSpanX = usedCols * bestLayout.dim.l;
             const freeSpanX = Math.max(0, TL - usedSpanX);
-            // Nose bias shifts the starting X offset between front (0) and rear (freeSpanX)
-            const shiftFactor = (75 - noseBiasPct) / 50; // 75% nose -> 0.0 (front), 50% -> 0.5 (center), 25% -> 1.0 (rear)
+            const shiftFactor = (75 - noseBiasPct) / 50;
             const startOffsetX = Math.max(0, Math.min(freeSpanX, freeSpanX * shiftFactor));
 
             for (let x = 0; x < bestLayout.cols && count < targetPalletCount; x++) {
@@ -4465,7 +4463,6 @@
             const rearSharePct = 100 - frontSharePct;
             const isBalanced = cogPct >= 38 && cogPct <= 62;
 
-            // Gas / Diesel needed per 100 km calculation
             const fuelType = document.getElementById('tr-fuel-type')?.value || 'diesel';
             const fuelLabel = fuelType === 'gas' ? 'Gas' : 'Diesel';
             const baseFuel100 = Math.max(1, parseFloat(document.getElementById('tr-base-fuel-100km')?.value) || 24.0);
@@ -4488,6 +4485,7 @@
 
             const effectiveTruckCap = Math.max(1, maxVehiclePallets);
             const vehiclesNeededForOrder = Math.max(1, Math.ceil(totalOrderPallets / effectiveTruckCap));
+            const truckWord = vehiclesNeededForOrder === 1 ? 'truck' : 'trucks';
 
             const lastPallet = pallets[pallets.length - 1];
             const lastPalletInfo = lastPallet
@@ -4514,7 +4512,7 @@
                     <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
                         <span class="text-[11px] text-slate-400 block">Axle / CoG & Fleet</span>
                         <span class="text-sm font-bold ${isBalanced ? 'text-emerald-400' : 'text-amber-400'}">${frontSharePct}%F / ${rearSharePct}%R</span>
-                        <span class="text-[10px] text-slate-400 block">${vehiclesNeededForOrder} truck${vehiclesNeededForOrder > 1 ? 's' : ''} needed</span>
+                        <span class="text-[10px] text-slate-400 block">${vehiclesNeededForOrder} ${truckWord} needed</span>
                     </div>
                 `;
             }
@@ -4530,7 +4528,7 @@
                     <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-3 space-y-1">
                         <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-400 block">📦 Last Pallet & Weight Distribution</span>
                         <div class="text-sm font-bold text-white">${lastPalletInfo}</div>
-                        <div class="text-[11px] text-slate-300">CoG: <strong class="text-amber-300">${cogX.toFixed(0)} cm</strong> (${frontSharePct}% Front / ${rearSharePct}% Rear) • ${vehiclesNeededForOrder} truck(s) for ${totalOrderPallets} pallets</div>
+                        <div class="text-[11px] text-slate-300">CoG: <strong class="text-amber-300">${cogX.toFixed(0)} cm</strong> (${frontSharePct}% Front / ${rearSharePct}% Rear) • ${vehiclesNeededForOrder} ${truckWord} for ${totalOrderPallets} pallets</div>
                     </div>
                 `;
             }
@@ -4560,7 +4558,7 @@
                 emissive: 0x0284c7,
                 emissiveIntensity: 0.25,
                 transparent: true,
-                opacity: 0.78
+                opacity: 0.82
             });
             const edgeMat = new THREE.LineBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.85 });
 
@@ -4605,19 +4603,24 @@
             const chassisThick = 14;
             const chassisY = 92;
 
+            // Steel I-beam chassis & insulated floor deck
             const deckGeo = new THREE.BoxGeometry(TL + 12, chassisThick, TW + 8);
             const deckMesh = new THREE.Mesh(deckGeo, chassisMat);
             deckMesh.position.set(0, chassisY - chassisThick / 2, 0);
             group.add(deckMesh);
 
-            const skirtGeo = new THREE.BoxGeometry(TL * 0.65, 18, 4);
-            const skirtMesh = new THREE.Mesh(skirtGeo, trailerWhiteMat);
-            skirtMesh.position.set(0, 44, TW / 2 + 4);
-            group.add(skirtMesh);
+            // Side underrun guards on both sides
+            const skirtGeo = new THREE.BoxGeometry(TL * 0.62, 16, 4);
+            [-TW / 2 - 4, TW / 2 + 4].forEach(sz => {
+                const skirtMesh = new THREE.Mesh(skirtGeo, trailerWhiteMat);
+                skirtMesh.position.set(-TL * 0.05, 44, sz);
+                group.add(skirtMesh);
+            });
 
+            // Tri-axle wheels & dual-look rims tucked cleanly beneath rear half of trailer
             const wheelRadius = 46;
             const tireWidth = 28;
-            const axleXs = [-TL * 0.24, -TL * 0.14, -TL * 0.04];
+            const axleXs = [TL * 0.08, TL * 0.19, TL * 0.30];
             const tireGeo = new THREE.CylinderGeometry(wheelRadius, wheelRadius, tireWidth, 24);
             tireGeo.rotateX(Math.PI / 2);
             const rimGeo = new THREE.CylinderGeometry(wheelRadius * 0.56, wheelRadius * 0.56, tireWidth + 1.5, 16);
@@ -4626,7 +4629,7 @@
             hubGeo.rotateX(Math.PI / 2);
 
             axleXs.forEach(ax => {
-                [-TW / 2 - 6, TW / 2 + 6].forEach(wz => {
+                [-TW / 2 - 4, TW / 2 + 4].forEach(wz => {
                     const wheelGroup = new THREE.Group();
                     const tire = new THREE.Mesh(tireGeo, tireMat);
                     const rim = new THREE.Mesh(rimGeo, rimMat);
@@ -4637,122 +4640,185 @@
                 });
             });
 
+            // Front landing gear support legs near nose (-X)
+            const legGeo = new THREE.BoxGeometry(12, chassisY - chassisThick, 12);
+            [-TW / 2 + 22, TW / 2 - 22].forEach(lz => {
+                const leg = new THREE.Mesh(legGeo, chassisMat);
+                leg.position.set(-TL * 0.34, (chassisY - chassisThick) / 2, lz);
+                group.add(leg);
+            });
+
+            // Nose-mounted Thermo King refrigeration unit + overhead ceiling air chute
             if (showReefer) {
                 const tkGroup = new THREE.Group();
-                const tkBodyGeo = new THREE.BoxGeometry(52, Math.min(185, TH * 0.72), TW * 0.78);
-                const tkBody = new THREE.Mesh(tkBodyGeo, new THREE.MeshLambertMaterial({ color: 0xf1f5f9 }));
+                const tkH = Math.min(182, TH * 0.68);
+                const tkW = TW * 0.72;
+                const tkBodyGeo = new THREE.BoxGeometry(46, tkH, tkW);
+                const tkBody = new THREE.Mesh(tkBodyGeo, new THREE.MeshLambertMaterial({ color: 0xf8fafc }));
                 tkBody.add(new THREE.LineSegments(new THREE.EdgesGeometry(tkBodyGeo), new THREE.LineBasicMaterial({ color: 0x0284c7 })));
                 tkGroup.add(tkBody);
 
-                const grilleGeo = new THREE.BoxGeometry(4, 68, TW * 0.56);
+                // Recessed condenser grille & control panel
+                const grilleGeo = new THREE.BoxGeometry(4, tkH * 0.44, tkW * 0.64);
                 const grille = new THREE.Mesh(grilleGeo, new THREE.MeshLambertMaterial({ color: 0x0f172a }));
-                grille.position.set(-27, 10, 0);
+                grille.position.set(-24, 6, 0);
                 tkGroup.add(grille);
 
-                const tkBadge = createLabelSprite('THERMO KING', '#38bdf8', 0.9);
-                tkBadge.position.set(-30, 56, 0);
+                const tkBadge = createLabelSprite('THERMO KING', '#38bdf8', 0.85);
+                tkBadge.position.set(-26, tkH * 0.36, 0);
                 tkGroup.add(tkBadge);
 
-                const ductGeo = new THREE.BoxGeometry(TL * 0.75, 14, 34);
-                const duct = new THREE.Mesh(ductGeo, new THREE.MeshLambertMaterial({ color: 0x94a3b8 }));
-                duct.position.set(TL * 0.12, TH - 10, 0);
-                tkGroup.add(duct);
-
-                tkGroup.position.set(-TL / 2 - 22, chassisY + TH * 0.42, 0);
+                tkGroup.position.set(-TL / 2 - 23, chassisY + TH * 0.56, 0);
                 group.add(tkGroup);
+
+                // Internal ceiling evaporator air duct running inside top of trailer
+                const ductGeo = new THREE.BoxGeometry(TL * 0.88, 12, 36);
+                const duct = new THREE.Mesh(ductGeo, new THREE.MeshLambertMaterial({ color: 0x94a3b8 }));
+                duct.position.set(-TL * 0.04, chassisY + TH - 6, 0);
+                group.add(duct);
             }
 
+            // Insulated / PVC batch walls & thermal side shell (cleanly bounded to trailer envelope)
             if (showPvcWalls) {
                 const pvcMat = new THREE.MeshPhongMaterial({
                     color: 0x22d3ee,
                     transparent: true,
-                    opacity: 0.16,
+                    opacity: 0.14,
                     depthWrite: false,
                     side: THREE.DoubleSide
                 });
                 const batchPartitionMat = new THREE.MeshLambertMaterial({
                     color: 0xe2e8f0,
                     transparent: true,
-                    opacity: 0.42
+                    opacity: 0.36
                 });
 
-                const frontWall = new THREE.Mesh(new THREE.BoxGeometry(10, TH, TW), pvcMat);
-                frontWall.position.set(-TL / 2 + 5, chassisY + TH / 2, 0);
+                // Front bulkhead + far-side insulated wall + roof panel
+                const frontWall = new THREE.Mesh(new THREE.BoxGeometry(8, TH, TW), pvcMat);
+                frontWall.position.set(-TL / 2 + 4, chassisY + TH / 2, 0);
                 group.add(frontWall);
 
-                const roofShell = new THREE.Mesh(new THREE.BoxGeometry(TL, 8, TW), pvcMat);
-                roofShell.position.set(0, chassisY + TH + 4, 0);
+                const backWallFar = new THREE.Mesh(new THREE.BoxGeometry(TL, TH, 6), pvcMat);
+                backWallFar.position.set(0, chassisY + TH / 2, -TW / 2 + 3);
+                group.add(backWallFar);
+
+                const roofShell = new THREE.Mesh(new THREE.BoxGeometry(TL, 6, TW), pvcMat);
+                roofShell.position.set(0, chassisY + TH - 3, 0);
                 group.add(roofShell);
 
-                const batchWallGeo = new THREE.BoxGeometry(6, TH - 4, TW - 4);
+                // Mid-trailer PVC batch divider curtain/wall
+                const batchWallGeo = new THREE.BoxGeometry(4, TH - 14, TW - 8);
                 const batchWall = new THREE.Mesh(batchWallGeo, batchPartitionMat);
                 batchWall.add(new THREE.LineSegments(new THREE.EdgesGeometry(batchWallGeo), new THREE.LineBasicMaterial({ color: 0x38bdf8 })));
-                batchWall.position.set(TL * 0.18, chassisY + TH / 2, 0);
+                batchWall.position.set(TL * 0.16, chassisY + (TH - 14) / 2, 0);
                 group.add(batchWall);
             }
 
+            // Rear barn doors hinged cleanly onto rear trailer pillars (+X tail)
             const doorW = TW / 2 - 2;
             const doorH = TH - 4;
-            const doorGeo = new THREE.BoxGeometry(6, doorH, doorW);
+            const doorGeo = new THREE.BoxGeometry(5, doorH, doorW);
             const doorEdgeGeo = new THREE.EdgesGeometry(doorGeo);
             const doorEdgeMat = new THREE.LineBasicMaterial({ color: 0x475569 });
 
             const leftDoorPivot = new THREE.Group();
             leftDoorPivot.position.set(TL / 2, chassisY + doorH / 2, -TW / 2);
             const leftDoor = new THREE.Mesh(doorGeo, doorMat);
-            leftDoor.position.set(3, 0, doorW / 2);
+            leftDoor.position.set(2.5, 0, doorW / 2);
             leftDoor.add(new THREE.LineSegments(doorEdgeGeo, doorEdgeMat));
-            const leftLockBar = new THREE.Mesh(new THREE.BoxGeometry(8, doorH - 12, 3.5), sealMat);
-            leftLockBar.position.set(6, 0, doorW - 6);
+            const leftLockBar = new THREE.Mesh(new THREE.BoxGeometry(7, doorH - 12, 3.5), sealMat);
+            leftLockBar.position.set(5, 0, doorW - 6);
             leftDoor.add(leftLockBar);
             leftDoorPivot.add(leftDoor);
-            leftDoorPivot.rotation.y = -0.32;
+            leftDoorPivot.rotation.y = -0.35;
             group.add(leftDoorPivot);
 
             const rightDoorPivot = new THREE.Group();
             rightDoorPivot.position.set(TL / 2, chassisY + doorH / 2, TW / 2);
             const rightDoor = new THREE.Mesh(doorGeo, doorMat);
-            rightDoor.position.set(3, 0, -doorW / 2);
+            rightDoor.position.set(2.5, 0, -doorW / 2);
             rightDoor.add(new THREE.LineSegments(doorEdgeGeo, doorEdgeMat));
-            const rightLockBar = new THREE.Mesh(new THREE.BoxGeometry(8, doorH - 12, 3.5), sealMat);
-            rightLockBar.position.set(6, 0, -doorW + 6);
+            const rightLockBar = new THREE.Mesh(new THREE.BoxGeometry(7, doorH - 12, 3.5), sealMat);
+            rightLockBar.position.set(5, 0, -doorW + 6);
             rightDoor.add(rightLockBar);
             rightDoorPivot.add(rightDoor);
-            rightDoorPivot.rotation.y = 0.32;
+            rightDoorPivot.rotation.y = 0.35;
             group.add(rightDoorPivot);
 
+            // Docking bay portal snapped flush against the rear of the trailer with "TEMAX" header on top
             if (showDock) {
                 const dockGroup = new THREE.Group();
-                const dockX = TL / 2 + 135;
-                const dockW = TW + 140;
-                const dockH = Math.max(330, TH + 125);
+                const dockX = TL / 2 + 24;
+                const dockW = TW + 130;
+                const dockH = Math.max(335, TH + 130);
+                const portalW = TW + 18;
+                const portalH = TH + 16;
+                const sidePillarW = (dockW - portalW) / 2;
 
-                const dockWallGeo = new THREE.BoxGeometry(28, dockH, dockW);
-                const dockWall = new THREE.Mesh(dockWallGeo, new THREE.MeshLambertMaterial({ color: 0x1e293b }));
-                dockWall.add(new THREE.LineSegments(new THREE.EdgesGeometry(dockWallGeo), new THREE.LineBasicMaterial({ color: 0x38bdf8 })));
-                dockWall.position.set(dockX, dockH / 2, 0);
-                dockGroup.add(dockWall);
+                const wallMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+                const wallEdgeMat = new THREE.LineBasicMaterial({ color: 0x38bdf8 });
+                const sealPadMat = new THREE.MeshLambertMaterial({ color: 0x0f172a });
 
-                const bumperGeo = new THREE.BoxGeometry(16, 55, 22);
-                const bumperMat = new THREE.MeshLambertMaterial({ color: 0x0f172a });
-                [-TW / 2 - 8, TW / 2 + 8].forEach(bz => {
-                    const bump = new THREE.Mesh(bumperGeo, bumperMat);
-                    bump.position.set(dockX - 18, chassisY - 12, bz);
+                // Left & right warehouse dock pillars flanking the trailer rear
+                [-portalW / 2 - sidePillarW / 2, portalW / 2 + sidePillarW / 2].forEach(pz => {
+                    const pillarGeo = new THREE.BoxGeometry(26, dockH, sidePillarW);
+                    const pillar = new THREE.Mesh(pillarGeo, wallMat);
+                    pillar.add(new THREE.LineSegments(new THREE.EdgesGeometry(pillarGeo), wallEdgeMat));
+                    pillar.position.set(dockX, dockH / 2, pz);
+                    dockGroup.add(pillar);
+                });
+
+                // Lower dock leveler wall below trailer bed
+                const baseWallH = chassisY - 4;
+                const baseWallGeo = new THREE.BoxGeometry(26, baseWallH, portalW);
+                const baseWall = new THREE.Mesh(baseWallGeo, wallMat);
+                baseWall.add(new THREE.LineSegments(new THREE.EdgesGeometry(baseWallGeo), wallEdgeMat));
+                baseWall.position.set(dockX, baseWallH / 2, 0);
+                dockGroup.add(baseWall);
+
+                // Top header lintel above trailer roof holding the "TEMAX" sign
+                const lintelY = chassisY + portalH - 8;
+                const lintelH = Math.max(44, dockH - lintelY);
+                const lintelGeo = new THREE.BoxGeometry(28, lintelH, dockW);
+                const lintel = new THREE.Mesh(lintelGeo, wallMat);
+                lintel.add(new THREE.LineSegments(new THREE.EdgesGeometry(lintelGeo), wallEdgeMat));
+                lintel.position.set(dockX, lintelY + lintelH / 2, 0);
+                dockGroup.add(lintel);
+
+                // Foam dock shelter seal cushions hugging the trailer rear frame
+                const sideSealGeo = new THREE.BoxGeometry(16, portalH, 10);
+                [-portalW / 2 + 5, portalW / 2 - 5].forEach(sz => {
+                    const seal = new THREE.Mesh(sideSealGeo, sealPadMat);
+                    seal.position.set(TL / 2 + 8, chassisY + portalH / 2 - 6, sz);
+                    dockGroup.add(seal);
+                });
+                const topSealGeo = new THREE.BoxGeometry(16, 12, portalW);
+                const topSeal = new THREE.Mesh(topSealGeo, sealPadMat);
+                topSeal.position.set(TL / 2 + 8, chassisY + TH + 4, 0);
+                dockGroup.add(topSeal);
+
+                // Heavy-duty rubber dock bumpers at chassis level
+                const bumperGeo = new THREE.BoxGeometry(12, 42, 20);
+                [-TW / 2 + 12, TW / 2 - 12].forEach(bz => {
+                    const bump = new THREE.Mesh(bumperGeo, sealPadMat);
+                    bump.position.set(TL / 2 + 6, chassisY - 18, bz);
                     dockGroup.add(bump);
                 });
 
-                const temaxSign = createLabelSprite('TEMAX', '#38bdf8', 1.65);
-                temaxSign.position.set(dockX - 16, dockH + 22, 0);
+                // Prominent "TEMAX" header banner on top of the docking bay
+                const temaxSign = createLabelSprite('TEMAX', '#38bdf8', 1.75);
+                temaxSign.position.set(dockX - 16, lintelY + lintelH / 2 + 4, 0);
                 dockGroup.add(temaxSign);
 
                 group.add(dockGroup);
             }
 
+            // 1.80 m human contour standing in front of the last pallet for clear scale comparison
             if (showPerson) {
                 const person = buildHumanContour180cm();
                 const px = lastPalletPos
-                    ? Math.min(TL / 2 - 35, lastPalletPos.x + lastPalletPos.l / 2 + 48)
-                    : (TL / 2 - 90);
+                    ? Math.min(TL / 2 - 32, lastPalletPos.x + lastPalletPos.l / 2 + 46)
+                    : (TL / 2 - 80);
                 const pz = lastPalletPos ? lastPalletPos.z : 0;
                 person.position.set(px, chassisY, pz);
                 group.add(person);
