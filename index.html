@@ -753,7 +753,7 @@
                         <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 border-t border-slate-800/80 pt-3 gap-2">
                             <span id="effectiveVolume">Effective Cargo Volume: 960.0 L</span>
                             <span id="unitVolume">Unit Volume: 15.00 L</span>
-                            <span class="text-slate-500 font-medium">Krautz-Temax 3D Thermal & CCRM Engine v7.3</span>
+                            <span class="text-slate-500 font-medium">Krautz-Temax 3D Thermal & CCRM Engine v8.0</span>
                         </div>
                     </div>
 
@@ -1139,7 +1139,7 @@
         <div>© 2026 Krautz-Temax NV. All rights reserved. CCRM Cold Chain Risk Management & 3D Thermal Packaging Technology.</div>
         <div>Visit our official website at <a href="https://krautz.org/" target="_blank" class="text-blue-500 hover:text-blue-400 underline font-medium">krautz.org</a>.</div>
     </footer>
-    <!-- JavaScript Application: Part 2 (Centered Cargo Stack & 3D Camera, Anti-Refresh & WebGL Guards, Non-Overlapping 3D Dims, CCRM Engine, PCM Estimator, Roll Offcut, JSON Backup/Restore & Movable 3D 5-Step SOP) -->
+    <!-- JavaScript Application: Part 2 (Crash-Proof Single Render Loop, Anchored 3D Dims, Symmetric Stack Centering, Anti-Refresh Guards, CCRM Engine, PCM Estimator, Roll Offcut, JSON Backup/Restore & Movable 3D 5-Step SOP) -->
     <script>
         (function preventUnwantedAutoRefresh() {
             document.querySelectorAll('meta[http-equiv="refresh" i]').forEach(el => el.remove());
@@ -1148,7 +1148,7 @@
             }, true);
         })();
 
-        lucide.createIcons();
+        if (window.lucide) lucide.createIcons();
 
         const PALLET_HEIGHT = 15.0;
         const PALLET_TARE_KG = 25.0;
@@ -1156,6 +1156,7 @@
         const CORNER_THICKNESS = 0.45;
         const CORNER_WING = 5.5;
         const BLANKET_OVERLAP_CM = 15;
+        const MAX_RENDERED_ITEMS = 800;
 
         const STANDARD_ROLLS = {
             '1.25x12.5': { id: '1.25x12.5', label: '1.25 m × 12.5 m', widthM: 1.25, lengthM: 12.5, areaM2: 15.625 },
@@ -1587,6 +1588,7 @@
         let sopAnimPlaying = false;
         let sopAnimProgress = 1.7;
         let pageVisible = true;
+        let masterRafId = null;
 
         document.addEventListener('visibilitychange', () => {
             pageVisible = !document.hidden;
@@ -1716,7 +1718,7 @@
                     applyFullConfigObject(parsed);
                     calculateAll();
                 } catch (err) {
-                    alert('Invalid JSON configuration file.');
+                    console.warn('Invalid JSON configuration file.');
                 }
                 event.target.value = '';
             };
@@ -1726,29 +1728,35 @@
         function refreshSavedProfilesDropdown() {
             const sel = document.getElementById('savedProfilesSelect');
             if (!sel) return;
-            const list = JSON.parse(localStorage.getItem('krautz_ccrm_profiles') || '[]');
-            sel.innerHTML = `<option value="">Saved Profiles (${list.length})...</option>` +
-                list.map((p, idx) => `<option value="${idx}">${p.label}</option>`).join('');
+            try {
+                const list = JSON.parse(localStorage.getItem('krautz_ccrm_profiles') || '[]');
+                sel.innerHTML = `<option value="">Saved Profiles (${list.length})...</option>` +
+                    list.map((p, idx) => `<option value="${idx}">${p.label}</option>`).join('');
+            } catch (e) {}
         }
 
         function saveCurrentProfile() {
-            const company = document.getElementById('req-company')?.value || 'Client';
-            const shipRef = document.getElementById('req-ship-ref')?.value || 'Ref';
-            const label = `${company} — ${shipRef}`;
-            const list = JSON.parse(localStorage.getItem('krautz_ccrm_profiles') || '[]');
-            const snapshot = { label, fullCfg: buildFullConfigObject() };
-            list.unshift(snapshot);
-            localStorage.setItem('krautz_ccrm_profiles', JSON.stringify(list.slice(0, 20)));
-            refreshSavedProfilesDropdown();
+            try {
+                const company = document.getElementById('req-company')?.value || 'Client';
+                const shipRef = document.getElementById('req-ship-ref')?.value || 'Ref';
+                const label = `${company} — ${shipRef}`;
+                const list = JSON.parse(localStorage.getItem('krautz_ccrm_profiles') || '[]');
+                const snapshot = { label, fullCfg: buildFullConfigObject() };
+                list.unshift(snapshot);
+                localStorage.setItem('krautz_ccrm_profiles', JSON.stringify(list.slice(0, 20)));
+                refreshSavedProfilesDropdown();
+            } catch (e) {}
         }
 
         function loadSavedProfile(idxStr) {
             if (idxStr === '') return;
-            const list = JSON.parse(localStorage.getItem('krautz_ccrm_profiles') || '[]');
-            const p = list[parseInt(idxStr)];
-            if (!p || !p.fullCfg) return;
-            applyFullConfigObject(p.fullCfg);
-            calculateAll();
+            try {
+                const list = JSON.parse(localStorage.getItem('krautz_ccrm_profiles') || '[]');
+                const p = list[parseInt(idxStr)];
+                if (!p || !p.fullCfg) return;
+                applyFullConfigObject(p.fullCfg);
+                calculateAll();
+            } catch (e) {}
         }
 
         function renderColdChainSteps() {
@@ -1827,9 +1835,9 @@
         }
 
         function syncFromCcrmDimensions() {
-            const L = parseFloat(document.getElementById('ccrm-l').value) || 120;
-            const W = parseFloat(document.getElementById('ccrm-w').value) || 80;
-            const H = parseFloat(document.getElementById('ccrm-h').value) || 100;
+            const L = Math.max(10, Math.min(2000, parseFloat(document.getElementById('ccrm-l').value) || 120));
+            const W = Math.max(10, Math.min(2000, parseFloat(document.getElementById('ccrm-w').value) || 80));
+            const H = Math.max(10, Math.min(2000, parseFloat(document.getElementById('ccrm-h').value) || 100));
             document.getElementById('containerL').value = L;
             document.getElementById('containerW').value = W;
             document.getElementById('containerH').value = H;
@@ -1837,9 +1845,9 @@
         }
 
         function syncFromDualDimensions() {
-            const L = parseFloat(document.getElementById('containerL').value) || 120;
-            const W = parseFloat(document.getElementById('containerW').value) || 80;
-            const H = parseFloat(document.getElementById('containerH').value) || 100;
+            const L = Math.max(10, Math.min(2000, parseFloat(document.getElementById('containerL').value) || 120));
+            const W = Math.max(10, Math.min(2000, parseFloat(document.getElementById('containerW').value) || 80));
+            const H = Math.max(10, Math.min(2000, parseFloat(document.getElementById('containerH').value) || 100));
             document.getElementById('ccrm-l').value = L;
             document.getElementById('ccrm-w').value = W;
             document.getElementById('ccrm-h').value = H;
@@ -2019,9 +2027,9 @@
             const linkedEl = document.getElementById('ccrm-linked-ship-ref');
             if (linkedEl) linkedEl.value = shipRef;
 
-            const L = Math.max(1, parseFloat(document.getElementById('ccrm-l')?.value) || 120);
-            const W = Math.max(1, parseFloat(document.getElementById('ccrm-w')?.value) || 80);
-            const H = Math.max(1, parseFloat(document.getElementById('ccrm-h')?.value) || 100);
+            const L = Math.max(10, Math.min(2000, parseFloat(document.getElementById('ccrm-l')?.value) || 120));
+            const W = Math.max(10, Math.min(2000, parseFloat(document.getElementById('ccrm-w')?.value) || 80));
+            const H = Math.max(10, Math.min(2000, parseFloat(document.getElementById('ccrm-h')?.value) || 100));
             const massKg = Math.max(1, parseFloat(document.getElementById('ccrm-weight')?.value) || 650);
 
             const impEl = document.getElementById('ccrm-dims-imperial');
@@ -2219,7 +2227,7 @@
             }
 
             packedState.ccrm = {
-                calcDate: document.getElementById('ccrm-calc-date')?.value || '2026-11-25',
+                calcDate: document.getElementById('ccrm-calc-date')?.value || '2026-11-30',
                 calcRef: document.getElementById('ccrm-calc-ref')?.value || 'CCRM-2026-4091',
                 managerName: document.getElementById('ccrm-manager-name')?.value || 'Manager',
                 company, contact, address, place, email, phone, shipRef,
@@ -2459,15 +2467,26 @@
             }
         }
 
-        function startSopLoop() {
+        // Single crash-proof master render loop (renders ONLY the currently visible tab's WebGL viewport)
+        function startMasterRenderLoop() {
+            if (masterRafId) cancelAnimationFrame(masterRafId);
             function tick() {
-                if (pageVisible && sopAnimPlaying) {
+                masterRafId = requestAnimationFrame(tick);
+                if (!pageVisible) return;
+
+                if (activeTabKey === 'ccrm' && sopAnimPlaying) {
                     sopAnimProgress = (sopAnimProgress + 0.012) % 5.0;
                     updateSop3DScene();
                 }
-                requestAnimationFrame(tick);
+
+                const vKey = activeTabKey === 'ccrm' ? 'sop' : activeTabKey;
+                const v = viewers[vKey];
+                if (v && v.container && v.container.offsetParent !== null && !v.contextLost) {
+                    v.controls.update();
+                    v.renderer.render(v.scene, v.camera);
+                }
             }
-            requestAnimationFrame(tick);
+            masterRafId = requestAnimationFrame(tick);
         }
 
         function setPlacementMode(key, mode) {
@@ -2556,15 +2575,16 @@
             const rootGroup = new THREE.Group();
             scene.add(rootGroup);
 
-            viewers[key] = { scene, camera, renderer, controls, rootGroup, container };
+            const viewerState = { scene, camera, renderer, controls, rootGroup, container, contextLost: false };
+            renderer.domElement.addEventListener('webglcontextlost', (e) => {
+                e.preventDefault();
+                viewerState.contextLost = true;
+            }, false);
+            renderer.domElement.addEventListener('webglcontextrestored', () => {
+                viewerState.contextLost = false;
+            }, false);
 
-            function animate() {
-                requestAnimationFrame(animate);
-                if (!pageVisible || !container || container.offsetParent === null) return;
-                controls.update();
-                renderer.render(scene, camera);
-            }
-            animate();
+            viewers[key] = viewerState;
         }
 
         let resizeDebounceTimer = null;
@@ -2720,9 +2740,10 @@
             `;
         }
 
+        // Anchored L / W / H callout lines with corner leader ticks so badges never float or overlap
         function build3DDimensionCallouts(L, W, totalH) {
             const group = new THREE.Group();
-            const offset = 10;
+            const offset = 8;
 
             function createTextSprite(text, colorHex) {
                 const canvas = document.createElement('canvas');
@@ -2745,7 +2766,7 @@
                 const tex = new THREE.CanvasTexture(canvas);
                 const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false });
                 const sprite = new THREE.Sprite(mat);
-                const scale = Math.max(L, W, totalH) * 0.25;
+                const scale = Math.max(L, W, totalH) * 0.24;
                 sprite.scale.set(scale, scale * 0.25, 1);
                 return sprite;
             }
@@ -2756,23 +2777,29 @@
                 group.add(new THREE.Line(geo, mat));
             }
 
+            // Length (X) along front edge + subtle leader ticks
             const zFront = W / 2 + offset;
             addAxisLine(new THREE.Vector3(-L / 2, 0.5, zFront), new THREE.Vector3(L / 2, 0.5, zFront), 0x38bdf8);
+            addAxisLine(new THREE.Vector3(-L / 2, 0.5, W / 2), new THREE.Vector3(-L / 2, 0.5, zFront), 0x38bdf8);
+            addAxisLine(new THREE.Vector3(L / 2, 0.5, W / 2), new THREE.Vector3(L / 2, 0.5, zFront), 0x38bdf8);
             const lblL = createTextSprite(`L: ${L.toFixed(0)} cm`, '#38bdf8');
-            lblL.position.set(-L * 0.12, 5, zFront + 10);
+            lblL.position.set(0, 4, zFront + 9);
             group.add(lblL);
 
+            // Width (Z) along right edge + leader ticks
             const xRight = L / 2 + offset;
             addAxisLine(new THREE.Vector3(xRight, 0.5, -W / 2), new THREE.Vector3(xRight, 0.5, W / 2), 0x10b981);
+            addAxisLine(new THREE.Vector3(L / 2, 0.5, -W / 2), new THREE.Vector3(xRight, 0.5, -W / 2), 0x10b981);
+            addAxisLine(new THREE.Vector3(L / 2, 0.5, W / 2), new THREE.Vector3(xRight, 0.5, W / 2), 0x10b981);
             const lblW = createTextSprite(`W: ${W.toFixed(0)} cm`, '#10b981');
-            lblW.position.set(xRight + 10, 5, W * 0.15);
+            lblW.position.set(xRight + 13, 4, 0);
             group.add(lblW);
 
-            const hX = L / 2 + offset + 12;
-            const hZ = W / 2 + offset + 12;
-            addAxisLine(new THREE.Vector3(hX, 0, hZ), new THREE.Vector3(hX, totalH, hZ), 0xf59e0b);
+            // Height (Y) anchored directly on the front-right corner (xRight, zFront) with top & bottom ticks
+            addAxisLine(new THREE.Vector3(xRight, 0, zFront), new THREE.Vector3(xRight, totalH, zFront), 0xf59e0b);
+            addAxisLine(new THREE.Vector3(L / 2, totalH, W / 2), new THREE.Vector3(xRight, totalH, zFront), 0xf59e0b);
             const lblH = createTextSprite(`H: ${totalH.toFixed(0)} cm`, '#f59e0b');
-            lblH.position.set(hX + 10, totalH * 0.58, hZ + 8);
+            lblH.position.set(xRight + 12, totalH * 0.55, zFront + 6);
             group.add(lblH);
 
             return group;
@@ -3059,7 +3086,7 @@
                 v.rootGroup.add(buildSheetCartonsMesh(CL, CW, stackBounds, data.sheetYs, baseOffsetY, maxYCut, maxXCut, explodeFactor));
             }
 
-            const itemsToRender = data.items.slice(0, 1500);
+            const itemsToRender = data.items.slice(0, MAX_RENDERED_ITEMS);
             const matBatch1 = new THREE.MeshLambertMaterial({ color: 0x0077ee });
             const matBatch1Alt = new THREE.MeshLambertMaterial({ color: 0x0284c7 });
             const matBatch2 = new THREE.MeshLambertMaterial({ color: 0x10b981 });
@@ -3082,7 +3109,7 @@
             let sharedIrregularGeo = null;
 
             if (itemsToRender.length > 0 && itemsToRender[0].shape === 'sphere') {
-                sharedSphereGeo = new THREE.SphereGeometry(itemsToRender[0].r * 0.985, 22, 16);
+                sharedSphereGeo = new THREE.SphereGeometry(itemsToRender[0].r * 0.985, 20, 14);
             }
             if (itemsToRender.length > 0 && itemsToRender[0].shape === 'irregular') {
                 const first = itemsToRender[0];
@@ -3174,7 +3201,7 @@
             const activeBtn = document.getElementById('btn-' + tabId);
             activeBtn.classList.add('bg-krautz-500', 'text-white', 'shadow');
             activeBtn.classList.remove('text-slate-400');
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
 
             activeTabKey = tabId.replace('pack-', '').replace('irregular', 'irr');
 
@@ -3209,13 +3236,13 @@
         }
 
         function calculateDualBoxAndVisualizer() {
-            const CL = parseFloat(document.getElementById('containerL').value) || 1;
-            const CW = parseFloat(document.getElementById('containerW').value) || 1;
-            const CH = parseFloat(document.getElementById('containerH').value) || 1;
+            const CL = Math.max(10, Math.min(2000, parseFloat(document.getElementById('containerL').value) || 120));
+            const CW = Math.max(10, Math.min(2000, parseFloat(document.getElementById('containerW').value) || 80));
+            const CH = Math.max(10, Math.min(2000, parseFloat(document.getElementById('containerH').value) || 100));
 
-            let IL = parseFloat(document.getElementById('itemL').value) || 1;
-            let IW = parseFloat(document.getElementById('itemW').value) || 1;
-            let IH = parseFloat(document.getElementById('itemH').value) || 1;
+            let IL = Math.max(1, parseFloat(document.getElementById('itemL').value) || 30);
+            let IW = Math.max(1, parseFloat(document.getElementById('itemW').value) || 20);
+            let IH = Math.max(1, parseFloat(document.getElementById('itemH').value) || 25);
 
             const unitWeightKg = Math.max(0, parseFloat(document.getElementById('itemWeight').value) || 0);
             const maxPayloadKg = Math.max(1, parseFloat(document.getElementById('maxPayload').value) || 1000);
@@ -3296,7 +3323,6 @@
             const sheetYs = [];
             let packedCount = 0;
 
-            // Center the cargo stack symmetrically inside the pallet / inner cavity
             const stackSpanX = best.cols * best.dim.l;
             const stackSpanZ = best.rows * best.dim.w;
             const centerOffsetX = Math.max(0, (innerL - stackSpanX) / 2);
@@ -3441,21 +3467,21 @@
         }
 
         function calculatePuzzle() {
-            const CL = parseFloat(document.getElementById('pz-out-l').value) || 120;
-            const CW = parseFloat(document.getElementById('pz-out-w').value) || 80;
-            const CH = parseFloat(document.getElementById('pz-out-h').value) || 100;
+            const CL = Math.max(10, parseFloat(document.getElementById('pz-out-l').value) || 120);
+            const CW = Math.max(10, parseFloat(document.getElementById('pz-out-w').value) || 80);
+            const CH = Math.max(10, parseFloat(document.getElementById('pz-out-h').value) || 100);
 
             const isPalletized = document.getElementById('puzzlePlacementMode').value === 'pallet';
             const useSheets = document.getElementById('puzzleSheetCarton').checked;
 
-            const b1TargetQty = Math.max(0, parseInt(document.getElementById('pz-b1-qty').value) || 0);
-            const b1L = parseFloat(document.getElementById('pz-b1-l').value) || 30;
-            const b1W = parseFloat(document.getElementById('pz-b1-w').value) || 20;
-            const b1H = parseFloat(document.getElementById('pz-b1-h').value) || 25;
+            const b1TargetQty = Math.max(0, Math.min(MAX_RENDERED_ITEMS, parseInt(document.getElementById('pz-b1-qty').value) || 0));
+            const b1L = Math.max(1, parseFloat(document.getElementById('pz-b1-l').value) || 30);
+            const b1W = Math.max(1, parseFloat(document.getElementById('pz-b1-w').value) || 20);
+            const b1H = Math.max(1, parseFloat(document.getElementById('pz-b1-h').value) || 25);
 
-            const b2L = parseFloat(document.getElementById('pz-b2-l').value) || 20;
-            const b2W = parseFloat(document.getElementById('pz-b2-w').value) || 20;
-            const b2H = parseFloat(document.getElementById('pz-b2-h').value) || 25;
+            const b2L = Math.max(1, parseFloat(document.getElementById('pz-b2-l').value) || 20);
+            const b2W = Math.max(1, parseFloat(document.getElementById('pz-b2-w').value) || 20);
+            const b2H = Math.max(1, parseFloat(document.getElementById('pz-b2-h').value) || 25);
 
             const items = [];
             const sheetYs = [];
@@ -3515,7 +3541,7 @@
             let placedNew = true;
             const sheetGap = useSheets ? SHEET_THICKNESS : 0;
 
-            while (placedNew && items.length < 1500) {
+            while (placedNew && items.length < MAX_RENDERED_ITEMS) {
                 placedNew = false;
 
                 const anchors = [{ x: 0, y: 0, z: 0 }];
@@ -3576,10 +3602,10 @@
         }
 
         function calculateSpheres() {
-            const CL = parseFloat(document.getElementById('sp-out-l').value) || 100;
-            const CW = parseFloat(document.getElementById('sp-out-w').value) || 100;
-            const CH = parseFloat(document.getElementById('sp-out-h').value) || 100;
-            const diam = Math.max(1, parseFloat(document.getElementById('sphere-diam').value) || 20);
+            const CL = Math.max(10, parseFloat(document.getElementById('sp-out-l').value) || 100);
+            const CW = Math.max(10, parseFloat(document.getElementById('sp-out-w').value) || 100);
+            const CH = Math.max(10, parseFloat(document.getElementById('sp-out-h').value) || 100);
+            const diam = Math.max(2, parseFloat(document.getElementById('sphere-diam').value) || 20);
             const r = diam / 2;
 
             const pattern = document.getElementById('spherePattern').value;
@@ -3598,11 +3624,11 @@
             const gridOffsetX = Math.max(0, (CL - gx * diam) / 2);
             const gridOffsetZ = Math.max(0, (CW - gz * diam) / 2);
 
-            for (let iy = 0; iy < gy; iy++) {
+            for (let iy = 0; iy < gy && gridSpheres.length < MAX_RENDERED_ITEMS; iy++) {
                 const baseY = iy * gridStepY;
                 if (useSheets && iy > 0) gridSheetYs.push(baseY - SHEET_THICKNESS);
-                for (let iz = 0; iz < gz; iz++) {
-                    for (let ix = 0; ix < gx; ix++) {
+                for (let iz = 0; iz < gz && gridSpheres.length < MAX_RENDERED_ITEMS; iz++) {
+                    for (let ix = 0; ix < gx && gridSpheres.length < MAX_RENDERED_ITEMS; ix++) {
                         gridSpheres.push({
                             shape: 'sphere',
                             x: gridOffsetX + r + ix * diam,
@@ -3620,7 +3646,7 @@
             const dy = useSheets ? (diam + SHEET_THICKNESS) : (diam * Math.sqrt(2 / 3));
             const layerOffsetZ = useSheets ? 0 : (diam / (2 * Math.sqrt(3)));
 
-            for (let iy = 0; ; iy++) {
+            for (let iy = 0; fccSpheres.length < MAX_RENDERED_ITEMS; iy++) {
                 const y = r + iy * dy;
                 if (y + r > CH + 0.001) break;
                 if (useSheets && iy > 0) fccSheetYs.push(y - r - SHEET_THICKNESS);
@@ -3628,14 +3654,14 @@
                 const isOddLayer = (!useSheets && iy % 2 === 1);
                 const zBase = r + (isOddLayer ? layerOffsetZ : 0);
 
-                for (let iz = 0; ; iz++) {
+                for (let iz = 0; fccSpheres.length < MAX_RENDERED_ITEMS; iz++) {
                     const z = zBase + iz * dz;
                     if (z + r > CW + 0.001) break;
 
                     const isOddRow = ((iz + (isOddLayer ? 1 : 0)) % 2 === 1);
                     const xBase = r + (isOddRow ? r : 0);
 
-                    for (let ix = 0; ; ix++) {
+                    for (let ix = 0; fccSpheres.length < MAX_RENDERED_ITEMS; ix++) {
                         const x = xBase + ix * diam;
                         if (x + r > CL + 0.001) break;
 
@@ -3727,6 +3753,7 @@
                         scaleHint = 'mm → cm';
                     }
 
+                    if (customScanGeometry) customScanGeometry.dispose();
                     customScanGeometry = geometry;
                     customScanBounds = {
                         x: Math.max(0.001, size.x),
@@ -3753,6 +3780,7 @@
         }
 
         function clearUploadedScan() {
+            if (customScanGeometry) customScanGeometry.dispose();
             customScanGeometry = null;
             customScanBounds = null;
             document.getElementById('irr-scan-file').value = '';
@@ -3777,11 +3805,11 @@
         }
 
         function calculateIrregular() {
-            const irrVol = Math.max(1, parseFloat(document.getElementById('irr-vol').value) || 12500);
-            const voidPct = Math.max(0, parseFloat(document.getElementById('irr-void-pct').value) || 15);
-            const ml = parseFloat(document.getElementById('irr-master-l').value) || 120;
-            const mw = parseFloat(document.getElementById('irr-master-w').value) || 80;
-            const mh = parseFloat(document.getElementById('irr-master-h').value) || 100;
+            const irrVol = Math.max(10, parseFloat(document.getElementById('irr-vol').value) || 12500);
+            const voidPct = Math.max(0, Math.min(80, parseFloat(document.getElementById('irr-void-pct').value) || 15));
+            const ml = Math.max(10, parseFloat(document.getElementById('irr-master-l').value) || 120);
+            const mw = Math.max(10, parseFloat(document.getElementById('irr-master-w').value) || 80);
+            const mh = Math.max(10, parseFloat(document.getElementById('irr-master-h').value) || 100);
 
             const isPalletized = document.getElementById('irrPlacementMode').value === 'pallet';
             const useSheets = document.getElementById('irrSheetCarton').checked;
@@ -3809,7 +3837,7 @@
 
             const spatialCapacity = cols * rows * layers;
             const pureVolCapacity = Math.floor((ml * mw * mh) / adjustedObjVol);
-            const maxFit = Math.max(spatialCapacity, Math.min(pureVolCapacity, Math.ceil(ml / cellL) * Math.ceil(mw / cellW) * layers));
+            const maxFit = Math.min(MAX_RENDERED_ITEMS, Math.max(spatialCapacity, Math.min(pureVolCapacity, Math.ceil(ml / cellL) * Math.ceil(mw / cellW) * layers)));
 
             const centerX = Math.max(0, (ml - cols * cellL) / 2);
             const centerZ = Math.max(0, (mw - rows * cellW) / 2);
@@ -3876,9 +3904,9 @@
         }
 
         function calculateTruckLoad() {
-            const TL = parseFloat(document.getElementById('tr-l').value) || 1360;
-            const TW = parseFloat(document.getElementById('tr-w').value) || 248;
-            const TH = parseFloat(document.getElementById('tr-h').value) || 270;
+            const TL = Math.max(50, parseFloat(document.getElementById('tr-l').value) || 1360);
+            const TW = Math.max(50, parseFloat(document.getElementById('tr-w').value) || 248);
+            const TH = Math.max(50, parseFloat(document.getElementById('tr-h').value) || 270);
             const maxTruckKg = Math.max(100, parseFloat(document.getElementById('tr-max-kg').value) || 24000);
             const allowDoubleStack = document.getElementById('tr-double-stack').checked;
             const allowRotate = document.getElementById('tr-rotate-pallets').checked;
@@ -3906,7 +3934,7 @@
             });
 
             const weightCappedPallets = singlePalletGrossKg > 0 ? Math.floor(maxTruckKg / singlePalletGrossKg) : bestLayout.total;
-            const fittedPallets = Math.max(0, Math.min(bestLayout.total, weightCappedPallets));
+            const fittedPallets = Math.max(0, Math.min(MAX_RENDERED_ITEMS, bestLayout.total, weightCappedPallets));
             const totalUnitsInTruck = fittedPallets * unitsPerPallet;
             const totalFleetKg = fittedPallets * singlePalletGrossKg;
 
@@ -4181,68 +4209,6 @@
             };
         }
 
-        function printPackoutSop() {
-            calculateCcrmEngine();
-            calculateThermalAndRoi();
-            const c = packedState.ccrm || {};
-            const t = packedState.thermal || {};
-            const now = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-
-            const sopWin = window.open('', '_blank', 'width=850,height=720');
-            if (!sopWin) {
-                alert('Please allow pop-ups in your browser to print the CCRM & Warehouse SOP.');
-                return;
-            }
-
-            sopWin.document.write(`
-                <!DOCTYPE html>
-                <html>
-                <head>
-                    <title>Krautz-Temax CCRM & Warehouse Packout SOP</title>
-                    <style>
-                        body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 32px; line-height: 1.5; }
-                        .hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #0066cc; padding-bottom: 12px; margin-bottom: 20px; }
-                        .title { font-size: 20px; font-weight: 800; color: #004c99; }
-                        .badge { background: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 12px; }
-                        .meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; background: #f8fafc; border: 1px solid #cbd5e1; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 12px; }
-                        ol { padding-left: 20px; font-size: 14px; }
-                        li { margin-bottom: 10px; padding: 10px; background: #f1f5f9; border-left: 4px solid #0066cc; border-radius: 4px; }
-                        .signoff { margin-top: 32px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; font-size: 12px; color: #475569; }
-                        .line { border-bottom: 1px solid #94a3b8; height: 28px; margin-bottom: 4px; }
-                        @media print { .no-print { display: none; } }
-                    </style>
-                </head>
-                <body>
-                    <div class="hdr">
-                        <div>
-                            <div class="title">KRAUTZ-TEMAX — CCRM & Warehouse Packout SOP</div>
-                            <div style="font-size:12px;color:#475569;">Ref: ${c.calcRef} • Shipment Ref: ${c.shipRef} • Manager: ${c.managerName}</div>
-                        </div>
-                        <div style="text-align:right;">
-                            <span class="badge">${c.chosenSpecName}</span><br>
-                            <button class="no-print" onclick="window.print()" style="margin-top:8px;padding:6px 14px;background:#0066cc;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">Print SOP</button>
-                        </div>
-                    </div>
-                    <div class="meta">
-                        <div><strong>Client:</strong> ${c.company} (${c.phone})</div>
-                        <div><strong>Shipment:</strong> ${c.L}×${c.W}×${c.H} cm • ${c.massKg} kg</div>
-                        <div><strong>Temp Limits:</strong> Tp ${c.startTemp}°C | [${c.minTemp}°C to ${c.maxTemp}°C]</div>
-                        <div><strong>Flap 1:</strong> ${c.blanketA?.l}×${c.blanketA?.w} cm (${c.blanketA?.areaM2?.toFixed(2)} m²)</div>
-                        <div><strong>Flap 2:</strong> ${c.blanketB?.l}×${c.blanketB?.w} cm (${c.blanketB?.areaM2?.toFixed(2)} m²)</div>
-                        <div><strong>Standard Roll:</strong> ${c.rollSpec?.label || '1.25 m × 12.5 m'} (${c.rollsNeededOrder || 1} roll/pallet)</div>
-                    </div>
-                    <h3 style="font-size:14px;text-transform:uppercase;color:#004c99;">5-Step Pallet Packing & Insulation Sequence</h3>
-                    <ol>${(t.sopSteps || []).map(st => `<li>${st}</li>`).join('')}</ol>
-                    <div class="signoff">
-                        <div><div class="line"></div>Operator Name & Signature</div>
-                        <div><div class="line"></div>CCRM Manager (${c.managerName}) Verification</div>
-                    </div>
-                </body>
-                </html>
-            `);
-            sopWin.document.close();
-        }
-
         function copyShareableConfigUrl() {
             const cfg = buildFullConfigObject();
             const encoded = btoa(encodeURIComponent(JSON.stringify(cfg)));
@@ -4296,7 +4262,7 @@
             document.getElementById('rfqCompany').value = c.company || '';
             document.getElementById('rfqSummaryText').value = text;
             document.getElementById('rfqModal').classList.remove('hidden');
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
         }
 
         function closeRfqModal() {
@@ -4358,75 +4324,76 @@
             const t = packedState.thermal || {};
             const now = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 
+            const htmlDoc = `<!DOCTYPE html>
+<html>
+<head>
+    <title>Krautz-Temax 3D Packing & CCRM Specification Sheet</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 32px; line-height: 1.45; }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #0066cc; padding-bottom: 14px; margin-bottom: 22px; }
+        .brand { font-size: 22px; font-weight: 800; color: #004c99; letter-spacing: -0.5px; }
+        .sub { font-size: 12px; color: #475569; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 20px; }
+        .card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; background: #f8fafc; }
+        .card h3 { margin: 0 0 8px 0; font-size: 12px; text-transform: uppercase; color: #0066cc; letter-spacing: 0.5px; }
+        .row { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; border-bottom: 1px dashed #e2e8f0; }
+        .row:last-child { border-bottom: none; }
+        .val { font-weight: 700; }
+        .preview { text-align: center; border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px; background: #060b16; margin-bottom: 20px; }
+        .preview img { max-width: 100%; max-height: 300px; border-radius: 8px; }
+        .footer { font-size: 11px; color: #64748b; text-align: center; border-top: 1px solid #e2e8f0; padding-top: 12px; }
+        @media print { .no-print { display: none; } }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>
+            <div class="brand">KRAUTZ-TEMAX — CCRM & 3D Pallet Spec Sheet</div>
+            <div class="sub">Ref: ${c.calcRef} • Shipment: ${c.shipRef} • Handled By: ${c.managerName}</div>
+        </div>
+        <div style="text-align:right;">
+            <div style="font-size:12px;font-weight:700;">Date: ${now}</div>
+            <button class="no-print" onclick="window.print()" style="margin-top:6px;padding:6px 14px;background:#0066cc;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">Print / Save as PDF</button>
+        </div>
+    </div>
+    ${snapshotUrl ? `<div class="preview"><img src="${snapshotUrl}" alt="3D Load Render"></div>` : ''}
+    <div class="grid">
+        <div class="card">
+            <h3>1. CCRM Thermal & 2-Flap Roll Cut</h3>
+            <div class="row"><span>Recommended Temax:</span><span class="val">${c.chosenSpecName} (R-${c.chosenRValue?.toFixed(2)})</span></div>
+            <div class="row"><span>Start → Summer / Winter:</span><span class="val">${c.startTemp}°C → ${c.predictedEndTemp?.toFixed(1)}°C / ${c.minWinterTemp?.toFixed(1)}°C</span></div>
+            <div class="row"><span>Flap 1 (Lengthwise):</span><span class="val">${c.blanketA?.l} × ${c.blanketA?.w} cm (${c.blanketA?.areaM2?.toFixed(2)} m²)</span></div>
+            <div class="row"><span>Flap 2 (Cross-Wrap):</span><span class="val">${c.blanketB?.l} × ${c.blanketB?.w} cm (${c.blanketB?.areaM2?.toFixed(2)} m²)</span></div>
+            <div class="row"><span>Roll (${c.rollSpec?.label || '1.25×12.5m'}):</span><span class="val">${c.rollsNeededOrder || 1} roll(s) (${c.totalBlanketsM2?.toFixed(2)} m²)</span></div>
+        </div>
+        <div class="card">
+            <h3>2. Unit Capacity, Weight & Sustainability ROI</h3>
+            <div class="row"><span>Load Envelope (L × W × H):</span><span class="val">${s.CL} × ${s.CW} × ${s.totalHeight?.toFixed(1)} cm</span></div>
+            <div class="row"><span>Units per Pallet:</span><span class="val">${s.unitsOnPallet} units (${s.efficiency}% fill)</span></div>
+            <div class="row"><span>Net / Gross Pallet Weight:</span><span class="val">${s.netCargoKg?.toFixed(1)} kg / ${s.grossPalletKg?.toFixed(1)} kg</span></div>
+            <div class="row"><span>Order (${s.orderTotalQty} units):</span><span class="val">${s.totalPalletsNeeded} Pallets</span></div>
+            <div class="row"><span>DIM / CO₂ Savings vs EPS:</span><span class="val">${t.dimSavingsKg || 0} kg DIM • -${t.co2SavedKg || 0} kg CO₂</span></div>
+        </div>
+    </div>
+    <div class="footer">Generated by Krautz-Temax Pro Logistics 3D & CCRM Engine • https://krautz.org/</div>
+</body>
+</html>`;
+
             const printWin = window.open('', '_blank', 'width=900,height=780');
-            if (!printWin) {
-                alert('Please allow pop-ups in your browser to open the printable Spec Sheet.');
-                return;
+            if (printWin) {
+                printWin.document.write(htmlDoc);
+                printWin.document.close();
+            } else {
+                const blob = new Blob([htmlDoc], { type: 'text/html' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${c.calcRef || 'Krautz_Spec_Sheet'}.html`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
             }
-
-            printWin.document.write(`
-                <!DOCTYPE html>
-                <html>
-                <head>
-                    <title>Krautz-Temax 3D Packing & CCRM Specification Sheet</title>
-                    <style>
-                        body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 32px; line-height: 1.45; }
-                        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #0066cc; padding-bottom: 14px; margin-bottom: 22px; }
-                        .brand { font-size: 22px; font-weight: 800; color: #004c99; letter-spacing: -0.5px; }
-                        .sub { font-size: 12px; color: #475569; }
-                        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 20px; }
-                        .card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; background: #f8fafc; }
-                        .card h3 { margin: 0 0 8px 0; font-size: 12px; text-transform: uppercase; color: #0066cc; letter-spacing: 0.5px; }
-                        .row { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; border-bottom: 1px dashed #e2e8f0; }
-                        .row:last-child { border-bottom: none; }
-                        .val { font-weight: 700; }
-                        .preview { text-align: center; border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px; background: #060b16; margin-bottom: 20px; }
-                        .preview img { max-width: 100%; max-height: 300px; border-radius: 8px; }
-                        .footer { font-size: 11px; color: #64748b; text-align: center; border-top: 1px solid #e2e8f0; padding-top: 12px; }
-                        @media print { .no-print { display: none; } }
-                    </style>
-                </head>
-                <body>
-                    <div class="header">
-                        <div>
-                            <div class="brand">KRAUTZ-TEMAX — CCRM & 3D Pallet Spec Sheet</div>
-                            <div class="sub">Ref: ${c.calcRef} • Shipment: ${c.shipRef} • Handled By: ${c.managerName}</div>
-                        </div>
-                        <div style="text-align:right;">
-                            <div style="font-size:12px;font-weight:700;">Date: ${now}</div>
-                            <button class="no-print" onclick="window.print()" style="margin-top:6px;padding:6px 14px;background:#0066cc;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">Print / Save as PDF</button>
-                        </div>
-                    </div>
-
-                    ${snapshotUrl ? `<div class="preview"><img src="${snapshotUrl}" alt="3D Load Render"></div>` : ''}
-
-                    <div class="grid">
-                        <div class="card">
-                            <h3>1. CCRM Thermal & 2-Flap Roll Cut</h3>
-                            <div class="row"><span>Recommended Temax:</span><span class="val">${c.chosenSpecName} (R-${c.chosenRValue?.toFixed(2)})</span></div>
-                            <div class="row"><span>Start → Summer / Winter:</span><span class="val">${c.startTemp}°C → ${c.predictedEndTemp?.toFixed(1)}°C / ${c.minWinterTemp?.toFixed(1)}°C</span></div>
-                            <div class="row"><span>Flap 1 (Lengthwise):</span><span class="val">${c.blanketA?.l} × ${c.blanketA?.w} cm (${c.blanketA?.areaM2?.toFixed(2)} m²)</span></div>
-                            <div class="row"><span>Flap 2 (Cross-Wrap):</span><span class="val">${c.blanketB?.l} × ${c.blanketB?.w} cm (${c.blanketB?.areaM2?.toFixed(2)} m²)</span></div>
-                            <div class="row"><span>Roll (${c.rollSpec?.label || '1.25×12.5m'}):</span><span class="val">${c.rollsNeededOrder || 1} roll(s) (${c.totalBlanketsM2?.toFixed(2)} m²)</span></div>
-                        </div>
-
-                        <div class="card">
-                            <h3>2. Unit Capacity, Weight & Sustainability ROI</h3>
-                            <div class="row"><span>Load Envelope (L × W × H):</span><span class="val">${s.CL} × ${s.CW} × ${s.totalHeight?.toFixed(1)} cm</span></div>
-                            <div class="row"><span>Units per Pallet:</span><span class="val">${s.unitsOnPallet} units (${s.efficiency}% fill)</span></div>
-                            <div class="row"><span>Net / Gross Pallet Weight:</span><span class="val">${s.netCargoKg?.toFixed(1)} kg / ${s.grossPalletKg?.toFixed(1)} kg</span></div>
-                            <div class="row"><span>Order (${s.orderTotalQty} units):</span><span class="val">${s.totalPalletsNeeded} Pallets</span></div>
-                            <div class="row"><span>DIM / CO₂ Savings vs EPS:</span><span class="val">${t.dimSavingsKg || 0} kg DIM • -${t.co2SavedKg || 0} kg CO₂</span></div>
-                        </div>
-                    </div>
-
-                    <div class="footer">
-                        Generated by Krautz-Temax Pro Logistics 3D & CCRM Engine • https://krautz.org/
-                    </div>
-                </body>
-                </html>
-            `);
-            printWin.document.close();
         }
 
         function calculateAll() {
@@ -4452,7 +4419,7 @@
             init3DViewer('truck', 'canvas-truck');
             loadConfigFromUrl();
             calculateAll();
-            startSopLoop();
+            startMasterRenderLoop();
             resetCamera('sop');
             resetCamera('dual');
             resetCamera('puzzle');
