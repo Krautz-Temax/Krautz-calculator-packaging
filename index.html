@@ -82,7 +82,7 @@
                     <i data-lucide="calculator" class="w-3.5 h-3.5 text-amber-400"></i> <span data-i18n="tabCalc">Calculator</span>
                 </button>
                 <button type="button" onclick="switchTab('pack-localai')" id="btn-pack-localai" class="tab-btn px-2.5 py-1.5 text-xs font-medium rounded-lg transition-all text-slate-400 hover:text-white flex items-center gap-1">
-                    <i data-lucide="bot" class="w-3.5 h-3.5 text-emerald-400"></i> <span data-i18n="tabLocalAi">Local AI Docs</span>
+                    <i data-lucide="folder-search" class="w-3.5 h-3.5 text-emerald-400"></i> <span data-i18n="tabLocalAi">Local Docs</span>
                 </button>
                 <button type="button" onclick="switchTab('pack-thermal')" id="btn-pack-thermal" class="tab-btn px-2.5 py-1.5 text-xs font-medium rounded-lg transition-all text-slate-400 hover:text-white flex items-center gap-1">
                     <i data-lucide="thermometer-snowflake" class="w-3.5 h-3.5 text-cyan-400"></i> <span data-i18n="tabThermal">ROI & Compare</span>
@@ -123,7 +123,7 @@
                     <div>
                         <div data-i18n="ccrmBannerTitle" class="text-xs font-bold text-white flex items-center gap-2">
                             TEMAX INSULATION REQUEST (Dok.Nr. F05.008) → CCRM CALCULATION SHEET
-                            <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Live Sync</span>
+                            <span id="autosave-status-pill" class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Auto-Save Active</span>
                         </div>
                         <p data-i18n="ccrmBannerDesc" class="text-[11px] text-slate-400">Send the online request form hyperlink to your customer, save/load JSON configs, or run CCRM & Roll-Cut SOPs.</p>
                     </div>
@@ -147,6 +147,9 @@
                     </button>
                     <button type="button" onclick="exportCcrmCsv()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold rounded-xl transition flex items-center gap-1.5">
                         <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400"></i> <span data-i18n="btnExportCsv">Export CCRM (.CSV)</span>
+                    </button>
+                    <button type="button" onclick="resetWorkspaceToDefaults()" title="Reset workspace to factory defaults" class="px-2.5 py-2 bg-rose-950/50 hover:bg-rose-900/60 text-rose-300 border border-rose-500/30 text-xs font-semibold rounded-xl transition flex items-center gap-1">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> <span>Reset</span>
                     </button>
                 </div>
             </div>
@@ -242,9 +245,19 @@
                                     <div><label class="text-[10px] text-rose-400 block mb-1">Max Tma (°C)</label><input type="number" id="ccrm-max-temp" value="8" step="0.5" oninput="calculateCcrmEngine()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-rose-300"></div>
                                     <div><label class="text-[10px] text-emerald-400 block mb-1">c (J/kg·K)</label><input type="number" id="ccrm-cp" value="4186" min="100" oninput="calculateCcrmEngine()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-emerald-300"></div>
                                 </div>
+                                <div class="grid grid-cols-2 gap-2 pt-1">
+                                    <div>
+                                        <label class="text-[10px] text-cyan-300 block mb-1">Active PCM / Latent Buffer (kg)</label>
+                                        <input type="number" id="ccrm-pcm-kg" value="0" min="0" max="500" step="1" oninput="calculateCcrmEngine()" class="w-full bg-slate-950 border border-cyan-500/40 rounded-lg px-2.5 py-1 text-xs font-bold text-cyan-200">
+                                    </div>
+                                    <div>
+                                        <label class="text-[10px] text-slate-400 block mb-1">PCM Phase-Change Temp (°C)</label>
+                                        <input type="number" id="ccrm-pcm-temp" value="5" step="0.5" oninput="calculateCcrmEngine()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs font-bold text-white">
+                                    </div>
+                                </div>
                                 <div class="flex items-center justify-between text-[10px] text-slate-400">
-                                    <span>Formula: Q = m · c · ΔT (Unknown c defaults to water = 4186 J/kg·K)</span>
-                                    <button type="button" onclick="document.getElementById('ccrm-cp').value=4186; calculateCcrmEngine();" class="text-cyan-400 hover:underline font-semibold">Reset to Water (4186)</button>
+                                    <span>Sensible Q = m·c·ΔT + Latent Plateau Q_pcm = m_pcm·210 kJ/kg</span>
+                                    <button type="button" onclick="document.getElementById('ccrm-cp').value=4186; calculateCcrmEngine();" class="text-cyan-400 hover:underline font-semibold">Reset Water (4186)</button>
                                 </div>
                             </div>
 
@@ -294,15 +307,16 @@
                         </div>
                     </div>
 
-                    <!-- External vs Internal Pallet Temperature Curve -->
+                    <!-- External vs Internal Pallet Temperature Curve with Interactive Hover Crosshair -->
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
                         <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-2.5 gap-2">
                             <div>
                                 <h3 data-i18n="lblTempCurveTitle" class="text-sm font-bold text-white flex items-center gap-2">
                                     <i data-lucide="activity" class="w-4 h-4 text-cyan-400"></i> External vs. Internal Pallet Temperature Graph
                                 </h3>
-                                <p data-i18n="lblTempCurveDesc" class="text-[10px] text-slate-400">X-axis: every 2 hours • Y-axis: every 2°C (External vs. Internal Pallet/Goods Temp)</p>
+                                <p data-i18n="lblTempCurveDesc" class="text-[10px] text-slate-400">Hover graph to inspect exact hourly temps & safety margin • X: 2h • Y: 2°C</p>
                             </div>
+                            <span id="ccrm-chart-hover-readout" class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-cyan-300">Hover chart for values</span>
                         </div>
                         <div class="flex flex-wrap items-center gap-3 bg-slate-950/90 px-3 py-2 rounded-xl border border-slate-800 text-[11px]">
                             <span class="flex items-center gap-1.5 text-amber-300 font-medium"><span class="w-3 h-1 rounded bg-[#f59e0b] inline-block"></span> <span data-i18n="legExternal">External Temp (°C)</span></span>
@@ -311,7 +325,7 @@
                             <span class="flex items-center gap-1.5 text-sky-400 font-medium"><span class="w-3 h-0.5 border-t border-dashed border-[#38bdf8] inline-block"></span> <span data-i18n="legMin">Min Limit (Tmi)</span></span>
                             <span class="flex items-center gap-1.5 text-emerald-400 font-medium"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500/25 border border-emerald-500/40 inline-block"></span> <span data-i18n="legSafeBand">Safe Zone</span></span>
                         </div>
-                        <canvas id="ccrmTempChart" width="560" height="190" class="w-full h-[190px] bg-slate-950 rounded-xl border border-slate-800"></canvas>
+                        <canvas id="ccrmTempChart" width="560" height="190" onmousemove="handleCcrmChartHover(event)" onmouseleave="clearCcrmChartHover()" class="w-full h-[190px] bg-slate-950 rounded-xl border border-slate-800 cursor-crosshair"></canvas>
                         <div id="ccrm-risk-pinpointer" class="p-3 rounded-xl bg-slate-950/90 border border-slate-800 text-[11px] text-slate-300 space-y-1"></div>
                     </div>
                 </div>
@@ -350,12 +364,15 @@
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
                         <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-2.5 gap-2">
                             <h3 data-i18n="lblTwoBlanketsTitle" class="text-sm font-bold text-white flex items-center gap-2">
-                                <i data-lucide="scissors" class="w-4 h-4 text-sky-400"></i> 2-Flap / Blanket Cut Dimensions & Standard Roll Count
+                                <i data-lucide="scissors" class="w-4 h-4 text-sky-400"></i> 2-Flap / Blanket Cut Dimensions & Roll Count
                             </h3>
-                            <select id="standardRollSelect" onchange="calculateCcrmEngine()" class="bg-slate-950 border border-sky-500/40 text-sky-200 text-xs font-semibold rounded-lg px-2.5 py-1">
-                                <option value="1.25x12.5">Roll 1: 1.25 m × 12.5 m (15.625 m²)</option>
-                                <option value="3.0x10.0">Roll 2: 3.00 m × 10.0 m (30.00 m²)</option>
-                            </select>
+                            <div class="flex items-center gap-1.5">
+                                <select id="standardRollSelect" onchange="calculateCcrmEngine()" class="bg-slate-950 border border-sky-500/40 text-sky-200 text-xs font-semibold rounded-lg px-2.5 py-1">
+                                    <option value="1.25x12.5">Roll 1: 1.25 m × 12.5 m (15.625 m²)</option>
+                                    <option value="3.0x10.0">Roll 2: 3.00 m × 10.0 m (30.00 m²)</option>
+                                </select>
+                                <button type="button" onclick="printWarehouseCutTicket()" class="px-2.5 py-1 bg-sky-900/40 hover:bg-sky-800/60 text-sky-200 border border-sky-500/40 text-xs font-semibold rounded-lg transition">🖨️ Cut Ticket</button>
+                            </div>
                         </div>
                         <div id="ccrm-two-blankets-panel" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
                         <div id="ccrm-roll-count-panel" class="p-3 rounded-xl bg-slate-950 border border-sky-500/30 text-xs text-slate-200 space-y-1"></div>
@@ -609,7 +626,7 @@
                         <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 border-t border-slate-800/80 pt-3 gap-2">
                             <span id="effectiveVolume">Effective Cargo Volume: 960.0 L</span>
                             <span id="unitVolume">Unit Volume: 15.00 L</span>
-                            <span class="text-slate-500 font-medium">Krautz-Temax 3D Thermal & CCRM Engine v8.8</span>
+                            <span class="text-slate-500 font-medium">Krautz-Temax 3D Thermal & CCRM Engine v9.0</span>
                         </div>
                     </div>
                 </div>
@@ -833,13 +850,13 @@
             </div>
         </section>
 
-        <!-- TAB 5: DETAILED 3D REEFER TRAILER, DOCKING BAY & HUMAN SCALE (1.80 M) -->
+        <!-- TAB 5: DETAILED 3D REEFER TRAILER, MULTI-TRUCK STEPPER & HUMAN SCALE (1.80 M) -->
         <section id="tab-pack-truck" class="tab-content space-y-6 hidden">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div class="lg:col-span-4 space-y-4 bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
                     <div class="flex items-center gap-2.5 border-b border-slate-800 pb-3">
                         <div class="p-2 bg-krautz-500/10 rounded-lg border border-krautz-500/30 text-krautz-400"><i data-lucide="truck" class="w-5 h-5"></i></div>
-                        <div><h2 data-i18n="truckTitle" class="text-sm font-bold text-white">Reefer Trailer, TEMAX Dock & ULD 3D</h2><p class="text-[11px] text-slate-400">1kg/2kg product weights, weight distribution & fuel per 100 km.</p></div>
+                        <div><h2 data-i18n="truckTitle" class="text-sm font-bold text-white">Reefer Trailer, TEMAX Dock & ULD 3D</h2><p class="text-[11px] text-slate-400">Multi-truck planner, 1kg/2kg weights, axle bias & fuel per 100 km.</p></div>
                     </div>
                     <div class="space-y-2">
                         <label class="text-xs font-semibold uppercase tracking-wider text-krautz-400">1. Road, Reefer & Air ULD Presets</label>
@@ -877,6 +894,13 @@
                                     <option value="order" selected>Load My Order Pallets</option>
                                     <option value="full">Fill Max Trailer Capacity</option>
                                 </select>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between bg-slate-900/90 px-2.5 py-1.5 rounded-lg border border-slate-800">
+                            <span id="tr-vehicle-index-label" class="text-[11px] font-bold text-sky-300">Inspecting Truck 1 of 1</span>
+                            <div class="flex gap-1">
+                                <button type="button" onclick="stepTruckView(-1)" class="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 rounded text-[11px] text-slate-200">← Prev</button>
+                                <button type="button" onclick="stepTruckView(1)" class="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 rounded text-[11px] text-slate-200">Next →</button>
                             </div>
                         </div>
                         <div id="tr-order-pallet-breakdown" class="text-[11px] text-slate-300 bg-slate-900/90 px-2.5 py-2 rounded-lg border border-slate-800 space-y-0.5">Order: 500 Boxes (1 kg/box) → 14 Pallets</div>
@@ -952,6 +976,7 @@
                 </div>
 
                 <div class="lg:col-span-8 space-y-5">
+                    <div id="truck-safety-banner" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs text-rose-200 font-semibold"></div>
                     <div id="truck-results" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
                         <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-3 gap-3">
@@ -1089,36 +1114,31 @@
             </div>
         </section>
 
-        <!-- TAB 7: LOCAL AI CUSTOMER DOCUMENT & CALIBRATION / QUALIFICATION ENGINE -->
+        <!-- TAB 7: OFFLINE LOCAL DOCS, CALIBRATION & QUALIFICATION VAULT (INDEXEDDB) -->
         <section id="tab-pack-localai" class="tab-content space-y-6 hidden">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div class="lg:col-span-5 space-y-4 bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
                     <div class="flex items-center gap-2.5 border-b border-slate-800 pb-3">
-                        <div class="p-2 bg-emerald-500/15 rounded-lg border border-emerald-500/30 text-emerald-400"><i data-lucide="bot" class="w-5 h-5"></i></div>
+                        <div class="p-2 bg-emerald-500/15 rounded-lg border border-emerald-500/30 text-emerald-400"><i data-lucide="folder-search" class="w-5 h-5"></i></div>
                         <div>
-                            <h2 data-i18n="localAiTitle" class="text-sm font-bold text-white">Local AI Docs, Calibration & Qualification</h2>
-                            <p class="text-[11px] text-slate-400">On-laptop AI indexing & style-matched document/email generation.</p>
+                            <h2 data-i18n="localAiTitle" class="text-sm font-bold text-white">Offline Local Docs, Calibration & Qualification</h2>
+                            <p class="text-[11px] text-slate-400">Browser IndexedDB vault & style-matched customer letter builder.</p>
                         </div>
                     </div>
 
-                    <div class="space-y-2.5 bg-slate-950/90 p-3 rounded-xl border border-emerald-500/30">
-                        <span class="text-[11px] font-bold text-emerald-300 uppercase tracking-wider block">1. Local AI Runtime (Same Machine)</span>
-                        <div class="grid grid-cols-2 gap-2">
-                            <div><label class="text-[10px] text-slate-400 block mb-1">Local Endpoint</label><input type="text" id="local-ai-endpoint" value="http://localhost:11434/api/generate" oninput="updateLocalAiStatus()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-cyan-200"></div>
-                            <div><label class="text-[10px] text-slate-400 block mb-1">Local Model</label><input type="text" id="local-ai-model" value="llama3.1:8b" oninput="updateLocalAiStatus()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white"></div>
-                        </div>
+                    <div class="space-y-2 bg-slate-950/90 p-3 rounded-xl border border-emerald-500/30">
                         <div class="flex items-center justify-between text-[11px]">
                             <label class="flex items-center gap-2 text-slate-300 cursor-pointer"><input type="checkbox" id="local-ai-match-style" checked onchange="generateLocalAiQualificationDoc()" class="accent-emerald-400"><span>Match previous document & email style</span></label>
-                            <span id="local-ai-mode-badge" class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Local Ready</span>
+                            <span id="local-vault-count-badge" class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">IndexedDB Vault</span>
                         </div>
                         <div>
-                            <label class="text-[10px] text-slate-400 block mb-1">Past Email / Letter Style Sample</label>
-                            <textarea id="lai-style-sample" rows="2" oninput="generateLocalAiQualificationDoc()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-200">Dear team, please find our calibrated thermal test & ISO documentation attached for your reference. Best regards, Krautz-Temax</textarea>
+                            <label class="text-[10px] text-slate-400 block mb-1">Past Email / Letter Style Template (Supports {{company}}, {{shipRef}}, {{grade}}, {{startTemp}}, {{outerTemp}}, {{hours}})</label>
+                            <textarea id="lai-style-sample" rows="2" oninput="generateLocalAiQualificationDoc()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-200">Dear {{company}} team, please find our calibrated thermal qualification ({{grade}}, {{startTemp}}°C start vs {{outerTemp}}°C for {{hours}}h) attached for shipment {{shipRef}}. Best regards, Krautz-Temax</textarea>
                         </div>
                     </div>
 
                     <div class="space-y-2.5 pt-2 border-t border-slate-800">
-                        <span class="text-[11px] font-bold text-sky-400 uppercase tracking-wider block">2. Calibration / Qualification Parameters</span>
+                        <span class="text-[11px] font-bold text-sky-400 uppercase tracking-wider block">1. Calibration / Qualification Parameters</span>
                         <div class="grid grid-cols-2 gap-2">
                             <div><label class="text-[10px] text-slate-400 block mb-1">Customer / Request</label><input type="text" id="lai-customer" value="EuroPharma Logistics NV" oninput="generateLocalAiQualificationDoc()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white"></div>
                             <div>
@@ -1140,34 +1160,33 @@
 
                     <div class="space-y-2 pt-2 border-t border-slate-800">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="text-[11px] font-bold text-amber-300 uppercase tracking-wider">3. Indexed Laptop Files & Emails</span>
+                            <span class="text-[11px] font-bold text-amber-300 uppercase tracking-wider">2. Offline Vault Files & Emails</span>
                             <div class="flex items-center gap-1.5">
-                                <button type="button" onclick="pickLocalFolderOrFiles()" class="px-2 py-1 bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 rounded-lg text-[10px] font-semibold transition">+ Load Laptop Files</button>
+                                <button type="button" onclick="pickLocalFolderOrFiles()" class="px-2 py-1 bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 rounded-lg text-[10px] font-semibold transition">+ Add Folder / Files</button>
+                                <button type="button" onclick="clearLocalVaultDocs()" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-[10px] transition">Reset Vault</button>
                                 <input type="file" id="lai-file-picker" multiple webkitdirectory directory onchange="handleLocalFilesPicked(event)" class="hidden">
                             </div>
                         </div>
                         <input type="text" id="lai-search-filter" placeholder="Filter ISO, cal, letter, email..." oninput="renderLocalAiDocList()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-[11px] text-white">
-                        <div id="lai-docs-list" class="max-h-[175px] overflow-y-auto space-y-1.5 pr-1"></div>
+                        <div id="lai-docs-list" class="max-h-[185px] overflow-y-auto space-y-1.5 pr-1"></div>
                     </div>
 
-                    <div class="flex gap-2">
-                        <button type="button" onclick="generateLocalAiQualificationDoc()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow transition">Generate Style-Matched Document</button>
-                        <button type="button" onclick="queryLocalAiEndpoint()" id="lai-run-llm-btn" class="px-3 py-2.5 bg-krautz-500 hover:bg-krautz-600 text-white text-xs font-semibold rounded-xl transition">Run Local LLM</button>
-                    </div>
+                    <button type="button" onclick="generateLocalAiQualificationDoc()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow transition">Generate Style-Matched Document</button>
                 </div>
 
                 <div class="lg:col-span-7 space-y-4 bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
                     <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-3 gap-2">
                         <div>
                             <h3 class="text-sm font-bold text-white">Generated Calibration / Qualification Output & Email Draft</h3>
-                            <p id="lai-status-line" class="text-[11px] text-emerald-400">Scanned local customer records, calibration logs & prior email style</p>
+                            <p id="lai-status-line" class="text-[11px] text-emerald-400">Offline IndexedDB vault & style-matched generator ready</p>
                         </div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="launchLocalDocMailto()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white rounded-lg shadow transition">✉️ Send via Email App</button>
                             <button type="button" onclick="downloadLocalAiOutput()" class="px-3 py-1.5 bg-sky-900/40 hover:bg-sky-800/60 text-xs font-semibold text-sky-200 rounded-lg border border-sky-500/40 transition">⬇ Save .TXT</button>
                             <button type="button" onclick="copyLocalAiOutput()" id="lai-copy-btn" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 rounded-lg border border-slate-700 transition">📋 Copy Output</button>
                         </div>
                     </div>
-                    <textarea id="lai-output-textarea" rows="20" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-xs font-mono text-slate-200 leading-relaxed"></textarea>
+                    <textarea id="lai-output-textarea" rows="21" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-xs font-mono text-slate-200 leading-relaxed"></textarea>
                 </div>
             </div>
         </section>
@@ -1264,7 +1283,7 @@
         <div>© 2026 Krautz-Temax NV. All rights reserved. CCRM Cold Chain Risk Management & 3D Thermal Packaging Technology.</div>
         <div>Visit our official website at <a href="https://krautz.org/" target="_blank" class="text-blue-500 hover:text-blue-400 underline font-medium">krautz.org</a>.</div>
     </footer>
-    <!-- JavaScript Application: Part 2A (Local AI Docs, Normal Calculator, CCRM Engine & 3D Helpers) -->
+    <!-- JavaScript Application: Part 2A (Offline IndexedDB Vault, Auto-Save Workspace, Interactive Chart Crosshair, Latent PCM Plateau CCRM, Cut Ticket & Normal Calculator) -->
     <script>
         (function preventUnwantedAutoRefresh() {
             document.querySelectorAll('meta[http-equiv="refresh" i]').forEach(el => el.remove());
@@ -1283,14 +1302,110 @@
         const BLANKET_OVERLAP_CM = 15;
         const MAX_RENDERED_ITEMS = 800;
         const MAX_RENDERED_PALLETS_MULTI = 60;
+        const AUTOSAVE_STORAGE_KEY = 'krautz_temax_workspace_v9';
 
-        const LOCAL_LAPTOP_DOCS = [
-            { id: 'DOC-ISO-9001', type: 'ISO', title: 'ISO 9001:2015 & GDP Thermal Barrier Compliance', updated: '2026-10-14', ref: 'KRAUTZ-ISO-2026-09' },
-            { id: 'CAL-PT100-04', type: 'Calibration', title: 'Logger & Chamber Calibration Certificate (-20°C to +65°C)', updated: '2026-11-02', ref: 'CAL-CHAMBER-04' },
-            { id: 'QUAL-60C-5H', type: 'Qualification', title: 'Thermal Qualification Protocol: 5°C Start / 60°C Outer / 5h Hold', updated: '2026-11-18', ref: 'QUAL-60C-5H-02' },
-            { id: 'TEST-L120-80', type: 'Test', title: 'Pallet Thermal Map & Heat Flux Test Log (120×80×100 cm)', updated: '2026-11-20', ref: 'TST-PAL-12080' },
-            { id: 'LET-CLIENT-08', type: 'Letter & Email', title: 'Customer Qualification Letter & Email Style Template', updated: '2026-11-24', ref: 'EML-STYLE-F05' }
+        const DEFAULT_VAULT_DOCS = [
+            { id: 'DOC-ISO-9001', type: 'ISO', title: 'ISO 9001:2015 & GDP Thermal Barrier Compliance', updated: '2026-10-14', ref: 'KRAUTZ-ISO-2026-09', body: 'Certified under ISO 9001:2015 and EU GDP guidelines for passive thermal pallet protection.' },
+            { id: 'CAL-PT100-04', type: 'Calibration', title: 'Logger & Chamber Calibration Certificate (-20°C to +65°C)', updated: '2026-11-02', ref: 'CAL-CHAMBER-04', body: 'PT100 sensors and environmental test chambers calibrated within ±0.15°C uncertainty.' },
+            { id: 'QUAL-60C-5H', type: 'Qualification', title: 'Thermal Qualification Protocol: 5°C Start / 60°C Outer / 5h Hold', updated: '2026-11-18', ref: 'QUAL-60C-5H-02', body: 'Validated thermal barrier hold time under extreme summer tarmac exposure (+60°C for 5 hours).' },
+            { id: 'TEST-L120-80', type: 'Test', title: 'Pallet Thermal Map & Heat Flux Test Log (120×80×100 cm)', updated: '2026-11-20', ref: 'TST-PAL-12080', body: 'Multi-point top-center, mid-core, and corner probe test log for Euro-pallet dimensions.' },
+            { id: 'LET-CLIENT-08', type: 'Letter & Email', title: 'Customer Qualification Letter & Email Style Template', updated: '2026-11-24', ref: 'EML-STYLE-F05', body: 'Dear {{company}} team, please find our calibrated thermal qualification ({{grade}}, {{startTemp}}°C start vs {{outerTemp}}°C for {{hours}}h) attached for shipment {{shipRef}}. Best regards, Krautz-Temax' }
         ];
+
+        let localVaultDocs = [...DEFAULT_VAULT_DOCS];
+        let isRestoringState = false;
+        let autoSaveTimer = null;
+        let activeTruckIndex = 0;
+
+        function openVaultDB() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) return reject(new Error('IndexedDB unavailable'));
+                const req = indexedDB.open('KrautzTemaxVaultDB', 1);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains('docs')) {
+                        db.createObjectStore('docs', { keyPath: 'id' });
+                    }
+                };
+                req.onsuccess = (e) => resolve(e.target.result);
+                req.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        async function loadVaultFromIndexedDB() {
+            try {
+                const db = await openVaultDB();
+                const tx = db.transaction('docs', 'readonly');
+                const store = tx.objectStore('docs');
+                const req = store.getAll();
+                req.onsuccess = () => {
+                    const stored = req.result || [];
+                    if (stored.length > 0) {
+                        localVaultDocs = stored;
+                    } else {
+                        localVaultDocs = [...DEFAULT_VAULT_DOCS];
+                        saveVaultToIndexedDB();
+                    }
+                    renderLocalAiDocList();
+                    generateLocalAiQualificationDoc();
+                };
+            } catch (e) {
+                localVaultDocs = [...DEFAULT_VAULT_DOCS];
+                renderLocalAiDocList();
+            }
+        }
+
+        async function saveVaultToIndexedDB() {
+            try {
+                const db = await openVaultDB();
+                const tx = db.transaction('docs', 'readwrite');
+                const store = tx.objectStore('docs');
+                store.clear();
+                localVaultDocs.forEach(doc => store.put(doc));
+            } catch (e) {}
+        }
+
+        async function clearLocalVaultDocs() {
+            localVaultDocs = [...DEFAULT_VAULT_DOCS];
+            await saveVaultToIndexedDB();
+            renderLocalAiDocList();
+            generateLocalAiQualificationDoc();
+            const statusEl = document.getElementById('lai-status-line');
+            if (statusEl) statusEl.innerText = 'Offline IndexedDB vault reset to factory templates';
+        }
+
+        function scheduleWorkspaceAutoSave() {
+            if (isRestoringState) return;
+            clearTimeout(autoSaveTimer);
+            autoSaveTimer = setTimeout(() => {
+                try {
+                    const snapshot = buildFullConfigObject();
+                    localStorage.setItem(AUTOSAVE_STORAGE_KEY, JSON.stringify(snapshot));
+                    const pill = document.getElementById('autosave-status-pill');
+                    if (pill) pill.innerText = 'Saved Locally ✓';
+                } catch (e) {}
+            }, 350);
+        }
+
+        function restoreWorkspaceFromLocalStorage() {
+            try {
+                const raw = localStorage.getItem(AUTOSAVE_STORAGE_KEY);
+                if (!raw) return false;
+                const parsed = JSON.parse(raw);
+                isRestoringState = true;
+                applyFullConfigObject(parsed);
+                isRestoringState = false;
+                return true;
+            } catch (e) {
+                isRestoringState = false;
+                return false;
+            }
+        }
+
+        function resetWorkspaceToDefaults() {
+            try { localStorage.removeItem(AUTOSAVE_STORAGE_KEY); } catch (e) {}
+            window.location.href = window.location.pathname;
+        }
 
         function getPalletTareKg() {
             const el = document.getElementById('palletTareKg');
@@ -1392,6 +1507,7 @@
             if (dualInput && parseInt(dualInput.value) !== q) dualInput.value = q;
             if (trInput && parseInt(trInput.value) !== q) trInput.value = q;
             if (calcInput && parseInt(calcInput.value) !== q) calcInput.value = q;
+            activeTruckIndex = 0;
             calculateAll();
         }
 
@@ -1401,7 +1517,13 @@
             const calcInput = document.getElementById('calc-boxes');
             if (dualInput && parseInt(dualInput.value) !== q) dualInput.value = q;
             if (calcInput && parseInt(calcInput.value) !== q) calcInput.value = q;
+            activeTruckIndex = 0;
             calculateAll();
+        }
+
+        function stepTruckView(delta) {
+            activeTruckIndex = Math.max(0, activeTruckIndex + delta);
+            calculateTruckLoad();
         }
 
         const STANDARD_ROLLS = {
@@ -1430,7 +1552,7 @@
                 headerSubtitle: 'Temax Insulation Request, CCRM Thermal Engine & 3D Palletizer',
                 tabCcrm: 'CCRM & Form', tabDual: 'Dual Box & 3D', tabPuzzle: 'Volume Puzzle',
                 tabSphere: 'Spherical 3D', tabIrregular: 'Irregular Scan', tabTruck: 'Truck / ULD',
-                tabCalc: 'Calculator', tabLocalAi: 'Local AI Docs', tabThermal: 'ROI & Compare',
+                tabCalc: 'Calculator', tabLocalAi: 'Local Docs', tabThermal: 'ROI & Compare',
                 btnShare: 'Form Link', btnSpec: 'Spec PDF', btnQuote: 'Request Quote',
                 ccrmBannerTitle: 'TEMAX INSULATION REQUEST (Dok.Nr. F05.008) → CCRM CALCULATION SHEET',
                 ccrmBannerDesc: 'Send the online request form hyperlink to your customer, save/load JSON configs, or run CCRM & Roll-Cut SOPs.',
@@ -1443,19 +1565,19 @@
                 sec1ShipDetails: '1. Shipment Details', lblTotalWeight: 'Total Weight (kg)',
                 sec2TempDetails: '2. Product Temperature & Specific Heat (c)', sec3EnvProfile: '3. Environment Profile',
                 lblTempCurveTitle: 'External vs. Internal Pallet Temperature Graph',
-                lblTempCurveDesc: 'X-axis: every 2 hours • Y-axis: every 2°C (External vs. Internal Pallet/Goods Temp)',
+                lblTempCurveDesc: 'Hover graph to inspect exact hourly temps & safety margin • X: 2h • Y: 2°C',
                 legExternal: 'External Temp (°C)', legInternal: 'Internal Pallet / Goods Temp (°C)',
                 legMax: 'Max Limit (Tma)', legMin: 'Min Limit (Tmi)', legSafeBand: 'Safe Zone',
                 lblCcrmSheetTitle: 'CCRM Internal Calculation Sheet (Page 1 & 2 Output)',
                 lblCalcDate: 'Calculation Date', lblCalcRef: 'Calculation Ref #', lblLinkedShipRef: 'Customer Ship Ref',
                 lblHandledBy: 'Handled By (Manager)', lblRecommendedTemax: 'Recommended Krautz-Temax Insulation',
                 btnApplyTo3D: 'Apply to 3D Pallet & Cut-Sheet ✓',
-                lblTwoBlanketsTitle: '2-Flap / Blanket Cut Dimensions & Standard Roll Count',
+                lblTwoBlanketsTitle: '2-Flap / Blanket Cut Dimensions & Roll Count',
                 lblAnimatedSopTitle: 'Movable 3D SOP: 5 Packing & Insulation Steps',
                 outerTitle: 'Outer Packaging / Load Size', innerTitle: 'Inner Packages, Weight & Order',
                 puzzleTitle: 'Multi-Box 3D Volume Puzzle', sphereTitle: 'Spherical Density 3D Engine',
                 irrTitle: 'Irregular Object Scan 3D', truckTitle: 'Reefer Trailer, TEMAX Dock & ULD 3D',
-                calcTitle: 'Multi-Method Logistics Calculator', localAiTitle: 'Local AI Docs, Calibration & Qualification',
+                calcTitle: 'Multi-Method Logistics Calculator', localAiTitle: 'Offline Local Docs, Calibration & Qualification',
                 lblLength: 'Length (X)', lblWidth: 'Width (Z)', lblHeight: 'Height (Y)',
                 lblBaseMode: 'Base Placement Mode (Floor / Pallet):', modePallet: '🪵 Palletized', modeFloor: '🏭 Direct on Floor',
                 lblThermalBlanket: 'Temax Thermal Blanket & Coolant:', lblInsulationGrade: 'Insulation Grade',
@@ -1481,7 +1603,7 @@
                 headerSubtitle: 'Temax Isolatie Aanvraagformulier, CCRM & 3D Palletengine',
                 tabCcrm: 'CCRM & Formulier', tabDual: 'Doos & 3D Pallet', tabPuzzle: 'Volume Puzzel',
                 tabSphere: 'Bollen 3D', tabIrregular: 'Onregelmatige Scan', tabTruck: 'Vrachtwagen / ULD',
-                tabCalc: 'Calculator', tabLocalAi: 'Lokale AI Docs', tabThermal: 'ROI & Vergelijk',
+                tabCalc: 'Calculator', tabLocalAi: 'Lokale Docs', tabThermal: 'ROI & Vergelijk',
                 btnShare: 'Formulier Link', btnSpec: 'Spec PDF', btnQuote: 'Offerte Aanvragen',
                 ccrmBannerTitle: 'TEMAX ISOLATIE AANVRAAG (Dok.Nr. F05.008) → CCRM BEREKENINGSBLAD',
                 ccrmBannerDesc: 'Stuur de online formulierlink naar uw klant, bewaar/laad JSON-profielen of run CCRM & snij-SOPs.',
@@ -1494,7 +1616,7 @@
                 sec1ShipDetails: '1. Zendingsdetails', lblTotalWeight: 'Totaalgewicht (kg)',
                 sec2TempDetails: '2. Producttemperatuur & Soortelijke Warmte (c)', sec3EnvProfile: '3. Omgevingsprofiel',
                 lblTempCurveTitle: 'Externe vs. Interne Pallettemperatuur Grafiek',
-                lblTempCurveDesc: 'X-as: elke 2 uur • Y-as: elke 2°C (Externe vs. Interne Pallet/Producttemp)',
+                lblTempCurveDesc: 'Beweeg over grafiek voor exacte uurwaarden • X: 2u • Y: 2°C',
                 legExternal: 'Externe Temp (°C)', legInternal: 'Interne Pallet / Product Temp (°C)',
                 legMax: 'Max Limiet (Tma)', legMin: 'Min Limiet (Tmi)', legSafeBand: 'Veilige Zone',
                 lblCcrmSheetTitle: 'CCRM Intern Berekeningsblad (Pagina 1 & 2 Resultaat)',
@@ -1506,7 +1628,7 @@
                 outerTitle: 'Buitenverpakking / Palletmaat', innerTitle: 'Binnendozen, Gewicht & Order',
                 puzzleTitle: 'Multi-Doos 3D Volume Puzzel', sphereTitle: 'Bollen Stapeldichtheid 3D',
                 irrTitle: 'Onregelmatige 3D Objectscan', truckTitle: 'Koeltrailer, TEMAX Dock & ULD 3D',
-                calcTitle: 'Multi-Methode Logistieke Calculator', localAiTitle: 'Lokale AI Docs, Kalibratie & Kwalificatie',
+                calcTitle: 'Multi-Methode Logistieke Calculator', localAiTitle: 'Offline Lokale Docs, Kalibratie & Kwalificatie',
                 lblLength: 'Lengte (X)', lblWidth: 'Breedte (Z)', lblHeight: 'Hoogte (Y)',
                 lblBaseMode: 'Plaatsing (Pallet of Betonvloer):', modePallet: '🪵 Op Pallet', modeFloor: '🏭 Direct op Vloer',
                 lblThermalBlanket: 'Temax Thermische Hoes & Koeling:', lblInsulationGrade: 'Isolatiegraad',
@@ -1532,7 +1654,7 @@
                 headerSubtitle: 'Temax Isolieranfrage, CCRM-Berechnung & 3D-Palettierung',
                 tabCcrm: 'CCRM & Formular', tabDual: 'Box & 3D-Palette', tabPuzzle: 'Volumen-Puzzle',
                 tabSphere: 'Kugeldichte 3D', tabIrregular: 'Unregelmäßiger Scan', tabTruck: 'LKW / Luftfracht ULD',
-                tabCalc: 'Rechner', tabLocalAi: 'Lokale AI Docs', tabThermal: 'ROI & Vergleich',
+                tabCalc: 'Rechner', tabLocalAi: 'Lokale Docs', tabThermal: 'ROI & Vergleich',
                 btnShare: 'Formular-Link', btnSpec: 'Spec PDF', btnQuote: 'Angebot Anfordern',
                 ccrmBannerTitle: 'TEMAX ISOLIERANFRAGE (Dok.Nr. F05.008) → CCRM-BERECHNUNGSBLATT',
                 ccrmBannerDesc: 'Senden Sie den Online-Formularlink an Ihren Kunden, sichern/laden Sie JSON-Profile oder starten Sie CCRM & SOP.',
@@ -1545,7 +1667,7 @@
                 sec1ShipDetails: '1. Sendungsdetails', lblTotalWeight: 'Gesamtgewicht (kg)',
                 sec2TempDetails: '2. Produkttemperatur & Spez. Wärmekapazität (c)', sec3EnvProfile: '3. Umgebungsprofil',
                 lblTempCurveTitle: 'Außen- vs. Paletten-Innentemperatur-Grafik',
-                lblTempCurveDesc: 'X-Achse: alle 2 Stunden • Y-Achse: alle 2°C (Außen- vs. Paletten-Innentemp)',
+                lblTempCurveDesc: 'Maus über Grafik bewegen für exakte Stundenwerte • X: 2h • Y: 2°C',
                 legExternal: 'Außentemperatur (°C)', legInternal: 'Innere Paletten- / Produkttemp (°C)',
                 legMax: 'Max. Grenzwert (Tma)', legMin: 'Min. Grenzwert (Tmi)', legSafeBand: 'Sicherer Bereich',
                 lblCcrmSheetTitle: 'CCRM Internes Berechnungsblatt (Seite 1 & 2 Ergebnis)',
@@ -1557,7 +1679,7 @@
                 outerTitle: 'Außenverpackung / Palettenmaß', innerTitle: 'Innenkartons, Gewicht & Auftrag',
                 puzzleTitle: 'Mehrboxen 3D Volumen-Puzzle', sphereTitle: 'Kugeldichte 3D-Engine',
                 irrTitle: 'Unregelmäßiger 3D-Objektscan', truckTitle: 'Kühltrailer, TEMAX Dock & ULD 3D',
-                calcTitle: 'Multi-Methoden Logistikrechner', localAiTitle: 'Lokale AI Docs, Kalibrierung & Qualifikation',
+                calcTitle: 'Multi-Methoden Logistikrechner', localAiTitle: 'Offline Lokale Docs, Kalibrierung & Qualifikation',
                 lblLength: 'Länge (X)', lblWidth: 'Breite (Z)', lblHeight: 'Höhe (Y)',
                 lblBaseMode: 'Platzierung (Palette / Boden):', modePallet: '🪵 Palettiert', modeFloor: '🏭 Direkt auf Boden',
                 lblThermalBlanket: 'Temax Thermohaube & Kühlmittel:', lblInsulationGrade: 'Isolierstufe',
@@ -1583,7 +1705,7 @@
                 headerSubtitle: 'Demande Isolation Temax, Calcul CCRM & Palettisation 3D',
                 tabCcrm: 'CCRM & Formulaire', tabDual: 'Boîte & Palette 3D', tabPuzzle: 'Puzzle Volume',
                 tabSphere: 'Densité Sphérique', tabIrregular: 'Scan Irrégulier', tabTruck: 'Camion / ULD Avion',
-                tabCalc: 'Calculateur', tabLocalAi: 'Docs IA Locale', tabThermal: 'ROI & Comparer',
+                tabCalc: 'Calculateur', tabLocalAi: 'Docs Locaux', tabThermal: 'ROI & Comparer',
                 btnShare: 'Lien Formulaire', btnSpec: 'Fiche PDF', btnQuote: 'Demander Devis',
                 ccrmBannerTitle: 'DEMANDE ISOLATION TEMAX (Dok.Nr. F05.008) → FEUILLE DE CALCUL CCRM',
                 ccrmBannerDesc: 'Envoyez le lien du formulaire en ligne au client, sauvegardez/chargez un JSON ou lancez CCRM & SOP.',
@@ -1596,7 +1718,7 @@
                 sec1ShipDetails: '1. Détails de l’Expédition', lblTotalWeight: 'Poids Total (kg)',
                 sec2TempDetails: '2. Températures Produit & Chaleur Spécifique (c)', sec3EnvProfile: '3. Profil Environnemental',
                 lblTempCurveTitle: 'Graphique Température Externe vs. Interne Palette',
-                lblTempCurveDesc: 'Axe X : toutes les 2 heures • Axe Y : tous les 2°C (Temp. Externe vs. Interne)',
+                lblTempCurveDesc: 'Survolez le graphique pour voir les valeurs exactes • X : 2h • Y : 2°C',
                 legExternal: 'Temp. Externe (°C)', legInternal: 'Temp. Interne Palette / Colis (°C)',
                 legMax: 'Limite Max (Tma)', legMin: 'Limite Min (Tmi)', legSafeBand: 'Zone Sûre',
                 lblCcrmSheetTitle: 'Feuille de Calcul Interne CCRM (Résultat Pages 1 & 2)',
@@ -1608,7 +1730,7 @@
                 outerTitle: 'Emballage Extérieur / Palette', innerTitle: 'Colis Internes, Poids & Commande',
                 puzzleTitle: 'Puzzle Volume 3D Multi-Colis', sphereTitle: 'Moteur 3D Densité Sphérique',
                 irrTitle: 'Scan 3D Objet Irrégulier', truckTitle: 'Remorque Frigo, Quai TEMAX & ULD 3D',
-                calcTitle: 'Calculateur Logistique Multi-Méthodes', localAiTitle: 'Docs IA Locale, Étalonnage & Qualification',
+                calcTitle: 'Calculateur Logistique Multi-Méthodes', localAiTitle: 'Docs Locaux Hors-Ligne, Étalonnage & Qualification',
                 lblLength: 'Longueur (X)', lblWidth: 'Largeur (Z)', lblHeight: 'Hauteur (Y)',
                 lblBaseMode: 'Mode de Pose (Palette / Sol):', modePallet: '🪵 Palettisé', modeFloor: '🏭 Direct au Sol',
                 lblThermalBlanket: 'Housse Thermique Temax & Réfrigérant:', lblInsulationGrade: 'Grade Isolation',
@@ -1679,13 +1801,6 @@
             pageVisible = !document.hidden;
         });
 
-        function updateLocalAiStatus() {
-            const ep = (document.getElementById('local-ai-endpoint')?.value || 'localhost').trim();
-            const mdl = (document.getElementById('local-ai-model')?.value || 'local').trim();
-            const badge = document.getElementById('local-ai-mode-badge');
-            if (badge) badge.innerText = `${mdl} @ ${ep.includes('localhost') || ep.includes('127.0.0.1') ? 'Localhost' : 'Custom'}`;
-        }
-
         function pickLocalFolderOrFiles() {
             const picker = document.getElementById('lai-file-picker');
             if (picker) picker.click();
@@ -1697,7 +1812,7 @@
             const statusEl = document.getElementById('lai-status-line');
             const sampleBox = document.getElementById('lai-style-sample');
 
-            files.slice(0, 25).forEach((f, idx) => {
+            const readTasks = files.slice(0, 30).map((f, idx) => new Promise((resolve) => {
                 const lower = f.name.toLowerCase();
                 let type = 'Document';
                 if (lower.includes('iso')) type = 'ISO';
@@ -1706,38 +1821,55 @@
                 else if (lower.includes('test')) type = 'Test';
                 else if (lower.includes('eml') || lower.includes('mail') || lower.includes('letter')) type = 'Letter & Email';
 
-                LOCAL_LAPTOP_DOCS.unshift({
+                const entry = {
                     id: `LOCAL-${Date.now()}-${idx}`,
                     type,
                     title: f.webkitRelativePath || f.name,
                     updated: new Date(f.lastModified || Date.now()).toISOString().split('T')[0],
-                    ref: f.name.slice(0, 18).toUpperCase()
-                });
+                    ref: f.name.slice(0, 18).toUpperCase(),
+                    body: ''
+                };
 
-                if (idx === 0 && f.size < 200000 && f.type.startsWith('text/')) {
+                if (f.size < 250000 && (f.type.startsWith('text/') || /\.(txt|eml|md|csv|json|log)$/i.test(f.name))) {
                     f.text().then(txt => {
-                        if (txt && sampleBox && txt.trim().length > 15) {
-                            sampleBox.value = txt.trim().slice(0, 280);
-                            generateLocalAiQualificationDoc();
+                        entry.body = (txt || '').trim().slice(0, 600);
+                        if (idx === 0 && sampleBox && entry.body.length > 15) {
+                            sampleBox.value = entry.body.slice(0, 280);
                         }
-                    }).catch(() => {});
+                        localVaultDocs.unshift(entry);
+                        resolve();
+                    }).catch(() => {
+                        localVaultDocs.unshift(entry);
+                        resolve();
+                    });
+                } else {
+                    localVaultDocs.unshift(entry);
+                    resolve();
                 }
-            });
+            }));
 
-            renderLocalAiDocList();
-            if (statusEl) statusEl.innerText = `Indexed ${Math.min(files.length, 25)} local file(s) from laptop`;
+            Promise.all(readTasks).then(() => {
+                saveVaultToIndexedDB();
+                renderLocalAiDocList();
+                generateLocalAiQualificationDoc();
+                if (statusEl) statusEl.innerText = `Saved ${Math.min(files.length, 30)} file(s) permanently to offline IndexedDB vault`;
+            });
             event.target.value = '';
         }
 
         function renderLocalAiDocList() {
             const listEl = document.getElementById('lai-docs-list');
+            const badgeEl = document.getElementById('local-vault-count-badge');
+            if (badgeEl) badgeEl.innerText = `${localVaultDocs.length} Vault Docs`;
             if (!listEl) return;
+
             const q = (document.getElementById('lai-search-filter')?.value || '').trim().toLowerCase();
-            const filtered = LOCAL_LAPTOP_DOCS.filter(d =>
+            const filtered = localVaultDocs.filter(d =>
                 !q ||
                 d.title.toLowerCase().includes(q) ||
                 d.type.toLowerCase().includes(q) ||
-                d.ref.toLowerCase().includes(q)
+                d.ref.toLowerCase().includes(q) ||
+                (d.body && d.body.toLowerCase().includes(q))
             );
             listEl.innerHTML = filtered.map(d => `
                 <button type="button" onclick="selectLocalLaptopDoc('${d.id}')" class="w-full text-left p-2 rounded-lg bg-slate-950 hover:bg-slate-900 border border-slate-800 flex items-center justify-between gap-2 transition">
@@ -1747,11 +1879,11 @@
                     </div>
                     <span class="text-[10px] text-emerald-400 font-semibold shrink-0">${d.updated}</span>
                 </button>
-            `).join('') || `<div class="text-[11px] text-slate-500 p-2">No matching local documents.</div>`;
+            `).join('') || `<div class="text-[11px] text-slate-500 p-2">No matching vault documents.</div>`;
         }
 
         function selectLocalLaptopDoc(docId) {
-            const doc = LOCAL_LAPTOP_DOCS.find(d => d.id === docId);
+            const doc = localVaultDocs.find(d => d.id === docId);
             if (!doc) return;
             const typeSel = document.getElementById('lai-doc-type');
             if (typeSel) {
@@ -1759,7 +1891,20 @@
                 else if (doc.type === 'Calibration' || doc.type === 'Qualification') typeSel.value = 'qualification';
                 else typeSel.value = 'test_letter';
             }
+            if (doc.body && document.getElementById('lai-style-sample')) {
+                document.getElementById('lai-style-sample').value = doc.body.slice(0, 280);
+            }
             generateLocalAiQualificationDoc(doc);
+        }
+
+        function interpolateTemplateTags(str, vars) {
+            return (str || '')
+                .replace(/\{\{\s*company\s*\}\}/gi, vars.company)
+                .replace(/\{\{\s*shipRef\s*\}\}/gi, vars.shipRef)
+                .replace(/\{\{\s*grade\s*\}\}/gi, vars.grade)
+                .replace(/\{\{\s*startTemp\s*\}\}/gi, vars.startTemp)
+                .replace(/\{\{\s*outerTemp\s*\}\}/gi, vars.outerTemp)
+                .replace(/\{\{\s*hours\s*\}\}/gi, vars.hours);
         }
 
         function generateLocalAiQualificationDoc(selectedDoc = null) {
@@ -1774,8 +1919,7 @@
             const hrs = parseFloat(document.getElementById('lai-hours')?.value) ?? 5;
             const rangeStr = document.getElementById('lai-range')?.value || '+2°C to +10°C';
             const matchStyle = document.getElementById('local-ai-match-style')?.checked ?? true;
-            const styleSample = (document.getElementById('lai-style-sample')?.value || '').trim();
-            const modelName = document.getElementById('local-ai-model')?.value || 'llama3.1:8b';
+            const rawSample = (document.getElementById('lai-style-sample')?.value || '').trim();
 
             const c = packedState.ccrm || {};
             const calcRef = c.calcRef || 'CCRM-2026-4091';
@@ -1784,17 +1928,24 @@
             const recGrade = c.chosenSpecName || 'Temax-4000 Multi-Layer';
             const docRef = selectedDoc ? selectedDoc.ref : (docType === 'iso' ? 'KRAUTZ-ISO-2026-09' : 'QUAL-60C-5H-02');
 
+            const resolvedIntro = interpolateTemplateTags(rawSample, {
+                company: customer,
+                shipRef,
+                grade: recGrade,
+                startTemp: startC,
+                outerTemp: outerC,
+                hours: hrs
+            });
+
             const styleHeader = matchStyle
-                ? `[STYLE MATCHED TO PRIOR CLIENT LETTERS, EMAILS & ${docRef}]`
+                ? `[STYLE MATCHED TO OFFLINE VAULT & ${docRef}]`
                 : `[STANDARD TECHNICAL TEMPLATE]`;
 
             const text = [
                 `Subject: ${docType === 'iso' ? 'ISO & Quality Documentation' : 'Calibration & Thermal Qualification'} — ${customer} (${shipRef})`,
-                `${styleHeader} | Local Engine: ${modelName}`,
+                `${styleHeader}`,
                 `------------------------------------------------------------------------`,
-                matchStyle && styleSample ? `Style Reference: "${styleSample}"\n` : ``,
-                `Dear ${customer} Quality & Logistics Team,`,
-                ``,
+                matchStyle && resolvedIntro ? `${resolvedIntro}\n` : `Dear ${customer} Quality & Logistics Team,\n`,
                 `Following your request (${shipRef}) and our review of local calibration, qualification, test, and ISO records (Ref: ${docRef} / ${calcRef}), please find the thermal qualification and validation summary for your shipment:`,
                 ``,
                 `1. TEST & QUALIFICATION PARAMETERS`,
@@ -1803,9 +1954,10 @@
                 `   - Target Product Temperature Window    : ${rangeStr} (no excursion outside limit)`,
                 `   - Recommended Krautz-Temax System    : ${recGrade}`,
                 ``,
-                `2. CALIBRATION & ISO TRACEABILITY (LOCAL REPOSITORY)`,
+                `2. CALIBRATION & ISO TRACEABILITY (OFFLINE VAULT)`,
                 `   - Temperature loggers & test chambers calibrated against traceable reference standards.`,
-                `   - Attached/referenced records: ISO 9001 / GDP compliance, calibration certificates, test logs & prior correspondence.`,
+                `   - Referenced records: ISO 9001 / GDP compliance, calibration certificates, test logs & prior correspondence.`,
+                selectedDoc && selectedDoc.body ? `   - Vault Excerpt (${selectedDoc.ref}): ${selectedDoc.body.slice(0, 180)}` : ``,
                 ``,
                 `Please let us know if you need any additional test logs or shipment references added to this package.`,
                 ``,
@@ -1820,39 +1972,15 @@
             }
         }
 
-        async function queryLocalAiEndpoint() {
-            const btn = document.getElementById('lai-run-llm-btn');
-            const ep = (document.getElementById('local-ai-endpoint')?.value || '').trim();
-            const model = (document.getElementById('local-ai-model')?.value || 'llama3.1:8b').trim();
-            const outEl = document.getElementById('lai-output-textarea');
-            const statusEl = document.getElementById('lai-status-line');
-            if (!ep || !outEl) return;
-
-            if (btn) btn.innerText = 'Running...';
-            try {
-                const resp = await fetch(ep, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        model,
-                        stream: false,
-                        prompt: `Refine and format this Krautz-Temax customer calibration/qualification email & document keeping exact numbers and matching our previous correspondence style:\n\n${outEl.value}`
-                    })
-                });
-                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-                const data = await resp.json();
-                const aiReply = data.response || data.output || data.text || '';
-                if (aiReply) {
-                    outEl.value = aiReply.trim();
-                    if (statusEl) statusEl.innerText = `✓ Updated via local AI (${model}) on this machine`;
-                }
-            } catch (err) {
-                if (statusEl) {
-                    statusEl.innerText = `Local endpoint unreachable (${err.message}). Using local style-matched generator.`;
-                }
-            } finally {
-                if (btn) btn.innerText = 'Run Local LLM';
-            }
+        function launchLocalDocMailto() {
+            const ta = document.getElementById('lai-output-textarea');
+            if (!ta) return;
+            const lines = ta.value.split('\n');
+            const subjLine = lines.find(l => l.startsWith('Subject:')) || 'Subject: Krautz-Temax Qualification & Calibration';
+            const subject = subjLine.replace(/^Subject:\s*/i, '').trim();
+            const body = lines.filter(l => !l.startsWith('Subject:')).join('\n').trim();
+            const recipient = document.getElementById('req-email')?.value || '';
+            window.location.href = `mailto:${encodeURIComponent(recipient)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
         }
 
         function downloadLocalAiOutput() {
@@ -1935,6 +2063,7 @@
                 res.innerText = '...';
             }
         }
+
         function toggleShowAllPallets() {
             const sel = document.getElementById('palletViewSelector');
             if (!sel) return;
@@ -1973,6 +2102,18 @@
                 sc: document.getElementById('dualSheetCarton').checked ? 1 : 0,
                 cg: document.getElementById('dualCornerGuards').checked ? 1 : 0,
                 rl: document.getElementById('standardRollSelect')?.value || '1.25x12.5',
+                truck: {
+                    l: document.getElementById('tr-l')?.value || 1360,
+                    w: document.getElementById('tr-w')?.value || 248,
+                    h: document.getElementById('tr-h')?.value || 270,
+                    maxKg: document.getElementById('tr-max-kg')?.value || 24000,
+                    bias: document.getElementById('tr-nose-bias')?.value || 50,
+                    fuelType: document.getElementById('tr-fuel-type')?.value || 'diesel',
+                    baseFuel: document.getElementById('tr-base-fuel-100km')?.value || 24.0,
+                    fuel10t: document.getElementById('tr-fuel-per-10t')?.value || 1.8,
+                    routeKm: document.getElementById('tr-route-km')?.value || 100,
+                    fuelPrice: document.getElementById('tr-fuel-price')?.value || 1.65
+                },
                 ccrm: {
                     co: document.getElementById('req-company').value,
                     cn: document.getElementById('req-contact').value,
@@ -1987,6 +2128,8 @@
                     mn: document.getElementById('ccrm-min-temp').value,
                     mx: document.getElementById('ccrm-max-temp').value,
                     cp: document.getElementById('ccrm-cp').value,
+                    pcmKg: document.getElementById('ccrm-pcm-kg')?.value || 0,
+                    pcmTemp: document.getElementById('ccrm-pcm-temp')?.value || 5,
                     envMode: document.getElementById('ccrm-env-mode')?.value || 'chain',
                     steps10
                 }
@@ -2028,6 +2171,19 @@
             if (cfg.sc !== undefined) document.getElementById('dualSheetCarton').checked = !!cfg.sc;
             if (cfg.cg !== undefined) document.getElementById('dualCornerGuards').checked = !!cfg.cg;
 
+            if (cfg.truck) {
+                if (cfg.truck.l) document.getElementById('tr-l').value = cfg.truck.l;
+                if (cfg.truck.w) document.getElementById('tr-w').value = cfg.truck.w;
+                if (cfg.truck.h) document.getElementById('tr-h').value = cfg.truck.h;
+                if (cfg.truck.maxKg) document.getElementById('tr-max-kg').value = cfg.truck.maxKg;
+                if (cfg.truck.bias !== undefined) document.getElementById('tr-nose-bias').value = cfg.truck.bias;
+                if (cfg.truck.fuelType) document.getElementById('tr-fuel-type').value = cfg.truck.fuelType;
+                if (cfg.truck.baseFuel) document.getElementById('tr-base-fuel-100km').value = cfg.truck.baseFuel;
+                if (cfg.truck.fuel10t !== undefined) document.getElementById('tr-fuel-per-10t').value = cfg.truck.fuel10t;
+                if (cfg.truck.routeKm) document.getElementById('tr-route-km').value = cfg.truck.routeKm;
+                if (cfg.truck.fuelPrice) document.getElementById('tr-fuel-price').value = cfg.truck.fuelPrice;
+            }
+
             if (cfg.ccrm) {
                 if (cfg.ccrm.co !== undefined) document.getElementById('req-company').value = cfg.ccrm.co;
                 if (cfg.ccrm.cn !== undefined) document.getElementById('req-contact').value = cfg.ccrm.cn;
@@ -2041,6 +2197,8 @@
                 if (cfg.ccrm.st !== undefined) document.getElementById('ccrm-start-temp').value = cfg.ccrm.st;
                 if (cfg.ccrm.mn !== undefined) document.getElementById('ccrm-min-temp').value = cfg.ccrm.mn;
                 if (cfg.ccrm.mx !== undefined) document.getElementById('ccrm-max-temp').value = cfg.ccrm.mx;
+                if (cfg.ccrm.pcmKg !== undefined && document.getElementById('ccrm-pcm-kg')) document.getElementById('ccrm-pcm-kg').value = cfg.ccrm.pcmKg;
+                if (cfg.ccrm.pcmTemp !== undefined && document.getElementById('ccrm-pcm-temp')) document.getElementById('ccrm-pcm-temp').value = cfg.ccrm.pcmTemp;
                 if (cfg.ccrm.cp !== undefined) {
                     document.getElementById('ccrm-cp').value = cfg.ccrm.cp;
                     if (document.getElementById('calc-cp')) document.getElementById('calc-cp').value = cfg.ccrm.cp;
@@ -2223,7 +2381,49 @@
             calculateAll();
         }
 
-        function drawCcrmTemperatureChart(timeline, minTemp, maxTemp) {
+        let lastChartRenderMeta = null;
+
+        function handleCcrmChartHover(event) {
+            const canvas = document.getElementById('ccrmTempChart');
+            const readout = document.getElementById('ccrm-chart-hover-readout');
+            if (!canvas || !lastChartRenderMeta || !readout) return;
+
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = event.clientX - rect.left;
+            const { padL, plotW, xMaxTick, pts, maxTemp, minTemp } = lastChartRenderMeta;
+            const clampedX = Math.max(padL, Math.min(padL + plotW, mouseX));
+            const hoverHr = ((clampedX - padL) / plotW) * xMaxTick;
+
+            let idx = 0;
+            for (let i = 0; i < pts.length - 1; i++) {
+                if (hoverHr >= pts[i].hr && hoverHr <= pts[i + 1].hr) {
+                    idx = i;
+                    break;
+                }
+                if (hoverHr > pts[i + 1].hr) idx = i + 1;
+            }
+
+            const p0 = pts[idx];
+            const p1 = pts[Math.min(pts.length - 1, idx + 1)];
+            const span = Math.max(0.001, p1.hr - p0.hr);
+            const t = Math.max(0, Math.min(1, (hoverHr - p0.hr) / span));
+            const interpAmb = p0.amb + (p1.amb - p0.amb) * t;
+            const interpCore = p0.core + (p1.core - p0.core) * t;
+            const marginHigh = (maxTemp - interpCore).toFixed(1);
+
+            readout.innerText = `@ ${hoverHr.toFixed(1)}h | Ext: ${interpAmb.toFixed(1)}°C | Int: ${interpCore.toFixed(1)}°C | Margin: ${marginHigh}°C`;
+            drawCcrmTemperatureChart(pts, minTemp, maxTemp, { hr: hoverHr, amb: interpAmb, core: interpCore });
+        }
+
+        function clearCcrmChartHover() {
+            const readout = document.getElementById('ccrm-chart-hover-readout');
+            if (readout) readout.innerText = 'Hover chart for values';
+            if (lastChartRenderMeta) {
+                drawCcrmTemperatureChart(lastChartRenderMeta.pts, lastChartRenderMeta.minTemp, lastChartRenderMeta.maxTemp, null);
+            }
+        }
+
+        function drawCcrmTemperatureChart(timeline, minTemp, maxTemp, hoverPoint = null) {
             const canvas = document.getElementById('ccrmTempChart');
             if (!canvas) return;
 
@@ -2260,6 +2460,8 @@
             const rawMaxHrs = Math.max(2, pts[pts.length - 1].hr);
             const xMaxTick = Math.max(2, Math.ceil(rawMaxHrs / 2) * 2);
 
+            lastChartRenderMeta = { padL, plotW, xMaxTick, pts, minTemp, maxTemp };
+
             const xOf = hr => padL + (hr / xMaxTick) * plotW;
             const yOf = t => padT + plotH - ((t - yMinTick) / Math.max(2, yMaxTick - yMinTick)) * plotH;
 
@@ -2275,11 +2477,7 @@
                 const gy = yOf(deg);
                 ctx.strokeStyle = 'rgba(148, 163, 184, 0.10)';
                 ctx.lineWidth = 1;
-                ctx.beginPath();
-                ctx.moveTo(padL, gy);
-                ctx.lineTo(cssW - padR, gy);
-                ctx.stroke();
-
+                ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(cssW - padR, gy); ctx.stroke();
                 ctx.fillStyle = '#94a3b8';
                 ctx.fillText(`${deg}°C`, padL - 6, gy);
             }
@@ -2290,11 +2488,7 @@
                 const gx = xOf(h);
                 ctx.strokeStyle = 'rgba(148, 163, 184, 0.10)';
                 ctx.lineWidth = 1;
-                ctx.beginPath();
-                ctx.moveTo(gx, padT);
-                ctx.lineTo(gx, padT + plotH);
-                ctx.stroke();
-
+                ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, padT + plotH); ctx.stroke();
                 ctx.fillStyle = '#94a3b8';
                 ctx.fillText(`${h}h`, gx, padT + plotH + 6);
             }
@@ -2324,6 +2518,19 @@
                 if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
             });
             ctx.stroke();
+
+            if (hoverPoint) {
+                const hx = xOf(hoverPoint.hr);
+                ctx.strokeStyle = 'rgba(226, 232, 240, 0.45)';
+                ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.moveTo(hx, padT); ctx.lineTo(hx, padT + plotH); ctx.stroke();
+
+                ctx.fillStyle = '#f59e0b';
+                ctx.beginPath(); ctx.arc(hx, yOf(hoverPoint.amb), 4, 0, Math.PI * 2); ctx.fill();
+
+                ctx.fillStyle = '#22d3ee';
+                ctx.beginPath(); ctx.arc(hx, yOf(hoverPoint.core), 4.5, 0, Math.PI * 2); ctx.fill();
+            }
 
             ctx.restore();
         }
@@ -2410,6 +2617,8 @@
             const minTemp = parseFloat(document.getElementById('ccrm-min-temp')?.value) ?? 2;
             const maxTemp = parseFloat(document.getElementById('ccrm-max-temp')?.value) ?? 8;
             const cp = Math.max(100, parseFloat(document.getElementById('ccrm-cp')?.value) || 4186);
+            const activePcmKg = Math.max(0, parseFloat(document.getElementById('ccrm-pcm-kg')?.value) || 0);
+            const pcmMeltTemp = parseFloat(document.getElementById('ccrm-pcm-temp')?.value) ?? 5;
 
             const envMode = document.getElementById('ccrm-env-mode')?.value || 'chain';
             const steps = [];
@@ -2432,6 +2641,7 @@
 
             const surfaceM2 = 2 * ((L * W + L * H + W * H) / 10000);
             const thermalMassJK = massKg * cp;
+            const totalLatentJoules = activePcmKg * 210 * 1000;
 
             function simulateWithSpec(spec) {
                 const uVal = 1 / Math.max(0.15, spec.rValue);
@@ -2439,6 +2649,8 @@
                 let tWinter = startTemp;
                 let maxSummerReached = startTemp;
                 let minWinterReached = startTemp;
+                let remainingLatentSumJ = totalLatentJoules;
+                let remainingLatentWinJ = totalLatentJoules;
                 let totalHrs = 0;
                 let peakStepDesc = steps[0]?.desc || 'Transit';
                 let peakStepHr = 0;
@@ -2449,7 +2661,12 @@
                 steps.forEach(st => {
                     totalHrs += st.hrs;
                     const dtSec = st.hrs * 3600;
-                    const qSum = uVal * surfaceM2 * (st.sum - tSummer) * dtSec;
+                    let qSum = uVal * surfaceM2 * (st.sum - tSummer) * dtSec;
+                    if (qSum > 0 && tSummer >= pcmMeltTemp && remainingLatentSumJ > 0) {
+                        const absorbed = Math.min(qSum, remainingLatentSumJ);
+                        remainingLatentSumJ -= absorbed;
+                        qSum -= absorbed;
+                    }
                     tSummer += qSum / thermalMassJK;
                     if (tSummer >= maxSummerReached) {
                         maxSummerReached = tSummer;
@@ -2457,7 +2674,12 @@
                         peakStepHr = totalHrs;
                     }
 
-                    const qWin = uVal * surfaceM2 * (st.win - tWinter) * dtSec;
+                    let qWin = uVal * surfaceM2 * (st.win - tWinter) * dtSec;
+                    if (qWin < 0 && tWinter <= pcmMeltTemp && remainingLatentWinJ > 0) {
+                        const released = Math.min(Math.abs(qWin), remainingLatentWinJ);
+                        remainingLatentWinJ -= released;
+                        qWin += released;
+                    }
                     tWinter += qWin / thermalMassJK;
                     if (tWinter <= minWinterReached) {
                         minWinterReached = tWinter;
@@ -2480,13 +2702,7 @@
                 };
             }
 
-            const candidates = [
-                THERMAL_SPECS.temax1000,
-                THERMAL_SPECS.temax2000,
-                THERMAL_SPECS.temax4000,
-                THERMAL_SPECS.vip
-            ];
-
+            const candidates = [THERMAL_SPECS.temax1000, THERMAL_SPECS.temax2000, THERMAL_SPECS.temax4000, THERMAL_SPECS.vip];
             const allSims = candidates.map(c => simulateWithSpec(c));
             let chosenSim = allSims.find(s => s.pass) || allSims[allSims.length - 1];
 
@@ -2496,9 +2712,10 @@
                 if (pinEl) {
                     const marginHigh = (maxTemp - chosenSim.maxSummerReached).toFixed(1);
                     const marginLow = (chosenSim.minWinterReached - minTemp).toFixed(1);
+                    const pcmNote = activePcmKg > 0 ? ` • Active PCM Plateau: ${activePcmKg} kg @ ${pcmMeltTemp}°C` : '';
                     const alertHtml = !chosenSim.pass
-                        ? `<div class="text-rose-300 font-semibold">⚠ Breach Flag: ${chosenSim.heatExcursionK > 0 ? `+${chosenSim.heatExcursionK.toFixed(1)}°C over Tma @ ${chosenSim.peakStepHr}h` : ''} ${chosenSim.coldExcursionK > 0 ? `${chosenSim.coldExcursionK.toFixed(1)}°C below Tmi @ ${chosenSim.lowStepHr}h` : ''} • Est. PCM Buffer: ~${chosenSim.estPcmKg} kg</div>`
-                        : `<div class="text-emerald-300 font-semibold">✓ Within Safe Window [${minTemp}°C .. ${maxTemp}°C] • Margins: +${marginHigh}°C high / +${marginLow}°C low</div>`;
+                        ? `<div class="text-rose-300 font-semibold">⚠ Breach Flag: ${chosenSim.heatExcursionK > 0 ? `+${chosenSim.heatExcursionK.toFixed(1)}°C over Tma @ ${chosenSim.peakStepHr}h` : ''} ${chosenSim.coldExcursionK > 0 ? `${chosenSim.coldExcursionK.toFixed(1)}°C below Tmi @ ${chosenSim.lowStepHr}h` : ''} • Add ~${chosenSim.estPcmKg} kg PCM</div>`
+                        : `<div class="text-emerald-300 font-semibold">✓ Within Safe Window [${minTemp}°C .. ${maxTemp}°C] • Margins: +${marginHigh}°C high / +${marginLow}°C low${pcmNote}</div>`;
                     pinEl.innerHTML = `
                         <div><strong class="text-amber-300">⚡ Peak Thermal Stress Leg:</strong> ${chosenSim.peakStepDesc} (${chosenSim.peakStepHr}h)</div>
                         ${alertHtml}
@@ -2548,18 +2765,12 @@
             if (twoBlanketsEl) {
                 twoBlanketsEl.innerHTML = `
                     <div class="bg-slate-950 p-3.5 rounded-xl border border-cyan-500/30 space-y-1">
-                        <div class="flex justify-between items-center">
-                            <span class="text-[11px] font-bold text-cyan-400">${dict.blanket1Title}</span>
-                            <span class="text-[10px] text-slate-400">${blanketA_M2.toFixed(2)} m²</span>
-                        </div>
+                        <div class="flex justify-between items-center"><span class="text-[11px] font-bold text-cyan-400">${dict.blanket1Title}</span><span class="text-[10px] text-slate-400">${blanketA_M2.toFixed(2)} m²</span></div>
                         <div class="text-base font-extrabold text-white">${blanketA_L} × ${blanketA_W} cm</div>
                         <span class="text-[10px] text-slate-400 block">${dict.blanket1Desc}</span>
                     </div>
                     <div class="bg-slate-950 p-3.5 rounded-xl border border-sky-500/30 space-y-1">
-                        <div class="flex justify-between items-center">
-                            <span class="text-[11px] font-bold text-sky-400">${dict.blanket2Title}</span>
-                            <span class="text-[10px] text-slate-400">${blanketB_M2.toFixed(2)} m²</span>
-                        </div>
+                        <div class="flex justify-between items-center"><span class="text-[11px] font-bold text-sky-400">${dict.blanket2Title}</span><span class="text-[10px] text-slate-400">${blanketB_M2.toFixed(2)} m²</span></div>
                         <div class="text-base font-extrabold text-white">${blanketB_L} × ${blanketB_W} cm</div>
                         <span class="text-[10px] text-slate-400 block">${dict.blanket2Desc}</span>
                     </div>
@@ -2596,11 +2807,11 @@
             }
 
             packedState.ccrm = {
-                calcDate: document.getElementById('ccrm-calc-date')?.value || '2026-11-30',
+                calcDate: document.getElementById('ccrm-calc-date')?.value || '2026-12-02',
                 calcRef: document.getElementById('ccrm-calc-ref')?.value || 'CCRM-2026-4091',
                 managerName: document.getElementById('ccrm-manager-name')?.value || 'Manager',
                 company, contact, address, place, email, phone, shipRef,
-                L, W, H, massKg, startTemp, minTemp, maxTemp, cp,
+                L, W, H, massKg, startTemp, minTemp, maxTemp, cp, activePcmKg, pcmMeltTemp,
                 chosenSpecKey: chosenSim?.spec.key || 'temax4000',
                 chosenSpecName: chosenSim?.spec.name || 'Temax-4000 Multi-Layer',
                 chosenRValue: chosenSim?.spec.rValue || 3.4,
@@ -2621,8 +2832,54 @@
                 timeline: chosenSim?.timeline || [],
                 allSims
             };
+            scheduleWorkspaceAutoSave();
         }
 
+        function printWarehouseCutTicket() {
+            calculateCcrmEngine();
+            const c = packedState.ccrm || {};
+            const s = packedState.dual.summary || {};
+            const pallets = s.totalPalletsNeeded || 1;
+            const win = window.open('', '_blank', 'width=760,height=680');
+            if (!win) return;
+            win.document.write(`<!DOCTYPE html>
+<html>
+<head>
+<title>Warehouse Cut Ticket — ${c.calcRef}</title>
+<style>
+body { font-family: 'Segoe UI', Arial, sans-serif; margin: 28px; color: #0f172a; }
+h1 { font-size: 20px; margin: 0 0 4px 0; color: #004c99; }
+.meta { font-size: 12px; color: #475569; margin-bottom: 18px; border-bottom: 2px solid #0066cc; padding-bottom: 10px; }
+.box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; margin-bottom: 14px; background: #f8fafc; }
+.big { font-size: 18px; font-weight: 800; color: #0f172a; }
+ol { font-size: 13px; line-height: 1.6; }
+@media print { button { display: none; } }
+</style>
+</head>
+<body>
+<h1>KRAUTZ-TEMAX — WAREHOUSE CUT & WRAPPING TICKET</h1>
+<div class="meta">CCRM Ref: <strong>${c.calcRef}</strong> • Shipment: <strong>${c.shipRef}</strong> • Client: <strong>${c.company}</strong> • Pallets: <strong>${pallets}</strong> <button onclick="window.print()" style="float:right;padding:5px 12px;background:#0066cc;color:#fff;border:none;border-radius:5px;cursor:pointer;">Print Ticket</button></div>
+<div class="box">
+<div><strong>Recommended Material:</strong> ${c.chosenSpecName} (R-${c.chosenRValue?.toFixed(2)})</div>
+<div><strong>Cargo Envelope:</strong> ${c.L} × ${c.W} × ${c.H} cm • <strong>Overlap Allowance:</strong> ${BLANKET_OVERLAP_CM} cm</div>
+</div>
+<div class="box">
+<div><strong>FLAP 1 (Lengthwise Wrap):</strong> <span class="big">${c.blanketA?.l} × ${c.blanketA?.w} cm</span> (${c.blanketA?.areaM2?.toFixed(2)} m²)</div>
+<div style="margin-top:8px;"><strong>FLAP 2 (Crosswise Wrap):</strong> <span class="big">${c.blanketB?.l} × ${c.blanketB?.w} cm</span> (${c.blanketB?.areaM2?.toFixed(2)} m²)</div>
+<div style="margin-top:8px;"><strong>Standard Roll (${c.rollSpec?.label}):</strong> ${c.rollsNeededOrder} roll(s)/pallet • Total for ${pallets} pallet(s): <strong>${(c.rollsNeededOrder || 1) * pallets} roll(s)</strong></div>
+</div>
+<h3>5-Step Operator Wrapping Checklist</h3>
+<ol>
+<li>Inspect pallet deck and lay base thermal insulation pad (${c.L} × ${c.W} cm).</li>
+<li>Stack cartons cleanly inside pallet footprint and apply corner guards if specified.</li>
+<li>Drape <strong>Flap 1 (${c.blanketA?.l} × ${c.blanketA?.w} cm)</strong> lengthwise over front, top, and back with 15 cm base overlap.</li>
+<li>Cross-wrap <strong>Flap 2 (${c.blanketB?.l} × ${c.blanketB?.w} cm)</strong> left-to-right over Flap 1.</li>
+<li>Place QA temperature logger at geometric top-center of cargo, seal 15 cm flaps, and strap/stretch-wrap.</li>
+</ol>
+</body>
+</html>`);
+            win.document.close();
+        }
         function applyRecommendedTemaxTo3D() {
             const c = packedState.ccrm;
             if (!c || !c.chosenSpecKey) return;
@@ -2795,11 +3052,7 @@
                 const b1H = H * p1;
                 const b1Geo = new THREE.BoxGeometry(L + 2.2, b1H, W - 1.5);
                 const b1Mat = new THREE.MeshPhongMaterial({
-                    color: 0x22d3ee,
-                    transparent: true,
-                    opacity: 0.28,
-                    depthWrite: false,
-                    side: THREE.DoubleSide
+                    color: 0x22d3ee, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide
                 });
                 const b1Mesh = new THREE.Mesh(b1Geo, b1Mat);
                 b1Mesh.position.set(0, cargoBaseY + b1H / 2, 0);
@@ -2812,11 +3065,7 @@
                 const b2H = H * p2;
                 const b2Geo = new THREE.BoxGeometry(L - 1.5, b2H, W + 2.2);
                 const b2Mat = new THREE.MeshPhongMaterial({
-                    color: 0x38bdf8,
-                    transparent: true,
-                    opacity: 0.22,
-                    depthWrite: false,
-                    side: THREE.DoubleSide
+                    color: 0x38bdf8, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide
                 });
                 const b2Mesh = new THREE.Mesh(b2Geo, b2Mat);
                 b2Mesh.position.set(0, cargoBaseY + b2H / 2, 0);
@@ -3901,6 +4150,7 @@
                 }
             };
             update3DScene('dual');
+            scheduleWorkspaceAutoSave();
         }
 
         function setPresetValues(cl, cw, ch, il, iw, ih) {
@@ -4239,6 +4489,7 @@
             document.getElementById('tr-w').value = w;
             document.getElementById('tr-h').value = h;
             document.getElementById('tr-max-kg').value = maxKg;
+            activeTruckIndex = 0;
             calculateTruckLoad();
             resetCamera('truck');
         }
@@ -4310,29 +4561,41 @@
             });
 
             const weightCappedPallets = fullPalletGrossKg > 0 ? Math.floor(maxTruckKg / fullPalletGrossKg) : bestLayout.total;
-            const maxVehiclePallets = Math.max(0, Math.min(MAX_RENDERED_PALLETS_MULTI, bestLayout.total, weightCappedPallets));
-            const targetPalletCount = loadScope === 'full' ? maxVehiclePallets : Math.min(maxVehiclePallets, totalOrderPallets);
+            const maxVehiclePallets = Math.max(1, Math.min(MAX_RENDERED_PALLETS_MULTI, bestLayout.total > 0 ? bestLayout.total : 1, weightCappedPallets > 0 ? weightCappedPallets : 1));
+            const totalPalletsToPlan = loadScope === 'full' ? maxVehiclePallets : totalOrderPallets;
+            const vehiclesNeededForOrder = Math.max(1, Math.ceil(totalPalletsToPlan / maxVehiclePallets));
+
+            if (activeTruckIndex >= vehiclesNeededForOrder) {
+                activeTruckIndex = vehiclesNeededForOrder - 1;
+            }
+
+            const vehIdxLabel = document.getElementById('tr-vehicle-index-label');
+            if (vehIdxLabel) vehIdxLabel.innerText = `Inspecting Truck ${activeTruckIndex + 1} of ${vehiclesNeededForOrder}`;
+
+            const startPalletIdx = activeTruckIndex * maxVehiclePallets;
+            const palletsOnThisTruck = Math.max(0, Math.min(maxVehiclePallets, totalPalletsToPlan - startPalletIdx));
 
             const pallets = [];
             let count = 0, weightedXSum = 0, totalBoxesLoaded = 0, totalFleetKg = 0;
 
             const rowCenterZ = Math.max(0, (TW - bestLayout.rows * bestLayout.dim.w) / 2);
-            const usedCols = bestLayout.rows * bestLayout.tiers > 0 ? Math.min(bestLayout.cols, Math.ceil(targetPalletCount / (bestLayout.rows * bestLayout.tiers))) : 0;
+            const usedCols = bestLayout.rows * bestLayout.tiers > 0 ? Math.min(bestLayout.cols, Math.ceil(palletsOnThisTruck / (bestLayout.rows * bestLayout.tiers))) : 0;
             const usedSpanX = usedCols * bestLayout.dim.l;
             const freeSpanX = Math.max(0, TL - usedSpanX);
             const shiftFactor = (75 - noseBiasPct) / 50;
             const startOffsetX = Math.max(0, Math.min(freeSpanX, freeSpanX * shiftFactor));
 
-            for (let x = 0; x < bestLayout.cols && count < targetPalletCount; x++) {
-                for (let z = 0; z < bestLayout.rows && count < targetPalletCount; z++) {
-                    for (let y = 0; y < bestLayout.tiers && count < targetPalletCount; y++) {
+            for (let x = 0; x < bestLayout.cols && count < palletsOnThisTruck; x++) {
+                for (let z = 0; z < bestLayout.rows && count < palletsOnThisTruck; z++) {
+                    for (let y = 0; y < bestLayout.tiers && count < palletsOnThisTruck; y++) {
                         const px = startOffsetX + x * bestLayout.dim.l;
-                        const isOrderRemainderPallet = (loadScope === 'order') && (count === totalOrderPallets - 1) && (remainderUnitsOrder > 0);
+                        const globalPalletNum = startPalletIdx + count + 1;
+                        const isOrderRemainderPallet = (loadScope === 'order') && (globalPalletNum === totalOrderPallets) && (remainderUnitsOrder > 0);
                         const boxCountOnThisPallet = isOrderRemainderPallet ? remainderUnitsOrder : unitsPerPallet;
                         const palletGrossKg = (boxCountOnThisPallet * unitWeightKg) + tareKg;
 
                         pallets.push({
-                            index: count + 1, x: px, y: y * pH, z: rowCenterZ + z * bestLayout.dim.w,
+                            index: globalPalletNum, x: px, y: y * pH, z: rowCenterZ + z * bestLayout.dim.w,
                             l: bestLayout.dim.l, w: bestLayout.dim.w, h: pH,
                             boxes: boxCountOnThisPallet, grossKg: palletGrossKg, isPalletized
                         });
@@ -4341,6 +4604,20 @@
                         totalFleetKg += palletGrossKg;
                         count++;
                     }
+                }
+            }
+
+            const safetyBanner = document.getElementById('truck-safety-banner');
+            const warnings = [];
+            if (pH > TH) warnings.push(`Pallet height (${pH.toFixed(0)} cm) exceeds trailer height (${TH} cm).`);
+            if (bestLayout.dim.l > TL || bestLayout.dim.w > TW) warnings.push(`Pallet footprint (${bestLayout.dim.l}×${bestLayout.dim.w} cm) exceeds trailer cavity (${TL}×${TW} cm).`);
+            if (totalFleetKg > maxTruckKg) warnings.push(`Truck load (${Math.round(totalFleetKg)} kg) exceeds legal payload (${maxTruckKg} kg).`);
+            if (safetyBanner) {
+                if (warnings.length > 0) {
+                    safetyBanner.classList.remove('hidden');
+                    safetyBanner.innerText = `⚠️ Load Alert: ${warnings.join(' ')}`;
+                } else {
+                    safetyBanner.classList.add('hidden');
                 }
             }
 
@@ -4371,13 +4648,7 @@
 
             const floorSpotsUsed = Math.ceil(pallets.length / Math.max(1, bestLayout.tiers));
             const floorFillPct = ((floorSpotsUsed * bestLayout.dim.l * bestLayout.dim.w) / (TL * TW) * 100).toFixed(1);
-
-            const effectiveTruckCap = Math.max(1, maxVehiclePallets);
-            const vehiclesNeededForOrder = Math.max(1, Math.ceil(totalOrderPallets / effectiveTruckCap));
             const truckWord = vehiclesNeededForOrder === 1 ? 'truck' : 'trucks';
-            const overflowNote = totalOrderPallets > maxVehiclePallets
-                ? ` • ⚠ Order (${totalOrderPallets} plt) exceeds 1 trailer (${maxVehiclePallets} max) → split across ${vehiclesNeededForOrder} ${truckWord}`
-                : '';
 
             const lastPallet = pallets[pallets.length - 1];
             const lastPalletInfo = lastPallet
@@ -4387,8 +4658,8 @@
             const resultsEl = document.getElementById('truck-results');
             if (resultsEl) {
                 resultsEl.innerHTML = `
-                    <div class="bg-slate-900 p-4 rounded-xl border border-slate-800"><span class="text-[11px] text-slate-400 block">Pallets in Trailer</span><span class="text-xl font-bold text-krautz-400">${pallets.length} <span class="text-xs font-normal text-slate-500">/ ${maxVehiclePallets} max</span></span></div>
-                    <div class="bg-slate-900 p-4 rounded-xl border border-slate-800"><span class="text-[11px] text-slate-400 block">Fleet Gross Weight</span><span class="text-xl font-bold text-amber-400">${Math.round(totalFleetKg).toLocaleString()} kg</span><span class="text-[10px] text-slate-500 block">${totalBoxesLoaded.toLocaleString()} boxes @ ${unitWeightKg}kg</span></div>
+                    <div class="bg-slate-900 p-4 rounded-xl border border-slate-800"><span class="text-[11px] text-slate-400 block">Pallets on Truck ${activeTruckIndex + 1}</span><span class="text-xl font-bold text-krautz-400">${pallets.length} <span class="text-xs font-normal text-slate-500">/ ${maxVehiclePallets} max</span></span></div>
+                    <div class="bg-slate-900 p-4 rounded-xl border border-slate-800"><span class="text-[11px] text-slate-400 block">Truck ${activeTruckIndex + 1} Weight</span><span class="text-xl font-bold text-amber-400">${Math.round(totalFleetKg).toLocaleString()} kg</span><span class="text-[10px] text-slate-500 block">${totalBoxesLoaded.toLocaleString()} boxes @ ${unitWeightKg}kg</span></div>
                     <div class="bg-slate-900 p-4 rounded-xl border border-slate-800"><span class="text-[11px] text-slate-400 block">${fuelLabel} / 100 km</span><span class="text-xl font-bold text-emerald-400">${fuelLitersPer100Km.toFixed(1)} L</span><span class="text-[10px] text-slate-500 block">Trip (${routeKm}km): ${totalTripFuelLiters.toFixed(1)} L (€${tripCostEur.toFixed(0)})</span></div>
                     <div class="bg-slate-900 p-4 rounded-xl border border-slate-800"><span class="text-[11px] text-slate-400 block">Axle / CoG & Fleet</span><span class="text-sm font-bold ${isBalanced ? 'text-emerald-400' : 'text-amber-400'}">${frontSharePct}%F / ${rearSharePct}%R</span><span class="text-[10px] text-slate-400 block">${vehiclesNeededForOrder} ${truckWord} needed</span></div>
                 `;
@@ -4405,7 +4676,7 @@
                     <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-3 space-y-1">
                         <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-400 block">📦 Last Pallet & Weight Distribution</span>
                         <div class="text-sm font-bold text-white">${lastPalletInfo}</div>
-                        <div class="text-[11px] text-slate-300">CoG: <strong class="text-amber-300">${cogX.toFixed(0)} cm</strong> (${frontSharePct}% Front / ${rearSharePct}% Rear)${overflowNote}</div>
+                        <div class="text-[11px] text-slate-300">CoG: <strong class="text-amber-300">${cogX.toFixed(0)} cm</strong> (${frontSharePct}% Front / ${rearSharePct}% Rear) • Fleet: <strong>${vehiclesNeededForOrder} ${truckWord}</strong></div>
                     </div>
                 `;
             }
@@ -4419,6 +4690,7 @@
                 thermal: dualSum.thermalKey && dualSum.thermalKey !== 'none' ? { wallCm: THERMAL_SPECS[dualSum.thermalKey]?.wallCm || 3.0 } : null
             };
             updateTruck3DScene();
+            scheduleWorkspaceAutoSave();
         }
 
         function runMultiMethodCalculator() {
@@ -4967,8 +5239,11 @@
             if (!raw) return;
             try {
                 const decodedStr = decodeURIComponent(atob(decodeURIComponent(raw)));
+                isRestoringState = true;
                 applyFullConfigObject(JSON.parse(decodedStr));
+                isRestoringState = false;
             } catch (e) {
+                isRestoringState = false;
                 console.warn('Invalid shared configuration URL parameter.');
             }
         }
@@ -5147,9 +5422,8 @@
             document.getElementById('ccrm-calc-date').value = new Date().toISOString().split('T')[0];
             renderColdChainSteps();
             refreshSavedProfilesDropdown();
-            renderLocalAiDocList();
-            generateLocalAiQualificationDoc();
-            updateLocalAiStatus();
+            restoreWorkspaceFromLocalStorage();
+            loadVaultFromIndexedDB();
             evaluateNormalCalc(false);
             init3DViewer('sop', 'canvas-sop');
             init3DViewer('dual', 'canvas-dual');
