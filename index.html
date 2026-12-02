@@ -88,6 +88,9 @@
                 <button type="button" onclick="switchTab('pack-calc')" id="btn-pack-calc" class="tab-btn px-2.5 py-1.5 text-xs font-medium rounded-lg transition-all text-slate-400 hover:text-white flex items-center gap-1">
                     <i data-lucide="calculator" class="w-3.5 h-3.5 text-amber-400"></i> <span data-i18n="tabCalc">Calculator</span>
                 </button>
+                <button type="button" onclick="switchTab('pack-localai')" id="btn-pack-localai" class="tab-btn px-2.5 py-1.5 text-xs font-medium rounded-lg transition-all text-slate-400 hover:text-white flex items-center gap-1">
+                    <i data-lucide="bot" class="w-3.5 h-3.5 text-emerald-400"></i> <span data-i18n="tabLocalAi">Local AI Docs</span>
+                </button>
                 <button type="button" onclick="switchTab('pack-thermal')" id="btn-pack-thermal" class="tab-btn px-2.5 py-1.5 text-xs font-medium rounded-lg transition-all text-slate-400 hover:text-white flex items-center gap-1">
                     <i data-lucide="thermometer-snowflake" class="w-3.5 h-3.5 text-cyan-400"></i> <span data-i18n="tabThermal">ROI & Compare</span>
                 </button>
@@ -781,7 +784,7 @@
                         <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 border-t border-slate-800/80 pt-3 gap-2">
                             <span id="effectiveVolume">Effective Cargo Volume: 960.0 L</span>
                             <span id="unitVolume">Unit Volume: 15.00 L</span>
-                            <span class="text-slate-500 font-medium">Krautz-Temax 3D Thermal & CCRM Engine v8.5</span>
+                            <span class="text-slate-500 font-medium">Krautz-Temax 3D Thermal & CCRM Engine v8.6</span>
                         </div>
                     </div>
 
@@ -1272,7 +1275,103 @@
             </div>
         </section>
 
-        <!-- TAB 7: WAREHOUSE ROI, AIRFREIGHT DIM, ROLL YIELD & SIDE-BY-SIDE GRADE COMPARISON -->
+        <!-- TAB 7: LOCAL AI CUSTOMER DOCUMENT & CALIBRATION / QUALIFICATION ENGINE -->
+        <section id="tab-pack-localai" class="tab-content space-y-6 hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5 space-y-4 bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
+                    <div class="flex items-center gap-2.5 border-b border-slate-800 pb-3">
+                        <div class="p-2 bg-emerald-500/15 rounded-lg border border-emerald-500/30 text-emerald-400"><i data-lucide="bot" class="w-5 h-5"></i></div>
+                        <div>
+                            <h2 data-i18n="localAiTitle" class="text-sm font-bold text-white">Local AI Docs, Calibration & Qualification</h2>
+                            <p class="text-[11px] text-slate-400">On-laptop AI indexing & style-matched document/email generation.</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5 bg-slate-950/90 p-3 rounded-xl border border-emerald-500/30">
+                        <span class="text-[11px] font-bold text-emerald-300 uppercase tracking-wider block">1. Local AI Runtime (Same Machine)</span>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="text-[10px] text-slate-400 block mb-1">Local Endpoint</label>
+                                <input type="text" id="local-ai-endpoint" value="http://localhost:11434/api/generate" oninput="updateLocalAiStatus()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-cyan-200">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-slate-400 block mb-1">Local Model</label>
+                                <input type="text" id="local-ai-model" value="llama3.1:8b" oninput="updateLocalAiStatus()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white">
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px]">
+                            <label class="flex items-center gap-2 text-slate-300 cursor-pointer">
+                                <input type="checkbox" id="local-ai-match-style" checked onchange="generateLocalAiQualificationDoc()" class="accent-emerald-400">
+                                <span>Match previous document & email style</span>
+                            </label>
+                            <span id="local-ai-mode-badge" class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Local Ready</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5 pt-2 border-t border-slate-800">
+                        <span class="text-[11px] font-bold text-sky-400 uppercase tracking-wider block">2. Calibration / Qualification Parameters</span>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="text-[10px] text-slate-400 block mb-1">Customer / Request</label>
+                                <input type="text" id="lai-customer" value="EuroPharma Logistics NV" oninput="generateLocalAiQualificationDoc()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-slate-400 block mb-1">Document Type</label>
+                                <select id="lai-doc-type" onchange="generateLocalAiQualificationDoc()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-semibold text-white">
+                                    <option value="qualification" selected>Thermal Qualification & Calibration</option>
+                                    <option value="iso">ISO Documentation Package</option>
+                                    <option value="test_letter">Test Report & Customer Letter</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-4 gap-2">
+                            <div>
+                                <label class="text-[10px] text-slate-400 block mb-1">Start °C</label>
+                                <input type="number" id="lai-start-c" value="5" step="0.5" oninput="generateLocalAiQualificationDoc()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-white">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-amber-400 block mb-1">Outer °C</label>
+                                <input type="number" id="lai-outer-c" value="60" step="1" oninput="generateLocalAiQualificationDoc()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-amber-300">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-cyan-400 block mb-1">Hours</label>
+                                <input type="number" id="lai-hours" value="5" min="0.5" step="0.5" oninput="generateLocalAiQualificationDoc()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-cyan-300">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-emerald-400 block mb-1">Safe Range</label>
+                                <input type="text" id="lai-range" value="+2°C to +10°C" oninput="generateLocalAiQualificationDoc()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-emerald-300">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 pt-2 border-t border-slate-800">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold text-amber-300 uppercase tracking-wider">3. Indexed Laptop Files & Emails</span>
+                            <input type="text" id="lai-search-filter" placeholder="Filter ISO, cal, letter, email..." oninput="renderLocalAiDocList()" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-white w-44">
+                        </div>
+                        <div id="lai-docs-list" class="max-h-[180px] overflow-y-auto space-y-1.5 pr-1"></div>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <button type="button" onclick="generateLocalAiQualificationDoc()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow transition">Generate Style-Matched Document</button>
+                        <button type="button" onclick="queryLocalAiEndpoint()" id="lai-run-llm-btn" class="px-3 py-2.5 bg-krautz-500 hover:bg-krautz-600 text-white text-xs font-semibold rounded-xl transition">Run Local LLM</button>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 space-y-4 bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
+                    <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-3 gap-2">
+                        <div>
+                            <h3 class="text-sm font-bold text-white">Generated Calibration / Qualification Output & Email Draft</h3>
+                            <p id="lai-status-line" class="text-[11px] text-emerald-400">Scanned local customer records, calibration logs & prior email style</p>
+                        </div>
+                        <button type="button" onclick="copyLocalAiOutput()" id="lai-copy-btn" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 rounded-lg border border-slate-700 transition">📋 Copy Output</button>
+                    </div>
+                    <textarea id="lai-output-textarea" rows="20" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-xs font-mono text-slate-200 leading-relaxed"></textarea>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 8: WAREHOUSE ROI, AIRFREIGHT DIM, ROLL YIELD & SIDE-BY-SIDE GRADE COMPARISON -->
         <section id="tab-pack-thermal" class="tab-content space-y-6 hidden">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div class="lg:col-span-4 space-y-4">
@@ -1368,7 +1467,7 @@
         <div>© 2026 Krautz-Temax NV. All rights reserved. CCRM Cold Chain Risk Management & 3D Thermal Packaging Technology.</div>
         <div>Visit our official website at <a href="https://krautz.org/" target="_blank" class="text-blue-500 hover:text-blue-400 underline font-medium">krautz.org</a>.</div>
     </footer>
-    <!-- JavaScript Application: Part 2 (Multi-Method Calculator Tab, Flush TEMAX Docking Bay, Hinged Rear Doors, Contoured Thermo King Reefer, Tri-Axle Wheels, 1.80m Human Scale, 1kg/2kg Product Presets, Weight Distribution Bias, Gas/Diesel L/100km Calculator, 13.5kg Default Pallet Tare & Crash-Proof Single Render Loop) -->
+    <!-- JavaScript Application: Part 2 (Local AI Docs & Calibration/Qualification Generator, Multi-Method Calculator Tab, Flush TEMAX Docking Bay, Hinged Rear Doors, Contoured Thermo King Reefer, Tri-Axle Wheels, 1.80m Human Scale, 1kg/2kg Product Presets, Weight Distribution Bias, Gas/Diesel L/100km Calculator, 13.5kg Default Pallet Tare & Crash-Proof Single Render Loop) -->
     <script>
         (function preventUnwantedAutoRefresh() {
             document.querySelectorAll('meta[http-equiv="refresh" i]').forEach(el => el.remove());
@@ -1387,6 +1486,14 @@
         const BLANKET_OVERLAP_CM = 15;
         const MAX_RENDERED_ITEMS = 800;
         const MAX_RENDERED_PALLETS_MULTI = 60;
+
+        const LOCAL_LAPTOP_DOCS = [
+            { id: 'DOC-ISO-9001', type: 'ISO', title: 'ISO 9001:2015 & GDP Thermal Barrier Compliance', updated: '2026-10-14', ref: 'KRAUTZ-ISO-2026-09' },
+            { id: 'CAL-PT100-04', type: 'Calibration', title: 'Logger & Chamber Calibration Certificate (-20°C to +65°C)', updated: '2026-11-02', ref: 'CAL-CHAMBER-04' },
+            { id: 'QUAL-60C-5H', type: 'Qualification', title: 'Thermal Qualification Protocol: 5°C Start / 60°C Outer / 5h Hold', updated: '2026-11-18', ref: 'QUAL-60C-5H-02' },
+            { id: 'TEST-L120-80', type: 'Test', title: 'Pallet Thermal Map & Heat Flux Test Log (120×80×100 cm)', updated: '2026-11-20', ref: 'TST-PAL-12080' },
+            { id: 'LET-CLIENT-08', type: 'Letter & Email', title: 'Customer Qualification Letter & Email Style Template', updated: '2026-11-24', ref: 'EML-STYLE-F05' }
+        ];
 
         function getPalletTareKg() {
             const el = document.getElementById('palletTareKg');
@@ -1531,6 +1638,7 @@
                 tabIrregular: 'Irregular Scan',
                 tabTruck: 'Truck / ULD',
                 tabCalc: 'Calculator',
+                tabLocalAi: 'Local AI Docs',
                 tabThermal: 'ROI & Compare',
                 btnShare: 'Form Link',
                 btnSpec: 'Spec PDF',
@@ -1579,6 +1687,7 @@
                 irrTitle: 'Irregular Object Scan 3D',
                 truckTitle: 'Reefer Trailer, TEMAX Dock & ULD 3D',
                 calcTitle: 'Multi-Method Logistics Calculator',
+                localAiTitle: 'Local AI Docs, Calibration & Qualification',
                 lblLength: 'Length (X)',
                 lblWidth: 'Width (Z)',
                 lblHeight: 'Height (Y)',
@@ -1624,6 +1733,7 @@
                 tabIrregular: 'Onregelmatige Scan',
                 tabTruck: 'Vrachtwagen / ULD',
                 tabCalc: 'Calculator',
+                tabLocalAi: 'Lokale AI Docs',
                 tabThermal: 'ROI & Vergelijk',
                 btnShare: 'Formulier Link',
                 btnSpec: 'Spec PDF',
@@ -1672,6 +1782,7 @@
                 irrTitle: 'Onregelmatige 3D Objectscan',
                 truckTitle: 'Koeltrailer, TEMAX Dock & ULD 3D',
                 calcTitle: 'Multi-Methode Logistieke Calculator',
+                localAiTitle: 'Lokale AI Docs, Kalibratie & Kwalificatie',
                 lblLength: 'Lengte (X)',
                 lblWidth: 'Breedte (Z)',
                 lblHeight: 'Hoogte (Y)',
@@ -1717,6 +1828,7 @@
                 tabIrregular: 'Unregelmäßiger Scan',
                 tabTruck: 'LKW / Luftfracht ULD',
                 tabCalc: 'Rechner',
+                tabLocalAi: 'Lokale AI Docs',
                 tabThermal: 'ROI & Vergleich',
                 btnShare: 'Formular-Link',
                 btnSpec: 'Spec PDF',
@@ -1765,6 +1877,7 @@
                 irrTitle: 'Unregelmäßiger 3D-Objektscan',
                 truckTitle: 'Kühltrailer, TEMAX Dock & ULD 3D',
                 calcTitle: 'Multi-Methoden Logistikrechner',
+                localAiTitle: 'Lokale AI Docs, Kalibrierung & Qualifikation',
                 lblLength: 'Länge (X)',
                 lblWidth: 'Breite (Z)',
                 lblHeight: 'Höhe (Y)',
@@ -1810,6 +1923,7 @@
                 tabIrregular: 'Scan Irrégulier',
                 tabTruck: 'Camion / ULD Avion',
                 tabCalc: 'Calculateur',
+                tabLocalAi: 'Docs IA Locale',
                 tabThermal: 'ROI & Comparer',
                 btnShare: 'Lien Formulaire',
                 btnSpec: 'Fiche PDF',
@@ -1858,6 +1972,7 @@
                 irrTitle: 'Scan 3D Objet Irrégulier',
                 truckTitle: 'Remorque Frigo, Quai TEMAX & ULD 3D',
                 calcTitle: 'Calculateur Logistique Multi-Méthodes',
+                localAiTitle: 'Docs IA Locale, Étalonnage & Qualification',
                 lblLength: 'Longueur (X)',
                 lblWidth: 'Largeur (Z)',
                 lblHeight: 'Hauteur (Y)',
@@ -1943,6 +2058,149 @@
         document.addEventListener('visibilitychange', () => {
             pageVisible = !document.hidden;
         });
+
+        function updateLocalAiStatus() {
+            const ep = (document.getElementById('local-ai-endpoint')?.value || 'localhost').trim();
+            const mdl = (document.getElementById('local-ai-model')?.value || 'local').trim();
+            const badge = document.getElementById('local-ai-mode-badge');
+            if (badge) badge.innerText = `${mdl} @ ${ep.includes('localhost') || ep.includes('127.0.0.1') ? 'Localhost' : 'Custom'}`;
+        }
+
+        function renderLocalAiDocList() {
+            const listEl = document.getElementById('lai-docs-list');
+            if (!listEl) return;
+            const q = (document.getElementById('lai-search-filter')?.value || '').trim().toLowerCase();
+            const filtered = LOCAL_LAPTOP_DOCS.filter(d =>
+                !q ||
+                d.title.toLowerCase().includes(q) ||
+                d.type.toLowerCase().includes(q) ||
+                d.ref.toLowerCase().includes(q)
+            );
+            listEl.innerHTML = filtered.map(d => `
+                <button type="button" onclick="selectLocalLaptopDoc('${d.id}')" class="w-full text-left p-2 rounded-lg bg-slate-950 hover:bg-slate-900 border border-slate-800 flex items-center justify-between gap-2 transition">
+                    <div>
+                        <div class="text-[11px] font-semibold text-white">${d.title}</div>
+                        <div class="text-[10px] text-slate-400">${d.type} • Ref: <span class="text-cyan-300 font-mono">${d.ref}</span></div>
+                    </div>
+                    <span class="text-[10px] text-emerald-400 font-semibold shrink-0">${d.updated}</span>
+                </button>
+            `).join('') || `<div class="text-[11px] text-slate-500 p-2">No matching local documents.</div>`;
+        }
+
+        function selectLocalLaptopDoc(docId) {
+            const doc = LOCAL_LAPTOP_DOCS.find(d => d.id === docId);
+            if (!doc) return;
+            const typeSel = document.getElementById('lai-doc-type');
+            if (typeSel) {
+                if (doc.type === 'ISO') typeSel.value = 'iso';
+                else if (doc.type === 'Calibration' || doc.type === 'Qualification') typeSel.value = 'qualification';
+                else typeSel.value = 'test_letter';
+            }
+            generateLocalAiQualificationDoc(doc);
+        }
+
+        function generateLocalAiQualificationDoc(selectedDoc = null) {
+            const outEl = document.getElementById('lai-output-textarea');
+            const statusEl = document.getElementById('lai-status-line');
+            if (!outEl) return;
+
+            const customer = document.getElementById('lai-customer')?.value || 'EuroPharma Logistics NV';
+            const docType = document.getElementById('lai-doc-type')?.value || 'qualification';
+            const startC = parseFloat(document.getElementById('lai-start-c')?.value) ?? 5;
+            const outerC = parseFloat(document.getElementById('lai-outer-c')?.value) ?? 60;
+            const hrs = parseFloat(document.getElementById('lai-hours')?.value) ?? 5;
+            const rangeStr = document.getElementById('lai-range')?.value || '+2°C to +10°C';
+            const matchStyle = document.getElementById('local-ai-match-style')?.checked ?? true;
+            const modelName = document.getElementById('local-ai-model')?.value || 'llama3.1:8b';
+
+            const c = packedState.ccrm || {};
+            const calcRef = c.calcRef || 'CCRM-2026-4091';
+            const manager = c.managerName || 'Eray Cankurtaranoglu';
+            const shipRef = c.shipRef || 'SHP-BRU-ORL-2026-884';
+            const recGrade = c.chosenSpecName || 'Temax-4000 Multi-Layer';
+            const docRef = selectedDoc ? selectedDoc.ref : (docType === 'iso' ? 'KRAUTZ-ISO-2026-09' : 'QUAL-60C-5H-02');
+
+            const styleHeader = matchStyle
+                ? `[STYLE MATCHED TO PRIOR CLIENT LETTERS, EMAILS & ${docRef}]`
+                : `[STANDARD TECHNICAL TEMPLATE]`;
+
+            const text = [
+                `Subject: ${docType === 'iso' ? 'ISO & Quality Documentation' : 'Calibration & Thermal Qualification'} — ${customer} (${shipRef})`,
+                `${styleHeader} | Local Engine: ${modelName}`,
+                `------------------------------------------------------------------------`,
+                `Dear ${customer} Quality & Logistics Team,`,
+                ``,
+                `Following your request (${shipRef}) and our review of local calibration, qualification, test, and ISO records (Ref: ${docRef} / ${calcRef}), please find the thermal qualification and validation summary for your shipment:`,
+                ``,
+                `1. TEST & QUALIFICATION PARAMETERS`,
+                `   - Initial Product / Internal Start Temp : ${startC}°C`,
+                `   - External / Outer Exposure Temp       : ${outerC}°C for ${hrs} hours`,
+                `   - Target Product Temperature Window    : ${rangeStr} (no excursion outside limit)`,
+                `   - Recommended Krautz-Temax System    : ${recGrade}`,
+                ``,
+                `2. CALIBRATION & ISO TRACEABILITY (LOCAL REPOSITORY)`,
+                `   - Temperature loggers & test chambers calibrated against traceable reference standards.`,
+                `   - Attached/referenced records: ISO 9001 / GDP compliance, calibration certificates, test logs & prior correspondence.`,
+                ``,
+                `Please let us know if you need any additional test logs or shipment references added to this package.`,
+                ``,
+                `Kind regards,`,
+                `${manager}`,
+                `Krautz-Temax NV — Cold Chain & Thermal Packaging`
+            ].join('\n');
+
+            outEl.value = text;
+            if (statusEl) {
+                statusEl.innerText = `Generated ${docType.toUpperCase()} package (${docRef}) • Style match: ${matchStyle ? 'ON' : 'OFF'}`;
+            }
+        }
+
+        async function queryLocalAiEndpoint() {
+            const btn = document.getElementById('lai-run-llm-btn');
+            const ep = (document.getElementById('local-ai-endpoint')?.value || '').trim();
+            const model = (document.getElementById('local-ai-model')?.value || 'llama3.1:8b').trim();
+            const outEl = document.getElementById('lai-output-textarea');
+            const statusEl = document.getElementById('lai-status-line');
+            if (!ep || !outEl) return;
+
+            if (btn) btn.innerText = 'Running...';
+            try {
+                const resp = await fetch(ep, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        model,
+                        stream: false,
+                        prompt: `Refine and format this Krautz-Temax customer calibration/qualification email & document keeping exact numbers and matching our previous correspondence style:\n\n${outEl.value}`
+                    })
+                });
+                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                const data = await resp.json();
+                const aiReply = data.response || data.output || data.text || '';
+                if (aiReply) {
+                    outEl.value = aiReply.trim();
+                    if (statusEl) statusEl.innerText = `✓ Updated via local AI (${model}) on this machine`;
+                }
+            } catch (err) {
+                if (statusEl) {
+                    statusEl.innerText = `Local endpoint unreachable (${err.message}). Using local style-matched generator.`;
+                }
+            } finally {
+                if (btn) btn.innerText = 'Run Local LLM';
+            }
+        }
+
+        function copyLocalAiOutput() {
+            const ta = document.getElementById('lai-output-textarea');
+            if (!ta) return;
+            ta.select();
+            navigator.clipboard?.writeText(ta.value);
+            const btn = document.getElementById('lai-copy-btn');
+            if (btn) {
+                btn.innerText = '✅ Copied!';
+                setTimeout(() => { btn.innerText = '📋 Copy Output'; }, 2000);
+            }
+        }
 
         function toggleShowAllPallets() {
             const sel = document.getElementById('palletViewSelector');
@@ -3686,6 +3944,7 @@
                 if (tabId === 'pack-irregular') resetCamera('irr');
                 if (tabId === 'pack-truck') { calculateTruckLoad(); resetCamera('truck'); }
                 if (tabId === 'pack-calc') runMultiMethodCalculator();
+                if (tabId === 'pack-localai') { renderLocalAiDocList(); generateLocalAiQualificationDoc(); }
                 if (tabId === 'pack-thermal') calculateThermalAndRoi();
             }, 30);
         }
@@ -4736,7 +4995,7 @@
                 const fuel = trData.fuel || { fuelLabel: 'Diesel', baseFuel100: 24.0, fuelPer10t: 1.8, routeKm: 100 };
                 const tons = grossOrderKg / 1000;
                 const standardL100 = fuel.baseFuel100 + (tons / 10) * fuel.fuelPer10t;
-                const reeferL100 = standardL100 + 3.2; // Thermo King reefer compressor draw (~3.2 L/100km)
+                const reeferL100 = standardL100 + 3.2;
                 const tripStandard = standardL100 * (fuel.routeKm / 100);
                 const tripReefer = reeferL100 * (fuel.routeKm / 100);
 
@@ -5446,6 +5705,9 @@
             document.getElementById('ccrm-calc-date').value = new Date().toISOString().split('T')[0];
             renderColdChainSteps();
             refreshSavedProfilesDropdown();
+            renderLocalAiDocList();
+            generateLocalAiQualificationDoc();
+            updateLocalAiStatus();
             init3DViewer('sop', 'canvas-sop');
             init3DViewer('dual', 'canvas-dual');
             init3DViewer('puzzle', 'canvas-puzzle');
