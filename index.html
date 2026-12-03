@@ -87,9 +87,6 @@
                 <button type="button" onclick="switchTab('pack-thermal')" id="btn-pack-thermal" class="tab-btn px-2 py-1 text-[11px] font-medium rounded-lg transition-all text-slate-400 hover:text-white flex items-center gap-1">
                     <i data-lucide="thermometer-snowflake" class="w-3.5 h-3.5 text-cyan-400"></i> <span data-i18n="tabThermal">ROI & Compare</span>
                 </button>
-                <button type="button" onclick="switchTab('pack-runner')" id="btn-pack-runner" class="tab-btn px-2 py-1 text-[11px] font-medium rounded-lg transition-all text-slate-400 hover:text-white flex items-center gap-1">
-                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-sky-400"></i> <span data-i18n="tabRunner">Roll Runner 3D</span>
-                </button>
                 <button type="button" onclick="switchTab('pack-manual')" id="btn-pack-manual" class="tab-btn px-2 py-1 text-[11px] font-medium rounded-lg transition-all text-slate-400 hover:text-white flex items-center gap-1">
                     <i data-lucide="book-open" class="w-3.5 h-3.5 text-amber-300"></i> <span data-i18n="tabManual">Manual & SOP</span>
                 </button>
@@ -160,6 +157,16 @@
                     <button type="button" onclick="resetWorkspaceToDefaults()" class="px-2.5 py-2 bg-rose-950/50 hover:bg-rose-900/60 text-rose-300 border border-rose-500/30 text-xs font-semibold rounded-xl transition flex items-center gap-1">
                         <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> <span data-i18n="btnReset">Reset</span>
                     </button>
+                </div>
+            </div>
+
+            <!-- Quick Cold-Chain Scenario Bar -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                <span data-i18n="lblScenarioBar" class="text-[11px] font-bold uppercase tracking-wider text-cyan-300">Quick Cold-Chain Scenarios:</span>
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <button type="button" onclick="applyColdChainScenario('pharma28')" class="px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 border border-sky-500/30 font-semibold transition">💊 Pharma +2°C..+8°C</button>
+                    <button type="button" onclick="applyColdChainScenario('frozen20')" class="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-500/30 font-semibold transition">🧊 Frozen -20°C</button>
+                    <button type="button" onclick="applyColdChainScenario('choco18')" class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/30 font-semibold transition">🍫 Confectionery +15°C..+22°C</button>
                 </div>
             </div>
 
@@ -373,6 +380,22 @@
                                 <span id="ccrm-thermal-math-summary" class="text-[11px] text-slate-300">Summer Peak: +6.8°C (Limit +8°C) • Winter Low: +3.4°C (Limit +2°C)</span>
                             </div>
                             <button type="button" onclick="applyRecommendedTemaxTo3D()" data-i18n="btnApplyTo3D" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-xl shadow transition">Apply to 3D Pallet & Cut-Sheet ✓</button>
+                        </div>
+
+                        <!-- Dry Ice Sublimation & Coolant Estimator -->
+                        <div class="p-3 rounded-xl bg-slate-950/90 border border-cyan-500/25 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span data-i18n="lblDryIceTitle" class="text-[11px] font-bold text-cyan-300">🧊 Dry Ice / PCM Transit Loss Estimator</span>
+                                <span id="ccrm-dryice-badge" class="text-[10px] font-mono text-amber-300">~0.0 kg / 24h loss</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 text-[11px]">
+                                <div><label class="text-[10px] text-slate-400 block">Dry Ice / Coolant (kg)</label><input type="number" id="ccrm-dryice-kg" value="12" min="0" step="0.5" oninput="calculateCcrmEngine()" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 font-bold text-white"></div>
+                                <div><label class="text-[10px] text-slate-400 block">Sublimation (%/24h)</label><input type="number" id="ccrm-dryice-loss-rate" value="18" min="1" max="80" step="1" oninput="calculateCcrmEngine()" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 font-bold text-cyan-300"></div>
+                                <div class="bg-slate-900 border border-slate-800 rounded px-2 py-1 flex flex-col justify-center">
+                                    <span class="text-[10px] text-slate-400">Remaining @ End</span>
+                                    <span id="ccrm-dryice-remaining" class="font-bold text-emerald-400">12.0 kg</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -1250,64 +1273,7 @@
             </div>
         </section>
 
-        <!-- TAB 9: 3D BUBBLE-FILM ROLL UNROLLING RUNNER ANIMATION -->
-        <section id="tab-pack-runner" class="tab-content space-y-6 hidden">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div class="lg:col-span-4 space-y-4 bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
-                    <div class="flex items-center gap-2.5 border-b border-slate-800 pb-3">
-                        <div class="p-2 bg-sky-500/15 rounded-lg border border-sky-500/30 text-sky-400"><i data-lucide="sparkles" class="w-5 h-5"></i></div>
-                        <div>
-                            <h2 data-i18n="runnerTitle" class="text-sm font-bold text-white">3D Bubble-Film Roll Unrolling Runner</h2>
-                            <p data-i18n="runnerSub" class="text-[11px] text-slate-400">Continuous 60fps Three.js character running & unrolling Temax bubble film.</p>
-                        </div>
-                    </div>
-
-                    <div class="space-y-3">
-                        <div>
-                            <div class="flex justify-between text-[11px] mb-1"><span data-i18n="lblRunSpeed" class="text-slate-400 font-medium">Sprint Speed</span><span id="runnerSpeedLabel" class="text-sky-400 font-bold">1.4×</span></div>
-                            <input type="range" id="runnerSpeed" min="0.4" max="3.0" step="0.1" value="1.4" oninput="document.getElementById('runnerSpeedLabel').innerText = parseFloat(this.value).toFixed(1) + '×'" class="w-full accent-sky-400 cursor-pointer h-1.5 bg-slate-800 rounded-lg">
-                        </div>
-                        <div>
-                            <div class="flex justify-between text-[11px] mb-1"><span data-i18n="lblFilmTrail" class="text-slate-400 font-medium">Unrolled Bubble Film Length</span><span id="runnerTrailLabel" class="text-cyan-400 font-bold">240 cm</span></div>
-                            <input type="range" id="runnerTrail" min="100" max="420" step="10" value="240" oninput="document.getElementById('runnerTrailLabel').innerText = this.value + ' cm'" class="w-full accent-cyan-400 cursor-pointer h-1.5 bg-slate-800 rounded-lg">
-                        </div>
-                        <div>
-                            <div class="flex justify-between text-[11px] mb-1"><span data-i18n="lblGoofyBounce" class="text-slate-400 font-medium">Energy & Wacky Stride Amplitude</span><span id="runnerBounceLabel" class="text-amber-400 font-bold">100%</span></div>
-                            <input type="range" id="runnerBounce" min="20" max="180" step="10" value="100" oninput="document.getElementById('runnerBounceLabel').innerText = this.value + '%'" class="w-full accent-amber-400 cursor-pointer h-1.5 bg-slate-800 rounded-lg">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-2 pt-2">
-                        <button type="button" onclick="toggleRunnerPlay()" id="runnerPlayBtn" class="py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow transition">⏸ Pause Runner</button>
-                        <button type="button" onclick="resetCamera('runner')" data-i18n="btnResetView" class="py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-xl border border-slate-700 transition">Reset View</button>
-                    </div>
-
-                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-300 space-y-1">
-                        <div><strong class="text-sky-400">Live Spool Telemetry:</strong></div>
-                        <div id="runner-telemetry">Spool Diameter: 38.0 cm • Unrolling continuously at 60 FPS</div>
-                    </div>
-                </div>
-
-                <div class="lg:col-span-8 space-y-4">
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
-                        <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-3 gap-2">
-                            <div>
-                                <h3 data-i18n="runnerViewTitle" class="text-sm font-bold text-white">Interactive 3D Bubble-Film Unroll Stage</h3>
-                                <p data-i18n="lblDragHint" class="text-[11px] text-slate-400">Drag to rotate • Scroll to zoom • Right-drag to pan</p>
-                            </div>
-                            <div class="flex flex-wrap items-center gap-3 text-[11px]">
-                                <span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-full bg-[#38bdf8] inline-block"></span> Runner</span>
-                                <span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-[#22d3ee] inline-block"></span> Bubble Film Sheet</span>
-                                <span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-[#f59e0b] inline-block"></span> Master Roll Spool</span>
-                            </div>
-                        </div>
-                        <div id="canvas-runner" class="webgl-viewport w-full h-[430px] bg-slate-950 rounded-xl border border-slate-800 overflow-hidden relative"></div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- TAB 10: INDEXED USER MANUAL, STARTUP/SHUTDOWN & MAINTENANCE GUIDE (PDF EXPORTABLE & UPGRADEABLE) -->
+        <!-- TAB 9: INDEXED USER MANUAL, STARTUP/SHUTDOWN & MAINTENANCE GUIDE (PDF EXPORTABLE & UPGRADEABLE) -->
         <section id="tab-pack-manual" class="tab-content space-y-6 hidden">
             <div class="bg-slate-900 border border-sky-500/30 rounded-2xl p-4 shadow-xl flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
@@ -1317,7 +1283,7 @@
                     <div>
                         <div class="text-xs font-bold text-white flex items-center gap-2">
                             <span data-i18n="manBannerTitle">KRAUTZ-TEMAX CCRM & 3D LOGISTICS — USER, STARTUP & MAINTENANCE MANUAL</span>
-                            <span id="manual-version-badge" class="text-[10px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30 font-mono">Rev 9.2 (EN)</span>
+                            <span id="manual-version-badge" class="text-[10px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30 font-mono">Rev 9.3 (EN)</span>
                         </div>
                         <p data-i18n="manBannerSub" class="text-[11px] text-slate-400">Complete indexed operating manual, startup/shutdown procedures, maintenance schedule & upgradeable PDF export.</p>
                     </div>
@@ -1353,7 +1319,7 @@
                         <div class="grid grid-cols-2 gap-2">
                             <div>
                                 <label class="text-[10px] text-slate-400 block mb-1">Manual Version</label>
-                                <input type="text" id="man-edit-version" value="Rev 9.2" oninput="saveManualUpgrades()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold text-cyan-300">
+                                <input type="text" id="man-edit-version" value="Rev 9.3" oninput="saveManualUpgrades()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold text-cyan-300">
                             </div>
                             <div>
                                 <label class="text-[10px] text-slate-400 block mb-1">Revision Date</label>
@@ -1362,7 +1328,7 @@
                         </div>
                         <div>
                             <label class="text-[10px] text-slate-400 block mb-1">Custom Upgrade / Site SOP Notes (Appended to Section 6 & PDF)</label>
-                            <textarea id="man-edit-notes" rows="5" oninput="saveManualUpgrades()" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-slate-200">v9.2 Upgrade: Added interactive 3D Bubble-Film Roll Runner animation, PCM latent-heat plateau simulation, Multi-Truck fleet stepper, and IndexedDB offline document vault.</textarea>
+                            <textarea id="man-edit-notes" rows="5" oninput="saveManualUpgrades()" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-slate-200">v9.3 Upgrade: Streamlined lightweight UI, added Quick Cold-Chain Scenario presets, Dry Ice / PCM transit sublimation estimator, and clean Capacitor mobile readiness.</textarea>
                         </div>
                         <div class="flex justify-between items-center pt-1">
                             <button type="button" onclick="resetManualUpgrades()" class="text-[11px] text-rose-400 hover:underline">Reset Manual Notes</button>
@@ -1397,7 +1363,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
                                 <strong class="text-white block mb-1">3.1 CCRM & Request Form (Dok.Nr. F05.008)</strong>
-                                Enter client details (Page 1), shipment dimensions/weight, product specific heat (<code class="text-cyan-300">c</code>), active PCM mass, and the 10-step cold-chain profile (Page 2). Inspect the Summer/Winter temperature curve and print the 2-Flap Workshop Cut Ticket.
+                                Enter client details (Page 1), shipment dimensions/weight, product specific heat (<code class="text-cyan-300">c</code>), active PCM/dry ice mass, and the 10-step cold-chain profile (Page 2). Inspect the Summer/Winter temperature curve and print the 2-Flap Workshop Cut Ticket.
                             </div>
                             <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
                                 <strong class="text-white block mb-1">3.2 Dual Box & 3D Palletizer</strong>
@@ -1408,8 +1374,8 @@
                                 Pack mixed-SKU batches (Volume Puzzle), compare FCC hexagonal vs. cubic sphere packing, or upload custom <code class="text-cyan-300">.STL / .OBJ</code> 3D scans to compute container yield.
                             </div>
                             <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                                <strong class="text-white block mb-1">3.4 Truck / ULD, Calculator, Roll Runner & Local Docs</strong>
-                                Step through multi-truck fleets (<code class="text-cyan-300">Truck 1 of N</code>), monitor axle CoG balance and fuel burn (<code class="text-emerald-300">L/100 km</code>), inspect the 3D Bubble-Film Roll Runner animation, and generate style-matched letters from IndexedDB.
+                                <strong class="text-white block mb-1">3.4 Truck / ULD, Calculator & Local Docs</strong>
+                                Step through multi-truck fleets (<code class="text-cyan-300">Truck 1 of N</code>), monitor axle CoG balance and fuel burn (<code class="text-emerald-300">L/100 km</code>), run thermal/arithmetic calculations, and generate style-matched letters from IndexedDB.
                             </div>
                         </div>
                     </div>
@@ -1437,10 +1403,10 @@
                         <h3 class="text-sm font-bold text-purple-400">6.0 Software Upgrade & Revision Log</h3>
                         <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
                             <div class="flex justify-between text-[11px] font-semibold text-white">
-                                <span id="man-display-version">Rev 9.2</span>
+                                <span id="man-display-version">Rev 9.3</span>
                                 <span id="man-display-date" class="text-slate-400">2026-12-03</span>
                             </div>
-                            <p id="man-display-notes" class="text-slate-300 whitespace-pre-line">v9.2 Upgrade: Added interactive 3D Bubble-Film Roll Runner animation, PCM latent-heat plateau simulation, Multi-Truck fleet stepper, and IndexedDB offline document vault.</p>
+                            <p id="man-display-notes" class="text-slate-300 whitespace-pre-line">v9.3 Upgrade: Streamlined lightweight UI, added Quick Cold-Chain Scenario presets, Dry Ice / PCM transit sublimation estimator, and clean Capacitor mobile readiness.</p>
                         </div>
                     </div>
                 </div>
@@ -1489,7 +1455,7 @@
         <div data-i18n="footerCopy">© 2026 Krautz-Temax NV. All rights reserved. CCRM Cold Chain Risk Management & 3D Thermal Packaging Technology.</div>
         <div><span data-i18n="footerVisit">Visit our official website at</span> <a href="https://krautz.org/" target="_blank" class="text-blue-500 hover:text-blue-400 underline font-medium">krautz.org</a>.</div>
     </footer>
-    <!-- JavaScript Application: Part 2A (Full i18n, IndexedDB Vault, Auto-Save, Upgradeable User Manual PDF, Summer/Winter Chart Crosshair, Latent PCM Plateau CCRM & Cut Ticket) -->
+    <!-- JavaScript Application: Part 2 (Full i18n, IndexedDB Vault, Auto-Save, Upgradeable User Manual PDF, Cold-Chain Scenarios, Dry Ice Loss, Summer/Winter Chart Crosshair, Latent PCM Plateau CCRM & Cut Ticket) -->
     <script>
         (function preventUnwantedAutoRefresh() {
             document.querySelectorAll('meta[http-equiv="refresh" i]').forEach(el => el.remove());
@@ -1508,8 +1474,8 @@
         const BLANKET_OVERLAP_CM = 15;
         const MAX_RENDERED_ITEMS = 800;
         const MAX_RENDERED_PALLETS_MULTI = 60;
-        const AUTOSAVE_STORAGE_KEY = 'krautz_temax_workspace_v92';
-        const MANUAL_STORAGE_KEY = 'krautz_temax_manual_rev_v92';
+        const AUTOSAVE_STORAGE_KEY = 'krautz_temax_workspace_v93';
+        const MANUAL_STORAGE_KEY = 'krautz_temax_manual_rev_v93';
 
         const DEFAULT_VAULT_DOCS = [
             { id: 'DOC-ISO-9001', type: 'ISO', title: 'ISO 9001:2015 & GDP Thermal Barrier Compliance', updated: '2026-10-14', ref: 'KRAUTZ-ISO-2026-09', body: 'Certified under ISO 9001:2015 and EU GDP guidelines for passive thermal pallet protection.' },
@@ -1524,6 +1490,38 @@
         let autoSaveTimer = null;
         let activeTruckIndex = 0;
         let ccrmCurveSeason = 'summer';
+
+        function applyColdChainScenario(presetKey) {
+            if (presetKey === 'pharma28') {
+                document.getElementById('ccrm-start-temp').value = 5;
+                document.getElementById('ccrm-min-temp').value = 2;
+                document.getElementById('ccrm-max-temp').value = 8;
+                document.getElementById('ccrm-cp').value = 4186;
+                document.getElementById('ccrm-pcm-kg').value = 10;
+                document.getElementById('ccrm-pcm-temp').value = 5;
+                document.getElementById('temaxThermalGrade').value = 'temax4000';
+                document.getElementById('temaxTempZone').value = 'chilled';
+            } else if (presetKey === 'frozen20') {
+                document.getElementById('ccrm-start-temp').value = -20;
+                document.getElementById('ccrm-min-temp').value = -25;
+                document.getElementById('ccrm-max-temp').value = -15;
+                document.getElementById('ccrm-cp').value = 2100;
+                document.getElementById('ccrm-pcm-kg').value = 18;
+                document.getElementById('ccrm-pcm-temp').value = -21;
+                document.getElementById('temaxThermalGrade').value = 'vip';
+                document.getElementById('temaxTempZone').value = 'frozen';
+            } else if (presetKey === 'choco18') {
+                document.getElementById('ccrm-start-temp').value = 18;
+                document.getElementById('ccrm-min-temp').value = 15;
+                document.getElementById('ccrm-max-temp').value = 22;
+                document.getElementById('ccrm-cp').value = 2100;
+                document.getElementById('ccrm-pcm-kg').value = 6;
+                document.getElementById('ccrm-pcm-temp').value = 18;
+                document.getElementById('temaxThermalGrade').value = 'temax2000';
+                document.getElementById('temaxTempZone').value = 'ambient';
+            }
+            calculateAll();
+        }
 
         function openVaultDB() {
             return new Promise((resolve, reject) => {
@@ -1581,7 +1579,7 @@
         }
 
         function saveManualUpgrades() {
-            const ver = document.getElementById('man-edit-version')?.value || 'Rev 9.2';
+            const ver = document.getElementById('man-edit-version')?.value || 'Rev 9.3';
             const dt = document.getElementById('man-edit-date')?.value || '2026-12-03';
             const notes = document.getElementById('man-edit-notes')?.value || '';
 
@@ -1616,19 +1614,18 @@
 
         function resetManualUpgrades() {
             try { localStorage.removeItem(MANUAL_STORAGE_KEY); } catch (e) {}
-            if (document.getElementById('man-edit-version')) document.getElementById('man-edit-version').value = 'Rev 9.2';
+            if (document.getElementById('man-edit-version')) document.getElementById('man-edit-version').value = 'Rev 9.3';
             if (document.getElementById('man-edit-date')) document.getElementById('man-edit-date').value = '2026-12-03';
             if (document.getElementById('man-edit-notes')) {
-                document.getElementById('man-edit-notes').value = 'v9.2 Upgrade: Added interactive 3D Bubble-Film Roll Runner animation, PCM latent-heat plateau simulation, Multi-Truck fleet stepper, and IndexedDB offline document vault.';
+                document.getElementById('man-edit-notes').value = 'v9.3 Upgrade: Streamlined lightweight UI, added Quick Cold-Chain Scenario presets, Dry Ice / PCM transit sublimation estimator, and clean Capacitor mobile readiness.';
             }
             saveManualUpgrades();
         }
 
         function exportUserManualPdf() {
             saveManualUpgrades();
-            const ver = document.getElementById('man-edit-version')?.value || 'Rev 9.2';
+            const ver = document.getElementById('man-edit-version')?.value || 'Rev 9.3';
             const dt = document.getElementById('man-edit-date')?.value || '2026-12-03';
-            const notes = (document.getElementById('man-edit-notes')?.value || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             const bodyEl = document.getElementById('manual-printable-body');
             const contentHtml = bodyEl ? bodyEl.innerHTML : '';
 
@@ -1651,7 +1648,6 @@
     h3 { color: #004c99; font-size: 15px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; margin-top: 20px; }
     code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; color: #0369a1; }
     strong { color: #0f172a !important; }
-    .rev-box { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 12px; margin-top: 10px; white-space: pre-line; }
     .footer { margin-top: 30px; padding-top: 10px; border-top: 1px solid #cbd5e1; font-size: 11px; color: #64748b; text-align: center; }
     @media print { .no-print { display: none; } body { margin: 20px; } }
 </style>
@@ -1870,7 +1866,7 @@
                 tabCcrm: 'CCRM & Form', tabDual: 'Dual Box & 3D', tabPuzzle: 'Volume Puzzle',
                 tabSphere: 'Spherical 3D', tabIrregular: 'Irregular Scan', tabTruck: 'Truck / ULD',
                 tabCalc: 'Calculator', tabLocalAi: 'Local Docs', tabThermal: 'ROI & Compare',
-                tabRunner: 'Roll Runner 3D', tabManual: 'Manual & SOP',
+                tabManual: 'Manual & SOP',
                 btnCopySpec: 'Copy Spec', btnShare: 'Form Link', btnSpec: 'Spec PDF', btnQuote: 'Request Quote',
                 ccrmBannerTitle: 'TEMAX INSULATION REQUEST (Dok.Nr. F05.008) → CCRM CALCULATION SHEET',
                 badgeAutosave: 'Auto-Save Active', badgeSaved: 'Saved Locally ✓',
@@ -1878,6 +1874,7 @@
                 optSavedProfiles: 'Saved Profiles...', btnSaveProfile: 'Save Profile',
                 btnSaveJson: 'Save JSON', btnLoadJson: 'Load JSON',
                 btnCopyFormLink: 'Copy Customer Form Hyperlink', btnExportCsv: 'Export CCRM (.CSV)', btnReset: 'Reset',
+                lblScenarioBar: 'Quick Cold-Chain Scenarios:', lblDryIceTitle: '🧊 Dry Ice / PCM Transit Loss Estimator',
                 lblCustomerInputForm: 'Customer Input Form', lblTemaxRequestTitle: 'Temax Insulation Request Form',
                 btnPage1: 'Page 1: Client Info', btnPage2: 'Page 2: Shipment & Temp',
                 lblCompany: 'Company *', lblContactName: 'Contact Name *', lblAddress: 'Address',
@@ -1913,9 +1910,6 @@
                 btnPrevSop: '← Prev', btnAutoSop: 'Auto', btnNextSop: 'Next Step →', btnReset3D: 'Reset 3D',
                 legSopPallet: 'Pallet', legSopCargo: 'Cargo', legSopFlap1: 'Insulation / Flap 1', legSopFlap2: 'Flap 2', legSopSeal: 'Seal / Strap',
                 lblDragHint: 'Drag to rotate • Scroll to zoom',
-                runnerTitle: '3D Bubble-Film Roll Unrolling Runner', runnerSub: 'Continuous 60fps Three.js character running & unrolling Temax bubble film.',
-                lblRunSpeed: 'Sprint Speed', lblFilmTrail: 'Unrolled Bubble Film Length', lblGoofyBounce: 'Energy & Wacky Stride Amplitude',
-                runnerViewTitle: 'Interactive 3D Bubble-Film Unroll Stage',
                 manBannerTitle: 'KRAUTZ-TEMAX CCRM & 3D LOGISTICS — USER, STARTUP & MAINTENANCE MANUAL',
                 manBannerSub: 'Complete indexed operating manual, startup/shutdown procedures, maintenance schedule & upgradeable PDF export.',
                 btnExportManualPdf: 'Export / Print Manual PDF', manIndexTitle: 'Table of Contents (Index)', manUpgradeTitle: 'Upgrade & Edit Manual Notes',
@@ -2017,7 +2011,7 @@
                 btnResetView: 'Reset View', lbl3dDims: '3D Dims', lblExplode: 'Explode',
                 lblCutY: 'Vertical Layer Cutaway (Height)', lblCutYShort: 'Height Cutaway (Y-Axis)', lblCutX: 'Cross-Section Cut (X-Plane)',
                 legUnit: 'Unit', legThermal: 'Temax Thermal / PCM', legDunnage: 'Carton Dunnage', legBrownPallet: 'Brown Pallet',
-                lblEngineVersion: 'Krautz-Temax 3D Thermal & CCRM Engine v9.2',
+                lblEngineVersion: 'Krautz-Temax 3D Thermal & CCRM Engine v9.3',
                 blanket1Title: 'FLAP / BLANKET 1 — Lengthwise Wrap', blanket1Desc: 'Covers Front + Top + Back + 15cm floor overlap',
                 blanket2Title: 'FLAP / BLANKET 2 — Crosswise Wrap', blanket2Desc: 'Covers Left + Top + Right + locks Flap 1',
                 loggerTitle: 'QA Data Logger Placement:',
@@ -2036,7 +2030,7 @@
                 tabCcrm: 'CCRM & Formulier', tabDual: 'Doos & 3D Pallet', tabPuzzle: 'Volume Puzzel',
                 tabSphere: 'Bollen 3D', tabIrregular: 'Onregelmatige Scan', tabTruck: 'Vrachtwagen / ULD',
                 tabCalc: 'Calculator', tabLocalAi: 'Lokale Docs', tabThermal: 'ROI & Vergelijk',
-                tabRunner: 'Rol Renner 3D', tabManual: 'Handleiding & SOP',
+                tabManual: 'Handleiding & SOP',
                 btnCopySpec: 'Kopieer Spec', btnShare: 'Formulier Link', btnSpec: 'Spec PDF', btnQuote: 'Offerte Aanvragen',
                 ccrmBannerTitle: 'TEMAX ISOLATIE AANVRAAG (Dok.Nr. F05.008) → CCRM BEREKENINGSBLAD',
                 badgeAutosave: 'Auto-Save Actief', badgeSaved: 'Lokaal Opgeslagen ✓',
@@ -2044,6 +2038,7 @@
                 optSavedProfiles: 'Opgeslagen Profielen...', btnSaveProfile: 'Profiel Opslaan',
                 btnSaveJson: 'Bewaar JSON', btnLoadJson: 'Laad JSON',
                 btnCopyFormLink: 'Kopieer Klantformulier Link', btnExportCsv: 'Exporteer CCRM (.CSV)', btnReset: 'Reset',
+                lblScenarioBar: 'Snelle Koudeketen Scenario’s:', lblDryIceTitle: '🧊 Droogijs / PCM Transportschatting',
                 lblCustomerInputForm: 'Klant Invoerformulier', lblTemaxRequestTitle: 'Temax Isolatie Aanvraagformulier',
                 btnPage1: 'Pagina 1: Klantgegevens', btnPage2: 'Pagina 2: Zending & Temp',
                 lblCompany: 'Bedrijfsnaam *', lblContactName: 'Contactpersoon *', lblAddress: 'Adres',
@@ -2079,9 +2074,6 @@
                 btnPrevSop: '← Vorige', btnAutoSop: 'Auto', btnNextSop: 'Volgende →', btnReset3D: 'Reset 3D',
                 legSopPallet: 'Pallet', legSopCargo: 'Lading', legSopFlap1: 'Isolatie / Flap 1', legSopFlap2: 'Flap 2', legSopSeal: 'Band / Sluiting',
                 lblDragHint: 'Sleep om te draaien • Scroll om te zoomen',
-                runnerTitle: '3D Noppenfolie Rol-Afroller Animatie', runnerSub: 'Continue 60fps Three.js figuur die Temax noppenfolie afrolt.',
-                lblRunSpeed: 'Loopsnelheid', lblFilmTrail: 'Afgerolde Folielengte', lblGoofyBounce: 'Energie & Loopbeweging',
-                runnerViewTitle: 'Interactieve 3D Noppenfolie Rol-Stage',
                 manBannerTitle: 'KRAUTZ-TEMAX CCRM & 3D LOGISTICS — GEBRUIKERS- & ONDERHOUDSHANDLEIDING',
                 manBannerSub: 'Volledige handleiding met inhoudsopgave, opstart/stop-procedures, onderhoud & PDF-export.',
                 btnExportManualPdf: 'Exporteer / Print Handleiding PDF', manIndexTitle: 'Inhoudsopgave (Index)', manUpgradeTitle: 'Upgrade & Bewerk Notities',
@@ -2164,12 +2156,12 @@
                 optTare13: '13.5 kg — Zwaar Droog Hout', optTare25: '25.0 kg — Standaard EPAL Pallet', optTare10: '10.0 kg — Farma / Kunststof Pallet',
                 lblThermalBlanket: 'Temax Thermische Hoes & Koeling:', lblInsulationGrade: 'Isolatiegraad',
                 optGradeNone: 'Geen (0 cm Wand)', optGrade1000: 'Temax-1000 (1.5 cm)', optGrade2000: 'Temax-2000 (2.2 cm)',
-                optGrade4000: 'Temax-4000 (3.0 cm)', optGradeVip: 'VIP/EPS Doos (5.0 cm)',
+                optGrade4000: 'Temax-4000 (3.0 cm)', optGradeVip: 'VIP/EPS Box (5.0 cm)',
                 lblTempZone: 'Temp Zone / PCM', optZoneAmb: 'Omgeving (0% Koeling)', optZoneChill: '+2°C tot +8°C (12% PCM)', optZoneFroz: '-20°C Diepvries (18% Gel/Droogijs)',
                 lblStackPattern: 'Stapelpatroon:', btnColStack: '🧱 Kolomstapel', btnColStackSub: 'Gecentreerd Verticaal',
                 btnBrickStack: '🔀 Verbandstapel', btnBrickStackSub: 'Wisselende Lagen',
                 lblCartonProtection: 'Karton Stabilisatie & Bescherming:',
-                lblSheetCarton: 'Tussenlegvellen (Sheet Carton)', lblSheetCartonSub: '0.4 cm karton tussen elke laag', lblSheetShort: 'Tussenlegvellen Tussen Lagen',
+                lblSheetCarton: 'Tussenlegvellen (Sheet Carton)', lblSheetCartonSub: '0.4 cm carton tussen elke laag', lblSheetShort: 'Tussenlegvellen Tussen Lagen',
                 lblCornerGuards: 'Karton Hoeklatten (Corner Guards)', lblCornerGuardsSub: '4× hoekprofielen op de stapelhoeken', lblCornerShort: 'Karton Hoeklatten (4 Hoeken)',
                 lblUnitSpecsBadge: 'Stukspecs', lblUnitWeight: 'Stukgewicht (kg)', lblMaxPayload: 'Max Draaggewicht (kg)',
                 lblOrderQty: 'Totale Orderhoeveelheid (Dozen):',
@@ -2183,7 +2175,7 @@
                 btnResetView: 'Reset Weergave', lbl3dDims: '3D Maten', lblExplode: 'Explodeer',
                 lblCutY: 'Verticale Laagdoorsnede (Hoogte)', lblCutYShort: 'Hoogtedoorsnede (Y-As)', lblCutX: 'Doorsnede (X-Vlak)',
                 legUnit: 'Unit', legThermal: 'Temax Thermisch / PCM', legDunnage: 'Karton Stabilisatie', legBrownPallet: 'Bruine Pallet',
-                lblEngineVersion: 'Krautz-Temax 3D Thermal & CCRM Engine v9.2',
+                lblEngineVersion: 'Krautz-Temax 3D Thermal & CCRM Engine v9.3',
                 blanket1Title: 'FLAP / DEKEN 1 — Lengte-omslag', blanket1Desc: 'Bedekt Voor + Boven + Achter + 15cm vloeroverlap',
                 blanket2Title: 'FLAP / DEKEN 2 — Dwars-omslag', blanket2Desc: 'Bedekt Links + Boven + Rechts + sluit Flap 1 af',
                 loggerTitle: 'QA Datalogger Plaatsing:',
@@ -2202,7 +2194,7 @@
                 tabCcrm: 'CCRM & Formular', tabDual: 'Box & 3D-Palette', tabPuzzle: 'Volumen-Puzzle',
                 tabSphere: 'Kugeldichte 3D', tabIrregular: 'Unregelmäßiger Scan', tabTruck: 'LKW / Luftfracht ULD',
                 tabCalc: 'Rechner', tabLocalAi: 'Lokale Docs', tabThermal: 'ROI & Vergleich',
-                tabRunner: 'Rollenläufer 3D', tabManual: 'Handbuch & SOP',
+                tabManual: 'Handbuch & SOP',
                 btnCopySpec: 'Spec Kopieren', btnShare: 'Formular-Link', btnSpec: 'Spec PDF', btnQuote: 'Angebot Anfordern',
                 ccrmBannerTitle: 'TEMAX ISOLIERANFRAGE (Dok.Nr. F05.008) → CCRM-BERECHNUNGSBLATT',
                 badgeAutosave: 'Auto-Save Aktiv', badgeSaved: 'Lokal Gespeichert ✓',
@@ -2210,6 +2202,7 @@
                 optSavedProfiles: 'Gespeicherte Profile...', btnSaveProfile: 'Profil Speichern',
                 btnSaveJson: 'JSON Speichern', btnLoadJson: 'JSON Laden',
                 btnCopyFormLink: 'Kundenformular-Link Kopieren', btnExportCsv: 'CCRM Exportieren (.CSV)', btnReset: 'Reset',
+                lblScenarioBar: 'Schnelle Kühlketten-Szenarien:', lblDryIceTitle: '🧊 Trockeneis / PCM Transportverlust',
                 lblCustomerInputForm: 'Kunden-Eingabeformular', lblTemaxRequestTitle: 'Temax Isolieranfrage-Formular',
                 btnPage1: 'Seite 1: Kundendaten', btnPage2: 'Seite 2: Sendung & Temp',
                 lblCompany: 'Firma *', lblContactName: 'Ansprechpartner *', lblAddress: 'Adresse',
@@ -2245,9 +2238,6 @@
                 btnPrevSop: '← Zurück', btnAutoSop: 'Auto', btnNextSop: 'Weiter →', btnReset3D: 'Reset 3D',
                 legSopPallet: 'Palette', legSopCargo: 'Ladung', legSopFlap1: 'Isolierung / Bahn 1', legSopFlap2: 'Bahn 2', legSopSeal: 'Band / Fixierung',
                 lblDragHint: 'Ziehen zum Drehen • Scrollen zum Zoomen',
-                runnerTitle: '3D Luftpolsterfolien-Abroller Läufer', runnerSub: 'Kontinuierliche 60fps Three.js Figur beim Abrollen von Temax-Folie.',
-                lblRunSpeed: 'Laufgeschwindigkeit', lblFilmTrail: 'Abgerollte Folienlänge', lblGoofyBounce: 'Energie & Schrittbewegung',
-                runnerViewTitle: 'Interaktive 3D Luftpolsterfolien-Bühne',
                 manBannerTitle: 'KRAUTZ-TEMAX CCRM & 3D LOGISTICS — BENUTZER- & WARTUNGSHANDBUCH',
                 manBannerSub: 'Vollständiges Handbuch mit Index, Start/Stopp-Abläufen, Wartung & PDF-Export.',
                 btnExportManualPdf: 'Handbuch PDF Exportieren / Drucken', manIndexTitle: 'Inhaltsverzeichnis (Index)', manUpgradeTitle: 'Handbuch-Notizen Bearbeiten',
@@ -2293,7 +2283,7 @@
                 legPerson180: '1.80m Person', legCogBeam: 'Schwerpunkt (CoG)',
                 calcTitle: 'Multi-Methoden Logistikrechner', calcSub: 'Formeln wechseln oder Normalen Rechner nutzen.',
                 calcSec1: '1. Berechnungsmethode', optCalcThermal: 'Thermische Wärmelast (Q = m·c·ΔT & U·A·ΔT)',
-                optCalcPallet: 'Palettenfit (Ausrichtungen vs. Verbund)', optCalcFuel: 'Verbrauch / 100 km (Linear vs. Kühlung/Schwer)',
+                optCalcPallet: 'Palletfit (Ausrichtungen vs. Verbund)', optCalcFuel: 'Verbrauch / 100 km (Linear vs. Kühlung/Schwer)',
                 optCalcNormal: 'Normaler Rechner (Standardrechnen & Tastenfeld)', calcSec2: '2. Produkt- & Ladeparameter',
                 lblUnitWeightShort: 'Stückgewicht (kg)', lblDeltaT: 'ΔT (°C)', lblTransitHrs: 'Transportstunden (h)',
                 lblSpecHeatShort: 'Spez. Wärme c (J/kg·K)', lblTareShort: 'Palettengewicht (kg)', lblNormalCalc: 'Normaler Rechner',
@@ -2316,8 +2306,8 @@
                 gradeTableTitle: 'Vergleich Temax Isolierstufen', lblSimRoute: 'Simuliert auf Aktueller Route',
                 thGrade: 'Stufe', thWall: 'Wand', thRval: 'R-Wert', thSummer: 'Sommerspitze', thWinter: 'Wintertief', thStatus: 'Status',
                 rfqTitle: 'Krautz-Temax Verpackungsangebot Anfordern', rfqSub: 'Inkl. CCRM-Validierung, 2-Bahnen-Zuschnitt & Palettendaten',
-                lblRfqComp: 'Firmenname', phRfqComp: 'z. B. Pharma Logistics NV', lblRfqEmail: 'Kontakt E-Mail',
-                lblRfqWebhook: 'Optionale Webhook-URL (Leer lassen für E-Mail-Programm)',
+                lblRfqComp: 'Firmenname', phRfqComp: 'z. B. Pharma Logistics NV', lblRfqEmail: 'Contact E-mail',
+                lblRfqWebhook: 'Optionale Webhook-URL (Leer lassen für E-mail-Programm)',
                 lblRfqSpec: 'Generierte CCRM & Verpackungsspezifikation', btnCopyRfqSpec: '📋 Spec Kopieren',
                 btnCancel: 'Abbrechen', btnSendRfq: 'RFQ an Krautz-Temax Senden →',
                 footerCopy: '© 2026 Krautz-Temax NV. Alle Rechte vorbehalten. CCRM Cold Chain Risk Management & 3D Thermal Packaging Technology.',
@@ -2325,19 +2315,19 @@
                 lblLength: 'Länge (X)', lblWidth: 'Breite (Z)', lblHeight: 'Höhe (Y)',
                 lblBaseMode: 'Platzierung (Palette / Boden):', lblBaseModeShort: 'Platzierung:',
                 modePallet: '🪵 Palettiert', modePalletSub: '+15 cm Holzpalette',
-                modeFloor: '🏭 Direkt auf Boden', modeFloorSub: 'Auf Betonboden',
+                modeFloor: '🏭 Direct auf Boden', modeFloorSub: 'Auf Betonboden',
                 lblEmptyPalletWt: 'Leeres Palettengewicht (kg)',
                 optTare13: '13.5 kg — Schweres Trockenholz', optTare25: '25.0 kg — Standard EPAL Palette', optTare10: '10.0 kg — Pharma / Kunststoffpalette',
                 lblThermalBlanket: 'Temax Thermohaube & Kühlmittel:', lblInsulationGrade: 'Isolierstufe',
                 optGradeNone: 'Keine (0 cm Wand)', optGrade1000: 'Temax-1000 (1.5 cm)', optGrade2000: 'Temax-2000 (2.2 cm)',
                 optGrade4000: 'Temax-4000 (3.0 cm)', optGradeVip: 'VIP/EPS Box (5.0 cm)',
-                lblTempZone: 'Temp-Zone / PCM', optZoneAmb: 'Umgebung (0% Kühlung)', optZoneChill: '+2°C bis +8°C (12% PCM)', optZoneFroz: '-20°C Tiefkühl (18% Gel/Trockeneis)',
-                lblStackPattern: 'Stapelmuster:', btnColStack: '🧱 Säulenstapel', btnColStackSub: 'Zentriert Vertikal',
+                lblTempZone: 'Temp-Zone / PCM', optZoneAmb: 'Omgeving (0% Kühlung)', optZoneChill: '+2°C bis +8°C (12% PCM)', optZoneFroz: '-20°C Tiefkühl (18% Gel/Trockeneis)',
+                lblStackPattern: 'Stapelmuster:', btnColStack: '🧱 Säulenstapel', btnColStackSub: 'Zentriert Verticaal',
                 btnBrickStack: '🔀 Im Verbund', btnBrickStackSub: 'Wechselnde Lagen',
                 lblCartonProtection: 'Kartonstabilisierung & Kantenschutz:',
                 lblSheetCarton: 'Zwischenlagenkarton (Sheet Carton)', lblSheetCartonSub: '0.4 cm Karton zwischen jeder Lage', lblSheetShort: 'Zwischenlagenkarton Zwischen Lagen',
                 lblCornerGuards: 'Karton Hoeklatten (Kantenschutz)', lblCornerGuardsSub: '4× Kantenschutzprofile an den Ecken', lblCornerShort: 'Karton Hoeklatten (4 Ecken)',
-                lblUnitSpecsBadge: 'Stückdaten', lblUnitWeight: 'Stukgewicht (kg)', lblMaxPayload: 'Max. Nutzlast (kg)',
+                lblUnitSpecsBadge: 'Stückdaten', lblUnitWeight: 'Stückgewicht (kg)', lblMaxPayload: 'Max. Nutzlast (kg)',
                 lblOrderQty: 'Gesamtauftragsmenge (Kartons):',
                 optViewFull: 'Ansicht: 1 Volle Palette', optViewPartial: 'Ansicht: Restpalette', optViewAll: 'Ansicht: Alle Paletten',
                 lblAutoRotate: 'Auto-Optimierung 3D-Drehung', lblAutoRotateSub: 'Testet alle 6 Ausrichtungen',
@@ -2349,7 +2339,7 @@
                 btnResetView: 'Ansicht Zurücksetzen', lbl3dDims: '3D Maße', lblExplode: 'Explodieren',
                 lblCutY: 'Vertikaler Ebenenschnitt (Höhe)', lblCutYShort: 'Höhenschnitt (Y-Achse)', lblCutX: 'Querschnitt (X-Ebene)',
                 legUnit: 'Einheit', legThermal: 'Temax Thermisch / PCM', legDunnage: 'Kartonstabilisierung', legBrownPallet: 'Holzpalette',
-                lblEngineVersion: 'Krautz-Temax 3D Thermal & CCRM Engine v9.2',
+                lblEngineVersion: 'Krautz-Temax 3D Thermal & CCRM Engine v9.3',
                 blanket1Title: 'BAHN / DECKE 1 — Längswicklung', blanket1Desc: 'Bedeckt Vorne + Oben + Hinten + 15cm Bodenüberlappung',
                 blanket2Title: 'BAHN / DECKE 2 — Querwicklung', blanket2Desc: 'Bedeckt Links + Oben + Rechts + fixiert Bahn 1',
                 loggerTitle: 'QA-Datenlogger-Platzierung:',
@@ -2368,7 +2358,7 @@
                 tabCcrm: 'CCRM & Formulaire', tabDual: 'Boîte & Palette 3D', tabPuzzle: 'Puzzle Volume',
                 tabSphere: 'Densité Sphérique', tabIrregular: 'Scan Irrégulier', tabTruck: 'Camion / ULD Avion',
                 tabCalc: 'Calculateur', tabLocalAi: 'Docs Locaux', tabThermal: 'ROI & Comparer',
-                tabRunner: 'Coureur Rouleau 3D', tabManual: 'Manuel & SOP',
+                tabManual: 'Manuel & SOP',
                 btnCopySpec: 'Copier Spec', btnShare: 'Lien Formulaire', btnSpec: 'Fiche PDF', btnQuote: 'Demander Devis',
                 ccrmBannerTitle: 'DEMANDE ISOLATION TEMAX (Dok.Nr. F05.008) → FEUILLE DE CALCUL CCRM',
                 badgeAutosave: 'Sauvegarde Auto Active', badgeSaved: 'Enregistré Localement ✓',
@@ -2376,6 +2366,7 @@
                 optSavedProfiles: 'Profils Enregistrés...', btnSaveProfile: 'Sauver Profil',
                 btnSaveJson: 'Sauver JSON', btnLoadJson: 'Charger JSON',
                 btnCopyFormLink: 'Copier Lien Formulaire Client', btnExportCsv: 'Exporter CCRM (.CSV)', btnReset: 'Reset',
+                lblScenarioBar: 'Scénarios Chaîne du Froid :', lblDryIceTitle: '🧊 Estimation Perte Glace Carbonique / PCM',
                 lblCustomerInputForm: 'Formulaire Client', lblTemaxRequestTitle: 'Formulaire Demande Isolation Temax',
                 btnPage1: 'Page 1 : Infos Client', btnPage2: 'Page 2 : Envoi & Temp',
                 lblCompany: 'Société *', lblContactName: 'Nom du Contact *', lblAddress: 'Adresse',
@@ -2411,9 +2402,6 @@
                 btnPrevSop: '← Préc.', btnAutoSop: 'Auto', btnNextSop: 'Suivant →', btnReset3D: 'Reset 3D',
                 legSopPallet: 'Palette', legSopCargo: 'Charge', legSopFlap1: 'Isolation / Flap 1', legSopFlap2: 'Flap 2', legSopSeal: 'Sangle / Scellé',
                 lblDragHint: 'Glisser pour pivoter • Molette pour zoomer',
-                runnerTitle: 'Coureur Déroulant Rouleau Film Bulles 3D', runnerSub: 'Personnage Three.js 60fps courant et déroulant un rouleau Temax.',
-                lblRunSpeed: 'Vitesse de Course', lblFilmTrail: 'Longueur Film Déroulé', lblGoofyBounce: 'Énergie & Amplitude Foulée',
-                runnerViewTitle: 'Scène Interactive Déroulement Rouleau 3D',
                 manBannerTitle: 'KRAUTZ-TEMAX CCRM & 3D LOGISTICS — MANUEL UTILISATEUR & MAINTENANCE',
                 manBannerSub: 'Manuel indexé complet, démarrage/arrêt, maintenance préventive & export PDF.',
                 btnExportManualPdf: 'Exporter / Imprimer Manuel PDF', manIndexTitle: 'Table des Matières (Index)', manUpgradeTitle: 'Modifier Notes de Révision',
@@ -2451,7 +2439,7 @@
                 lblDoubleStack: 'Autoriser Double Empilage', lblDoubleStackSub: '2e niveau si hauteur disponible',
                 lblRotatePallets: 'Rotation Auto Palettes (80×120 vs 120×80)', lblRotatePalletsSub: 'Optimise les palettes au sol',
                 trSec6: '6. Détails Remorque, Froid & Échelle', lblShowPerson: '🧍 Personne 1.80m', lblShowDock: '🏭 Quai TEMAX',
-                lblShowReefer: '❄️ Thermo King', lblShowPvc: '🧱 Parois PVC / Lot', btnRecalcFleet: 'Recalculer Chargement Flotte',
+                lblShowReefer: '❄️ Thermo King', lblShowPvc: '🧱 PVC / Lot', btnRecalcFleet: 'Recalculer Chargement Flotte',
                 trViewTitle: 'Remorque Frigo 3D au Quai TEMAX & Échelle 1.80m',
                 trViewSub: 'Quai arrière avec enseigne TEMAX, Thermo King, essieux, cloisons, colis & personne 1.80m',
                 lblTierCut: 'Coupe Niveaux (Hauteur)', lblLenCut: 'Coupe Longueur (Plan X)',
@@ -2469,9 +2457,9 @@
                 lblMatchStyle: 'Reprendre le style des courriers et e-mails précédents',
                 lblStyleTemplate: 'Modèle Style Courrier / E-mail ({{company}}, {{shipRef}}, {{grade}}, {{startTemp}}, {{outerTemp}}, {{hours}})',
                 laiSec1: '1. Paramètres Étalonnage / Qualification', lblCustReq: 'Client / Demande', lblDocType: 'Type de Document',
-                optDocQual: 'Qualification Thermique & Étalonnage', optDocIso: 'Dossier Documentation ISO', optDocLetter: 'Rapport Test & Lettre Client',
+                optDocQual: 'Qualification Thermique & Étalonnage', optDocIso: 'ISO Documentation Package', optDocLetter: 'Test Report & Customer Letter',
                 lblStartC: 'Départ °C', lblSafeRange: 'Plage Sûre', laiSec2: '2. Fichiers & E-mails Hors-Ligne',
-                btnAddFolder: '+ Dossier / Fichiers', btnResetVault: 'Reset Coffre', phFilterDocs: 'Filtrer ISO, étal., lettre, e-mail...',
+                btnAddFolder: '+ Dossier / Fichiers', btnResetVault: 'Reset Coffre', phFilterDocs: 'Filter ISO, étal., lettre, e-mail...',
                 btnGenStyleDoc: 'Générer Document Adapté', lblGenOutTitle: 'Sortie Qualification / Brouillon E-mail',
                 lblVaultReady: 'Coffre IndexedDB hors-ligne et générateur prêts', btnSendEmailApp: '✉️ Ouvrir dans Messagerie',
                 btnSaveTxt: '⬇ Sauver .TXT', btnCopyOut: '📋 Copier Texte',
@@ -2480,7 +2468,7 @@
                 roiCompTitle: 'ROI Temax à Plat vs. Mousse EPS Rigide', lblBasedOrder: 'Selon Quantité Commandée',
                 cutSummaryTitle: 'Rendement Rouleau Mère', lblCrossWrapSys: 'Enveloppement Croisé 2 Flaps',
                 gradeTableTitle: 'Comparatif Grades Thermiques Temax', lblSimRoute: 'Simulé sur Trajet Actuel',
-                thGrade: 'Grade', thWall: 'Épaisseur', thRval: 'Valeur R', thSummer: 'Pic Été', thWinter: 'Min Hiver', thStatus: 'Statut',
+                thGrade: 'Grade', thWall: 'Épaisseur', thRval: 'Valeur R', thSummer: 'Pic Été', thWinter: 'Min Hiver', thStatus: 'Status',
                 rfqTitle: 'Demander un Devis Emballage Krautz-Temax', rfqSub: 'Inclut validation CCRM, découpe 2 flaps & données palettes',
                 lblRfqComp: 'Société', phRfqComp: 'ex. Pharma Logistics NV', lblRfqEmail: 'E-mail Contact',
                 lblRfqWebhook: 'URL Webhook Optionnelle (Vide pour Client E-mail)',
@@ -2515,7 +2503,7 @@
                 btnResetView: 'Réinitialiser Vue', lbl3dDims: 'Cotes 3D', lblExplode: 'Éclater',
                 lblCutY: 'Coupe Verticale (Hauteur)', lblCutYShort: 'Coupe Hauteur (Axe Y)', lblCutX: 'Coupe Transversale (Plan X)',
                 legUnit: 'Colis', legThermal: 'Thermique Temax / PCM', legDunnage: 'Intercalaire Carton', legBrownPallet: 'Palette Bois',
-                lblEngineVersion: 'Krautz-Temax 3D Thermal & CCRM Engine v9.2',
+                lblEngineVersion: 'Krautz-Temax 3D Thermal & CCRM Engine v9.3',
                 blanket1Title: 'FLAP / HOUSSE 1 — Enveloppement Longitudinal', blanket1Desc: 'Couvre Avant + Dessus + Arrière + rabat 15cm au sol',
                 blanket2Title: 'FLAP / HOUSSE 2 — Enveloppement Transversal', blanket2Desc: 'Couvre Gauche + Dessus + Droite + verrouille Housse 1',
                 loggerTitle: 'Position Enregistreur QA :',
@@ -2918,6 +2906,8 @@
                     mx: document.getElementById('ccrm-max-temp').value,
                     pcmKg: document.getElementById('ccrm-pcm-kg')?.value || 0,
                     pcmTemp: document.getElementById('ccrm-pcm-temp')?.value || 5,
+                    dryIceKg: document.getElementById('ccrm-dryice-kg')?.value || 0,
+                    dryIceRate: document.getElementById('ccrm-dryice-loss-rate')?.value || 18,
                     cp: document.getElementById('ccrm-cp').value,
                     envMode: document.getElementById('ccrm-env-mode')?.value || 'chain',
                     steps10
@@ -2988,6 +2978,8 @@
                 if (cfg.ccrm.mx !== undefined) document.getElementById('ccrm-max-temp').value = cfg.ccrm.mx;
                 if (cfg.ccrm.pcmKg !== undefined && document.getElementById('ccrm-pcm-kg')) document.getElementById('ccrm-pcm-kg').value = cfg.ccrm.pcmKg;
                 if (cfg.ccrm.pcmTemp !== undefined && document.getElementById('ccrm-pcm-temp')) document.getElementById('ccrm-pcm-temp').value = cfg.ccrm.pcmTemp;
+                if (cfg.ccrm.dryIceKg !== undefined && document.getElementById('ccrm-dryice-kg')) document.getElementById('ccrm-dryice-kg').value = cfg.ccrm.dryIceKg;
+                if (cfg.ccrm.dryIceRate !== undefined && document.getElementById('ccrm-dryice-loss-rate')) document.getElementById('ccrm-dryice-loss-rate').value = cfg.ccrm.dryIceRate;
                 if (cfg.ccrm.cp !== undefined) {
                     document.getElementById('ccrm-cp').value = cfg.ccrm.cp;
                     if (document.getElementById('calc-cp')) document.getElementById('calc-cp').value = cfg.ccrm.cp;
@@ -3520,6 +3512,15 @@
                         ${alertHtml}
                     `;
                 }
+
+                const dryIceKg = Math.max(0, parseFloat(document.getElementById('ccrm-dryice-kg')?.value) || 0);
+                const lossRate24h = Math.max(0, parseFloat(document.getElementById('ccrm-dryice-loss-rate')?.value) || 18) / 100;
+                const dailyLossKg = dryIceKg * lossRate24h;
+                const remainingKg = Math.max(0, dryIceKg * Math.pow(1 - lossRate24h, (chosenSim.totalHrs || 0) / 24));
+                const diBadge = document.getElementById('ccrm-dryice-badge');
+                const diRem = document.getElementById('ccrm-dryice-remaining');
+                if (diBadge) diBadge.innerText = `~${dailyLossKg.toFixed(1)} kg / 24h loss`;
+                if (diRem) diRem.innerText = `${remainingKg.toFixed(1)} kg`;
             }
 
             const verdictBanner = document.getElementById('ccrm-verdict-banner');
@@ -3797,189 +3798,6 @@ ol { font-size: 13px; line-height: 1.6; }
             updateSop3DScene();
         }
 
-        let runnerPlaying = true;
-        let runnerPhase = 0;
-
-        function toggleRunnerPlay() {
-            runnerPlaying = !runnerPlaying;
-            const btn = document.getElementById('runnerPlayBtn');
-            if (btn) btn.innerText = runnerPlaying ? '⏸ Pause Runner' : '▶ Play Runner';
-        }
-
-        function updateRunner3DScene(dtSec = 0.016) {
-            const v = viewers['runner'];
-            if (!v || !v.container || v.container.offsetParent === null) return;
-
-            const speed = parseFloat(document.getElementById('runnerSpeed')?.value) || 1.4;
-            const trailLen = parseFloat(document.getElementById('runnerTrail')?.value) || 240;
-            const ampScale = (parseFloat(document.getElementById('runnerBounce')?.value) || 100) / 100;
-
-            if (runnerPlaying) {
-                runnerPhase += dtSec * speed * 7.5;
-            }
-
-            clearGroupChildren(v.rootGroup);
-            v.rootGroup.add(buildConcreteFloorMesh(260, 160, 480, 260));
-
-            const stride = Math.sin(runnerPhase);
-            const strideCos = Math.cos(runnerPhase);
-            const absStride = Math.abs(stride);
-
-            const xOffset = stride * 26 * ampScale;
-            const zWobble = Math.sin(runnerPhase * 2) * 8 * ampScale;
-            const yBounce = absStride * 14 * ampScale;
-            const torsoLean = 0.24 + strideCos * 0.09 * ampScale;
-            const headLaughNod = Math.sin(runnerPhase * 4) * 0.14 * ampScale;
-            const goofyTwist = Math.sin(runnerPhase * 1.5) * 0.22 * ampScale;
-
-            const runnerGroup = new THREE.Group();
-            runnerGroup.position.set(xOffset, yBounce, zWobble);
-            runnerGroup.rotation.y = goofyTwist;
-
-            const suitMat = new THREE.MeshPhongMaterial({ color: 0x0284c7, emissive: 0x0369a1, emissiveIntensity: 0.25, shininess: 60 });
-            const limbMat = new THREE.MeshPhongMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.2, shininess: 50 });
-            const accentMat = new THREE.MeshLambertMaterial({ color: 0xf59e0b });
-            const grinMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
-
-            const hipY = 88;
-            const leftLegPivot = new THREE.Group();
-            leftLegPivot.position.set(-10, hipY, 0);
-            leftLegPivot.rotation.z = stride * 0.95 * ampScale;
-            const legGeo = new THREE.CylinderGeometry(6.2, 5.2, 44, 12);
-            const lLeg = new THREE.Mesh(legGeo, limbMat);
-            lLeg.position.y = -22;
-            leftLegPivot.add(lLeg);
-            const shoeGeo = new THREE.BoxGeometry(18, 8, 10);
-            const lShoe = new THREE.Mesh(shoeGeo, accentMat);
-            lShoe.position.set(4, -42, 0);
-            leftLegPivot.add(lShoe);
-            runnerGroup.add(leftLegPivot);
-
-            const rightLegPivot = new THREE.Group();
-            rightLegPivot.position.set(10, hipY, 0);
-            rightLegPivot.rotation.z = -stride * 0.95 * ampScale;
-            const rLeg = new THREE.Mesh(legGeo, limbMat);
-            rLeg.position.y = -22;
-            rightLegPivot.add(rLeg);
-            const rShoe = new THREE.Mesh(shoeGeo, accentMat);
-            rShoe.position.set(4, -42, 0);
-            rightLegPivot.add(rShoe);
-            runnerGroup.add(rightLegPivot);
-
-            const torsoPivot = new THREE.Group();
-            torsoPivot.position.set(0, hipY, 0);
-            torsoPivot.rotation.z = -torsoLean;
-            const torsoGeo = new THREE.CylinderGeometry(17, 14, 52, 16);
-            const torso = new THREE.Mesh(torsoGeo, suitMat);
-            torso.position.y = 26;
-            torsoPivot.add(torso);
-
-            const headGroup = new THREE.Group();
-            headGroup.position.set(0, 64, 0);
-            headGroup.rotation.z = headLaughNod;
-            const headGeo = new THREE.SphereGeometry(12.5, 20, 16);
-            const head = new THREE.Mesh(headGeo, limbMat);
-            headGroup.add(head);
-
-            const grinGeo = new THREE.BoxGeometry(4, 5.5, 11);
-            const grin = new THREE.Mesh(grinGeo, grinMat);
-            grin.position.set(10.5, -2.5, 0);
-            headGroup.add(grin);
-            torsoPivot.add(headGroup);
-
-            const leftArmPivot = new THREE.Group();
-            leftArmPivot.position.set(0, 48, -19);
-            leftArmPivot.rotation.z = -0.55 - strideCos * 0.55 * ampScale;
-            leftArmPivot.rotation.x = 0.25 * ampScale;
-            const armGeo = new THREE.CylinderGeometry(4.8, 4.0, 38, 10);
-            const lArm = new THREE.Mesh(armGeo, limbMat);
-            lArm.position.y = -19;
-            leftArmPivot.add(lArm);
-            torsoPivot.add(leftArmPivot);
-
-            const rightArmPivot = new THREE.Group();
-            rightArmPivot.position.set(0, 48, 19);
-            rightArmPivot.rotation.z = -0.65 + strideCos * 0.45 * ampScale;
-            rightArmPivot.rotation.x = -0.22 * ampScale;
-            const rArm = new THREE.Mesh(armGeo, limbMat);
-            rArm.position.y = -19;
-            rightArmPivot.add(rArm);
-
-            const spoolGroup = new THREE.Group();
-            spoolGroup.position.set(10, -38, 0);
-            spoolGroup.rotation.x = runnerPhase * 1.35;
-
-            const spoolRadius = 19;
-            const spoolWidth = 46;
-            const filmRollGeo = new THREE.CylinderGeometry(spoolRadius, spoolRadius, spoolWidth, 24);
-            filmRollGeo.rotateX(Math.PI / 2);
-            const filmRollMat = new THREE.MeshPhongMaterial({
-                color: 0x22d3ee, emissive: 0x0891b2, emissiveIntensity: 0.25,
-                transparent: true, opacity: 0.78, shininess: 80
-            });
-            const filmRollMesh = new THREE.Mesh(filmRollGeo, filmRollMat);
-            filmRollMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(filmRollGeo), new THREE.LineBasicMaterial({ color: 0xa5f3fc })));
-            spoolGroup.add(filmRollMesh);
-
-            const coreGeo = new THREE.CylinderGeometry(5.5, 5.5, spoolWidth + 14, 14);
-            coreGeo.rotateX(Math.PI / 2);
-            const coreMesh = new THREE.Mesh(coreGeo, accentMat);
-            spoolGroup.add(coreMesh);
-
-            rightArmPivot.add(spoolGroup);
-            torsoPivot.add(rightArmPivot);
-            runnerGroup.add(torsoPivot);
-            v.rootGroup.add(runnerGroup);
-
-            const spoolWorldPos = new THREE.Vector3();
-            spoolGroup.getWorldPosition(spoolWorldPos);
-
-            const sheetWidth = 44;
-            const segs = 28;
-            const trailGeo = new THREE.PlaneGeometry(trailLen, sheetWidth, segs, 2);
-            trailGeo.rotateX(-Math.PI / 2);
-            const posAttr = trailGeo.attributes.position;
-            for (let i = 0; i < posAttr.count; i++) {
-                const lx = posAttr.getX(i);
-                const t = (lx + trailLen / 2) / Math.max(1, trailLen);
-                const waveY = Math.sin(t * Math.PI * 5 - runnerPhase * 2.2) * (6 + t * 9) * ampScale;
-                const flutterZ = Math.cos(t * Math.PI * 4 - runnerPhase * 1.8) * 5 * ampScale;
-                posAttr.setXYZ(i, lx, waveY, flutterZ);
-            }
-            trailGeo.computeVertexNormals();
-
-            const trailMat = new THREE.MeshPhongMaterial({
-                color: 0x22d3ee, emissive: 0x0e7490, emissiveIntensity: 0.22,
-                transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false
-            });
-            const trailMesh = new THREE.Mesh(trailGeo, trailMat);
-            trailMesh.position.set(
-                spoolWorldPos.x - trailLen / 2,
-                Math.max(12, spoolWorldPos.y * 0.65),
-                spoolWorldPos.z
-            );
-            v.rootGroup.add(trailMesh);
-
-            const bubbleGeo = new THREE.SphereGeometry(2.6, 8, 8);
-            const bubbleMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.72 });
-            for (let b = 0; b < 18; b++) {
-                const frac = (b / 18);
-                const bx = spoolWorldPos.x - frac * trailLen * 0.92;
-                const bz = spoolWorldPos.z + (((b * 17) % 100) / 100 - 0.5) * (sheetWidth * 0.78);
-                const by = Math.max(6, spoolWorldPos.y * 0.65 + Math.sin(frac * Math.PI * 5 - runnerPhase * 2.2) * (6 + frac * 9) * ampScale + 2.5);
-                const bub = new THREE.Mesh(bubbleGeo, bubbleMat);
-                bub.position.set(bx, by, bz);
-                v.rootGroup.add(bub);
-            }
-            bubbleGeo.dispose();
-
-            const teleEl = document.getElementById('runner-telemetry');
-            if (teleEl) {
-                const metersUnrolled = (Math.abs(runnerPhase) * 0.12).toFixed(1);
-                teleEl.innerText = `Trail: ${trailLen} cm • Unrolled: ${metersUnrolled} m • Stride: ${(ampScale * 100).toFixed(0)}%`;
-            }
-        }
-
         function disposeObject3D(obj) {
             if (!obj) return;
             obj.traverse(child => {
@@ -4111,10 +3929,6 @@ ol { font-size: 13px; line-height: 1.6; }
                     updateSop3DScene();
                 }
 
-                if (activeTabKey === 'runner') {
-                    updateRunner3DScene(dtSec);
-                }
-
                 const vKey = activeTabKey === 'ccrm' ? 'sop' : activeTabKey;
                 const v = viewers[vKey];
                 if (v && v.container && v.container.offsetParent !== null && !v.contextLost) {
@@ -4228,7 +4042,6 @@ ol { font-size: 13px; line-height: 1.6; }
             clearTimeout(resizeDebounceTimer);
             resizeDebounceTimer = setTimeout(() => {
                 updateSop3DScene();
-                updateRunner3DScene(0);
                 if (packedState.ccrm) {
                     drawCcrmTemperatureChart(packedState.ccrm.timeline, packedState.ccrm.minTemp ?? 2, packedState.ccrm.maxTemp ?? 8);
                     if (packedState.ccrm.blanketA) {
@@ -4256,12 +4069,6 @@ ol { font-size: 13px; line-height: 1.6; }
                 v.camera.aspect = v.container.clientWidth / v.container.clientHeight;
                 v.camera.updateProjectionMatrix();
                 v.renderer.setSize(v.container.clientWidth, v.container.clientHeight);
-            }
-            if (key === 'runner') {
-                v.camera.position.set(140, 145, 290);
-                v.controls.target.set(-30, 85, 0);
-                v.controls.update();
-                return;
             }
             if (key === 'sop') {
                 const c = packedState.ccrm || { L: 120, W: 80, H: 100 };
@@ -4905,7 +4712,6 @@ ol { font-size: 13px; line-height: 1.6; }
                 if (tabId === 'pack-calc') runMultiMethodCalculator();
                 if (tabId === 'pack-localai') { renderLocalAiDocList(); generateLocalAiQualificationDoc(); }
                 if (tabId === 'pack-thermal') calculateThermalAndRoi();
-                if (tabId === 'pack-runner') { updateRunner3DScene(0); resetCamera('runner'); }
                 if (tabId === 'pack-manual') { saveManualUpgrades(); }
             }, 30);
         }
@@ -6422,7 +6228,6 @@ ol { font-size: 13px; line-height: 1.6; }
             calculateThermalAndRoi();
             runMultiMethodCalculator();
             updateSop3DScene();
-            updateRunner3DScene(0);
         }
 
         window.addEventListener('DOMContentLoaded', function () {
@@ -6439,7 +6244,6 @@ ol { font-size: 13px; line-height: 1.6; }
             init3DViewer('sphere', 'canvas-sphere');
             init3DViewer('irr', 'canvas-irr');
             init3DViewer('truck', 'canvas-truck');
-            init3DViewer('runner', 'canvas-runner');
             loadConfigFromUrl();
             applyLanguage(currentLang);
             calculateAll();
@@ -6450,7 +6254,6 @@ ol { font-size: 13px; line-height: 1.6; }
             resetCamera('sphere');
             resetCamera('irr');
             resetCamera('truck');
-            resetCamera('runner');
         });
     </script>
 </body>
