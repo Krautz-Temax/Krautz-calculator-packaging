@@ -718,7 +718,778 @@
                 </div>
             </div>
         </section>
-        <!-- JavaScript Application: Part 2 (Full i18n, IndexedDB Vault, Auto-Save, Upgradeable User Manual PDF, Summer/Winter Chart Crosshair, Latent PCM Plateau CCRM & Cut Ticket) -->
+
+        <!-- TAB 3: SPHERICAL DENSITY PACKING -->
+        <section id="tab-pack-sphere" class="tab-content space-y-6 hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-4 space-y-4 bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
+                    <div class="flex items-center gap-2.5 border-b border-slate-800 pb-3">
+                        <div class="p-2 bg-krautz-500/10 rounded-lg border border-krautz-500/30 text-krautz-400"><i data-lucide="circle-dot" class="w-5 h-5"></i></div>
+                        <div><h2 data-i18n="sphereTitle" class="text-sm font-bold text-white">Spherical Density 3D Engine</h2><p data-i18n="sphereSub" class="text-[11px] text-slate-400">Grid vs. Hexagonal Close-Packing (FCC) in 3D space.</p></div>
+                    </div>
+                    <div class="space-y-3">
+                        <h3 data-i18n="spSec1" class="text-xs font-semibold uppercase tracking-wider text-krautz-400">1. Outer Container Size (cm)</h3>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div><label data-i18n="lblLength" class="text-[11px] text-slate-400">Length (X)</label><input type="number" id="sp-out-l" value="100" min="1" oninput="calculateSpheres()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-semibold"></div>
+                            <div><label data-i18n="lblWidth" class="text-[11px] text-slate-400">Width (Z)</label><input type="number" id="sp-out-w" value="100" min="1" oninput="calculateSpheres()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-semibold"></div>
+                            <div><label data-i18n="lblHeight" class="text-[11px] text-slate-400">Height (Y)</label><input type="number" id="sp-out-h" value="100" min="1" oninput="calculateSpheres()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-semibold"></div>
+                        </div>
+                        <div class="pt-2 space-y-1.5">
+                            <label data-i18n="lblBaseModeShort" class="block text-xs font-semibold text-slate-200">Base Placement Mode:</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" id="sphereModePalletBtn" onclick="setPlacementMode('sphere', 'pallet')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition flex flex-col items-center justify-center bg-amber-600/20 border-amber-500 text-amber-300"><span data-i18n="modePallet">🪵 Palletized</span><span data-i18n="modePalletSub" class="text-[10px] opacity-80">+15 cm Brown Pallet</span></button>
+                                <button type="button" id="sphereModeFloorBtn" onclick="setPlacementMode('sphere', 'floor')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition flex flex-col items-center justify-center bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200"><span data-i18n="modeFloor">🏭 Direct on Floor</span><span data-i18n="modeFloorSub" class="text-[10px] opacity-80">On Grey Concrete</span></button>
+                            </div>
+                            <input type="hidden" id="spherePlacementMode" value="pallet">
+                        </div>
+                        <div class="pt-2 space-y-1.5">
+                            <div class="flex items-center justify-between bg-slate-950/70 px-3 py-1.5 rounded-xl border border-slate-800"><label for="sphereSheetCarton" data-i18n="lblSheetShort" class="text-xs text-slate-200 cursor-pointer">Sheet Carton Between Layers</label><input type="checkbox" id="sphereSheetCarton" onchange="calculateSpheres()" class="w-4 h-4 accent-amber-500 cursor-pointer"></div>
+                            <div class="flex items-center justify-between bg-slate-950/70 px-3 py-1.5 rounded-xl border border-slate-800"><label for="sphereCornerGuards" data-i18n="lblCornerShort" class="text-xs text-slate-200 cursor-pointer">Carton Hoeklatten (4 Corners)</label><input type="checkbox" id="sphereCornerGuards" onchange="calculateSpheres()" class="w-4 h-4 accent-amber-500 cursor-pointer"></div>
+                        </div>
+                    </div>
+                    <hr class="border-slate-800">
+                    <div class="space-y-3">
+                        <h3 data-i18n="spSec2" class="text-xs font-semibold uppercase tracking-wider text-sky-400">2. Sphere & Packing Geometry</h3>
+                        <div><label data-i18n="lblSphereDiam" class="text-[11px] text-slate-400 block mb-1">Sphere Diameter (cm)</label><input type="number" id="sphere-diam" value="20" min="1" oninput="calculateSpheres()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm font-semibold"></div>
+                        <div class="pt-1 space-y-1.5">
+                            <label data-i18n="lblSpherePattern" class="block text-xs font-semibold text-slate-200">3D Packing Pattern:</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" id="spherePatternFccBtn" onclick="setSpherePattern('fcc')" class="px-2.5 py-2 rounded-xl text-xs font-semibold border transition flex flex-col items-center justify-center bg-krautz-500/20 border-krautz-500 text-krautz-400"><span data-i18n="btnFcc">🔷 Hexagonal (FCC)</span><span data-i18n="btnFccSub" class="text-[10px] opacity-80">Max Density (~74%)</span></button>
+                                <button type="button" id="spherePatternGridBtn" onclick="setSpherePattern('grid')" class="px-2.5 py-2 rounded-xl text-xs font-semibold border transition flex flex-col items-center justify-center bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200"><span data-i18n="btnGrid">🟦 Cubic Grid</span><span data-i18n="btnGridSub" class="text-[10px] opacity-80">Aligned Rows (~52%)</span></button>
+                            </div>
+                            <input type="hidden" id="spherePattern" value="fcc">
+                        </div>
+                    </div>
+                    <button type="button" onclick="calculateSpheres()" data-i18n="btnCalcSphere" class="w-full py-2.5 bg-krautz-500 hover:bg-krautz-600 text-white text-sm font-semibold rounded-xl transition-all shadow-lg">Calculate Spherical Pack</button>
+                </div>
+
+                <div class="lg:col-span-8 space-y-5">
+                    <div id="sphere-results" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+                        <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-3 gap-3">
+                            <div class="flex items-center space-x-2"><span class="text-sky-400 text-lg">⚪</span><div><h2 data-i18n="spViewTitle" class="text-sm font-semibold text-white tracking-wide">3D Spherical Lattice & Cross-Section</h2><p data-i18n="spViewSub" class="text-[11px] text-slate-400">Use sliders to slice open inner staggered sphere layers</p></div></div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" onclick="resetCamera('sphere')" data-i18n="btnResetView" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 rounded-lg border border-slate-700 transition">Reset View</button>
+                                <label class="flex items-center gap-1.5 text-xs bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-800 cursor-pointer"><input type="checkbox" id="sphereExplode" onchange="update3DScene('sphere')" class="accent-krautz-500"><span data-i18n="lblExplode">Explode</span></label>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-950/80 p-3 rounded-xl border border-slate-800/80">
+                            <div><div class="flex justify-between text-[11px] mb-1"><span data-i18n="lblCutYShort" class="text-slate-400 font-medium">Height Cutaway (Y-Axis)</span><span id="sphereSliceYLabel" class="text-krautz-400 font-bold">100% (Full)</span></div><input type="range" id="sphereSliceY" min="1" max="100" value="100" oninput="update3DScene('sphere')" class="w-full accent-krautz-500 cursor-pointer h-1.5 bg-slate-800 rounded-lg"></div>
+                            <div><div class="flex justify-between text-[11px] mb-1"><span data-i18n="lblCutX" class="text-slate-400 font-medium">Cross-Section Cut (X-Plane)</span><span id="sphereSliceXLabel" class="text-amber-400 font-bold">100% (Full)</span></div><input type="range" id="sphereSliceX" min="1" max="100" value="100" oninput="update3DScene('sphere')" class="w-full accent-amber-500 cursor-pointer h-1.5 bg-slate-800 rounded-lg"></div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3 bg-slate-950/90 px-3 py-1.5 rounded-xl border border-slate-800 text-[11px]">
+                            <span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-full bg-[#38bdf8] inline-block"></span> <span data-i18n="legSphere">Packed Sphere</span></span>
+                            <span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-[#d4a373] inline-block"></span> <span data-i18n="legDunnage">Carton Dunnage</span></span>
+                            <span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-[#8B4513] inline-block"></span> <span data-i18n="legBrownPallet">Brown Pallet</span></span>
+                        </div>
+                        <div id="canvas-sphere" class="webgl-viewport w-full h-[390px] bg-slate-950 rounded-xl border border-slate-800 overflow-hidden relative"></div>
+                        <div id="sphere-dim-status" class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 text-xs"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: IRREGULAR OBJECT SCAN -->
+        <section id="tab-pack-irregular" class="tab-content space-y-6 hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-4 space-y-4 bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
+                    <div class="flex items-center gap-2.5 border-b border-slate-800 pb-3">
+                        <div class="p-2 bg-krautz-500/10 rounded-lg border border-krautz-500/30 text-krautz-400"><i data-lucide="scan" class="w-5 h-5"></i></div>
+                        <div><h2 data-i18n="irrTitle" class="text-sm font-bold text-white">Irregular Object Scan 3D</h2><p data-i18n="irrSub" class="text-[11px] text-slate-400">Upload .STL / .OBJ 3D scan or input displacement volume.</p></div>
+                    </div>
+                    <div class="space-y-2 bg-slate-950/80 p-3 rounded-xl border border-dashed border-krautz-500/40">
+                        <div class="flex items-center justify-between"><label data-i18n="lblUploadScan" class="text-xs font-semibold text-krautz-400 flex items-center gap-1.5"><i data-lucide="upload-cloud" class="w-4 h-4"></i> Upload 3D Scan (.STL / .OBJ)</label><button type="button" id="clearScanFileBtn" onclick="clearUploadedScan()" data-i18n="btnClearFile" class="hidden text-[10px] text-rose-400 hover:underline">Clear File</button></div>
+                        <input type="file" id="irr-scan-file" accept=".stl,.obj" onchange="handleScanFileUpload(event)" class="block w-full text-[11px] text-slate-400 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-krautz-500/20 file:text-krautz-300 hover:file:bg-krautz-500/30 cursor-pointer">
+                        <p id="irr-scan-status" data-i18n="lblScanDefault" class="text-[10px] text-slate-400">Using parametric irregular scan mesh (or upload your own 3D scan).</p>
+                    </div>
+                    <div class="space-y-3">
+                        <h3 data-i18n="irrSec1" class="text-xs font-semibold uppercase tracking-wider text-sky-400">1. Scanned Object Parameters</h3>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div><label data-i18n="lblScanVol" class="text-[11px] text-slate-400">Scan Volume (cm³)</label><input type="number" id="irr-vol" value="12500" min="1" oninput="calculateIrregular()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-semibold"></div>
+                            <div><label data-i18n="lblVoidPct" class="text-[11px] text-slate-400">Contour Void (%)</label><input type="number" id="irr-void-pct" value="15" min="0" max="80" oninput="calculateIrregular()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-semibold"></div>
+                        </div>
+                    </div>
+                    <hr class="border-slate-800">
+                    <div class="space-y-3">
+                        <h3 data-i18n="irrSec2" class="text-xs font-semibold uppercase tracking-wider text-krautz-400">2. Target Master Box Size (cm)</h3>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div><label data-i18n="lblLength" class="text-[11px] text-slate-400">Length (X)</label><input type="number" id="irr-master-l" value="120" min="1" oninput="calculateIrregular()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-semibold"></div>
+                            <div><label data-i18n="lblWidth" class="text-[11px] text-slate-400">Width (Z)</label><input type="number" id="irr-master-w" value="80" min="1" oninput="calculateIrregular()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-semibold"></div>
+                            <div><label data-i18n="lblHeight" class="text-[11px] text-slate-400">Height (Y)</label><input type="number" id="irr-master-h" value="100" min="1" oninput="calculateIrregular()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-semibold"></div>
+                        </div>
+                        <div class="pt-2 space-y-1.5">
+                            <label data-i18n="lblBaseModeShort" class="block text-xs font-semibold text-slate-200">Base Placement Mode:</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" id="irrModePalletBtn" onclick="setPlacementMode('irr', 'pallet')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition flex flex-col items-center justify-center bg-amber-600/20 border-amber-500 text-amber-300"><span data-i18n="modePallet">🪵 Palletized</span><span data-i18n="modePalletSub" class="text-[10px] opacity-80">+15 cm Brown Pallet</span></button>
+                                <button type="button" id="irrModeFloorBtn" onclick="setPlacementMode('irr', 'floor')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition flex flex-col items-center justify-center bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200"><span data-i18n="modeFloor">🏭 Direct on Floor</span><span data-i18n="modeFloorSub" class="text-[10px] opacity-80">On Grey Concrete</span></button>
+                            </div>
+                            <input type="hidden" id="irrPlacementMode" value="pallet">
+                        </div>
+                        <div class="pt-2 space-y-1.5">
+                            <div class="flex items-center justify-between bg-slate-950/70 px-3 py-1.5 rounded-xl border border-slate-800"><label for="irrSheetCarton" data-i18n="lblSheetShort" class="text-xs text-slate-200 cursor-pointer">Sheet Carton Between Layers</label><input type="checkbox" id="irrSheetCarton" onchange="calculateIrregular()" class="w-4 h-4 accent-amber-500 cursor-pointer"></div>
+                            <div class="flex items-center justify-between bg-slate-950/70 px-3 py-1.5 rounded-xl border border-slate-800"><label for="irrCornerGuards" data-i18n="lblCornerShort" class="text-xs text-slate-200 cursor-pointer">Carton Hoeklatten (4 Corners)</label><input type="checkbox" id="irrCornerGuards" onchange="calculateIrregular()" class="w-4 h-4 accent-amber-500 cursor-pointer"></div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="calculateIrregular()" data-i18n="btnCalcIrr" class="w-full py-2.5 bg-krautz-500 hover:bg-krautz-600 text-white text-sm font-semibold rounded-xl transition-all shadow-lg">Compute Irregular 3D Fit</button>
+                </div>
+
+                <div class="lg:col-span-8 space-y-5">
+                    <div id="irr-results" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+                        <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-3 gap-3">
+                            <div class="flex items-center space-x-2"><span class="text-purple-400 text-lg">🧬</span><div><h2 data-i18n="irrViewTitle" class="text-sm font-semibold text-white tracking-wide">3D Irregular Scan Packing & Cross-Section</h2><p data-i18n="irrViewSub" class="text-[11px] text-slate-400">Visualizes non-uniform cargo units inside master envelope</p></div></div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" onclick="resetCamera('irr')" data-i18n="btnResetView" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 rounded-lg border border-slate-700 transition">Reset View</button>
+                                <label class="flex items-center gap-1.5 text-xs bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-800 cursor-pointer"><input type="checkbox" id="irrExplode" onchange="update3DScene('irr')" class="accent-krautz-500"><span data-i18n="lblExplode">Explode</span></label>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-950/80 p-3 rounded-xl border border-slate-800/80">
+                            <div><div class="flex justify-between text-[11px] mb-1"><span data-i18n="lblCutYShort" class="text-slate-400 font-medium">Height Cutaway (Y-Axis)</span><span id="irrSliceYLabel" class="text-krautz-400 font-bold">100% (Full)</span></div><input type="range" id="irrSliceY" min="1" max="100" value="100" oninput="update3DScene('irr')" class="w-full accent-krautz-500 cursor-pointer h-1.5 bg-slate-800 rounded-lg"></div>
+                            <div><div class="flex justify-between text-[11px] mb-1"><span data-i18n="lblCutX" class="text-slate-400 font-medium">Cross-Section Cut (X-Plane)</span><span id="irrSliceXLabel" class="text-amber-400 font-bold">100% (Full)</span></div><input type="range" id="irrSliceX" min="1" max="100" value="100" oninput="update3DScene('irr')" class="w-full accent-amber-500 cursor-pointer h-1.5 bg-slate-800 rounded-lg"></div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3 bg-slate-950/90 px-3 py-1.5 rounded-xl border border-slate-800 text-[11px]">
+                            <span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-[#8b5cf6] inline-block"></span> <span data-i18n="legIrr">Scanned Unit</span></span>
+                            <span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-[#d4a373] inline-block"></span> <span data-i18n="legDunnage">Carton Dunnage</span></span>
+                            <span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-[#8B4513] inline-block"></span> <span data-i18n="legBrownPallet">Brown Pallet</span></span>
+                        </div>
+                        <div id="canvas-irr" class="webgl-viewport w-full h-[390px] bg-slate-950 rounded-xl border border-slate-800 overflow-hidden relative"></div>
+                        <div id="irr-dim-status" class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 text-xs"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: DETAILED 3D REEFER TRAILER, MULTI-TRUCK STEPPER & HUMAN SCALE (1.80 M) -->
+        <section id="tab-pack-truck" class="tab-content space-y-6 hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-4 space-y-4 bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
+                    <div class="flex items-center gap-2.5 border-b border-slate-800 pb-3">
+                        <div class="p-2 bg-krautz-500/10 rounded-lg border border-krautz-500/30 text-krautz-400"><i data-lucide="truck" class="w-5 h-5"></i></div>
+                        <div><h2 data-i18n="truckTitle" class="text-sm font-bold text-white">Reefer Trailer, TEMAX Dock & ULD 3D</h2><p data-i18n="truckSub" class="text-[11px] text-slate-400">Multi-truck planner, 1kg/2kg weights, axle bias & fuel per 100 km.</p></div>
+                    </div>
+                    <div class="space-y-2">
+                        <label data-i18n="trSec1" class="text-xs font-semibold uppercase tracking-wider text-krautz-400">1. Road, Reefer & Air ULD Presets</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="setTruckPreset(1360, 248, 270, 24000)" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-[11px] font-medium text-slate-200 text-left transition">🚛 <span data-i18n="trPre136">13.6m Reefer Trailer</span><br><span class="text-[10px] text-slate-400">1360×248×270 cm</span></button>
+                            <button type="button" onclick="setTruckPreset(1203, 235, 269, 26000)" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-[11px] font-medium text-slate-200 text-left transition">❄️ <span data-i18n="trPre40">40' HC Reefer</span><br><span class="text-[10px] text-slate-400">1203×235×269 cm</span></button>
+                            <button type="button" onclick="setTruckPreset(545, 229, 226, 21000)" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-[11px] font-medium text-slate-200 text-left transition">🧊 <span data-i18n="trPre20">20' Std Reefer</span><br><span class="text-[10px] text-slate-400">545×229×226 cm</span></button>
+                            <button type="button" onclick="setTruckPreset(610, 245, 240, 3500)" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-[11px] font-medium text-slate-200 text-left transition">🚚 <span data-i18n="trPre75">7.5T Box Truck</span><br><span class="text-[10px] text-slate-400">610×245×240 cm</span></button>
+                            <button type="button" onclick="setTruckPreset(317.5, 243.8, 244, 6800)" class="p-2 bg-cyan-950/40 hover:bg-cyan-900/40 border border-cyan-500/30 rounded-xl text-[11px] font-medium text-cyan-200 text-left transition">✈️ <span data-i18n="trPrePmcMain">PMC ULD (Main Deck)</span><br><span class="text-[10px] text-cyan-400/80">317.5×243.8×244 cm</span></button>
+                            <button type="button" onclick="setTruckPreset(317.5, 243.8, 160, 4625)" class="p-2 bg-cyan-950/40 hover:bg-cyan-900/40 border border-cyan-500/30 rounded-xl text-[11px] font-medium text-cyan-200 text-left transition">🛫 <span data-i18n="trPrePmcLow">PMC ULD (Lower Deck)</span><br><span class="text-[10px] text-cyan-400/80">317.5×243.8×160 cm</span></button>
+                        </div>
+                    </div>
+                    <hr class="border-slate-800">
+
+                    <div class="space-y-2.5 bg-slate-950/90 p-3 rounded-xl border border-emerald-500/30">
+                        <div class="flex items-center justify-between">
+                            <span data-i18n="trSec2" class="text-xs font-bold text-emerald-300 flex items-center gap-1.5"><i data-lucide="link-2" class="w-3.5 h-3.5"></i> 2. Order Boxes & Product Weight (1 kg / 2 kg)</span>
+                            <button type="button" onclick="switchTab('pack-dual')" data-i18n="btnDual3dLink" class="text-[10px] text-sky-400 hover:underline font-semibold">Dual 3D →</button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div><label data-i18n="lblOrderBoxesShort" class="text-[10px] text-slate-400 block mb-1">Order Quantity (Boxes)</label><input type="number" id="tr-order-boxes" value="500" min="1" oninput="syncOrderQtyFromTruck(this.value)" class="w-full bg-slate-900 border border-emerald-500/40 rounded-lg px-2.5 py-1.5 text-xs font-bold text-emerald-200"></div>
+                            <div>
+                                <label data-i18n="lblProdUnitWt" class="text-[10px] text-slate-400 block mb-1">Product Unit Weight</label>
+                                <div class="grid grid-cols-2 gap-1">
+                                    <button type="button" onclick="setProductUnitWeight(1)" id="trWt1Btn" class="py-1.5 rounded-lg text-xs font-bold border bg-sky-500/20 border-sky-400 text-sky-200 transition">1 kg</button>
+                                    <button type="button" onclick="setProductUnitWeight(2)" id="trWt2Btn" class="py-1.5 rounded-lg text-xs font-bold border bg-slate-900 border-slate-700 text-slate-300 transition">2 kg</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div><label data-i18n="lblCustomBoxWt" class="text-[10px] text-slate-400 block mb-1">Custom Box Weight (kg)</label><input type="number" id="tr-unit-weight" value="1" min="0" step="0.1" oninput="syncUnitWeightFromTruck(this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white"></div>
+                            <div>
+                                <label data-i18n="lblLoadMode" class="text-[10px] text-slate-400 block mb-1">Trailer Load Mode</label>
+                                <select id="tr-load-scope" onchange="calculateTruckLoad()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-semibold text-white">
+                                    <option value="order" selected data-i18n="optLoadOrder">Load My Order Pallets</option>
+                                    <option value="full" data-i18n="optLoadFull">Fill Max Trailer Capacity</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between bg-slate-900/90 px-2.5 py-1.5 rounded-lg border border-slate-800">
+                            <span id="tr-vehicle-index-label" class="text-[11px] font-bold text-sky-300">Inspecting Truck 1 of 1</span>
+                            <div class="flex gap-1">
+                                <button type="button" onclick="stepTruckView(-1)" data-i18n="btnPrevTruck" class="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 rounded text-[11px] text-slate-200">← Prev</button>
+                                <button type="button" onclick="stepTruckView(1)" data-i18n="btnNextTruck" class="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 rounded text-[11px] text-slate-200">Next →</button>
+                            </div>
+                        </div>
+                        <div id="tr-order-pallet-breakdown" class="text-[11px] text-slate-300 bg-slate-900/90 px-2.5 py-2 rounded-lg border border-slate-800 space-y-0.5">Order: 500 Boxes (1 kg/box) → 14 Pallets</div>
+                    </div>
+
+                    <div class="space-y-2.5 bg-slate-950/90 p-3 rounded-xl border border-amber-500/30">
+                        <div class="flex items-center justify-between">
+                            <span data-i18n="trSec3" class="text-xs font-bold text-amber-300 flex items-center gap-1.5"><i data-lucide="scale" class="w-3.5 h-3.5"></i> 3. Weight Distribution Setting</span>
+                            <span id="tr-dist-badge" class="text-[10px] font-bold text-emerald-300">50% Nose / 50% Tail</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+                            <button type="button" onclick="setWeightDistributionPreset('front')" id="distFrontBtn" data-i18n="btnFront60" class="py-1.5 px-2 rounded-lg border bg-slate-900 border-slate-700 text-slate-300 font-semibold transition">Front (60%)</button>
+                            <button type="button" onclick="setWeightDistributionPreset('balanced')" id="distBalancedBtn" data-i18n="btnBal50" class="py-1.5 px-2 rounded-lg border bg-amber-500/20 border-amber-400 text-amber-200 font-semibold transition">Balanced (50%)</button>
+                            <button type="button" onclick="setWeightDistributionPreset('rear')" id="distRearBtn" data-i18n="btnRear40" class="py-1.5 px-2 rounded-lg border bg-slate-900 border-slate-700 text-slate-300 font-semibold transition">Rear (40%)</button>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[10px] mb-1"><span data-i18n="lblNoseBias" class="text-slate-400">Nose Load Bias (%)</span><span id="tr-nose-bias-label" class="text-amber-300 font-bold">50%</span></div>
+                            <input type="range" id="tr-nose-bias" min="25" max="75" value="50" oninput="calculateTruckLoad()" class="w-full accent-amber-500 cursor-pointer h-1.5 bg-slate-800 rounded-lg">
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5 bg-slate-950/90 p-3 rounded-xl border border-sky-500/30">
+                        <div class="flex items-center justify-between">
+                            <span data-i18n="trSec4" class="text-xs font-bold text-sky-300 flex items-center gap-1.5"><i data-lucide="fuel" class="w-3.5 h-3.5"></i> 4. Gas / Diesel Needed per 100 km</span>
+                            <span id="tr-fuel-per-100km-badge" class="text-xs font-extrabold text-emerald-400">24.1 L / 100 km</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label data-i18n="lblFuelType" class="text-[10px] text-slate-400 block mb-1">Fuel Type</label>
+                                <select id="tr-fuel-type" onchange="calculateTruckLoad()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-semibold text-white">
+                                    <option value="diesel" selected data-i18n="optDiesel">🛢️ Diesel</option>
+                                    <option value="gas" data-i18n="optGas">⛽ Gas / Petrol</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label data-i18n="lblBaseFuel" class="text-[10px] text-slate-400 block mb-1">Base Empty (L / 100 km)</label>
+                                <input type="number" id="tr-base-fuel-100km" value="24.0" min="5" max="120" step="0.5" oninput="calculateTruckLoad()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-sky-200">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div><label data-i18n="lblFuelPer10t" class="text-[10px] text-slate-400 block mb-1">+L/100km / 10t</label><input type="number" id="tr-fuel-per-10t" value="1.8" min="0" max="15" step="0.1" oninput="calculateTruckLoad()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white"></div>
+                            <div><label data-i18n="lblRouteKm" class="text-[10px] text-slate-400 block mb-1">Route (km)</label><input type="number" id="tr-route-km" value="100" min="1" max="10000" step="10" oninput="calculateTruckLoad()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-amber-200"></div>
+                            <div><label data-i18n="lblFuelPrice" class="text-[10px] text-slate-400 block mb-1">Fuel (€ / L)</label><input type="number" id="tr-fuel-price" value="1.65" min="0.1" max="10" step="0.05" oninput="calculateTruckLoad()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-emerald-300"></div>
+                        </div>
+                        <div id="tr-fuel-summary-line" class="text-[11px] text-slate-300 bg-slate-900/90 px-2.5 py-1.5 rounded-lg border border-slate-800">Per 100 km: 24.1 L Diesel • Route (100 km): 24.1 L</div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <h3 data-i18n="trSec5" class="text-xs font-semibold uppercase tracking-wider text-sky-400">5. Inner Trailer / ULD Dimensions & Payload</h3>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div><label data-i18n="lblLength" class="text-[11px] text-slate-400">Length (X)</label><input type="number" id="tr-l" value="1360" min="100" step="0.5" oninput="calculateTruckLoad()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-semibold"></div>
+                            <div><label data-i18n="lblWidth" class="text-[11px] text-slate-400">Width (Z)</label><input type="number" id="tr-w" value="248" min="100" step="0.5" oninput="calculateTruckLoad()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-semibold"></div>
+                            <div><label data-i18n="lblHeight" class="text-[11px] text-slate-400">Height (Y)</label><input type="number" id="tr-h" value="270" min="100" step="0.5" oninput="calculateTruckLoad()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-semibold"></div>
+                        </div>
+                        <div><label data-i18n="lblMaxVehKg" class="text-[11px] text-slate-400 block mb-1">Max Vehicle / ULD Legal Payload (kg)</label><input type="number" id="tr-max-kg" value="24000" min="100" oninput="calculateTruckLoad()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm font-semibold"></div>
+                        <div class="pt-1 space-y-1.5">
+                            <div class="flex items-center justify-between bg-slate-950/70 px-3 py-2 rounded-xl border border-slate-800"><div><label for="tr-double-stack" data-i18n="lblDoubleStack" class="text-xs font-medium text-slate-200 block cursor-pointer">Allow Double-Stacking Pallets</label><span data-i18n="lblDoubleStackSub" class="text-[10px] text-slate-400">2nd tier if trailer height fits</span></div><input type="checkbox" id="tr-double-stack" onchange="calculateTruckLoad()" class="w-4 h-4 accent-krautz-500 cursor-pointer"></div>
+                            <div class="flex items-center justify-between bg-slate-950/70 px-3 py-2 rounded-xl border border-slate-800"><div><label for="tr-rotate-pallets" data-i18n="lblRotatePallets" class="text-xs font-medium text-slate-200 block cursor-pointer">Auto-Rotate Pallets (80×120 vs 120×80)</label><span data-i18n="lblRotatePalletsSub" class="text-[10px] text-slate-400">Maximizes floor pallet count</span></div><input type="checkbox" id="tr-rotate-pallets" checked onchange="calculateTruckLoad()" class="w-4 h-4 accent-krautz-500 cursor-pointer"></div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 pt-2 border-t border-slate-800">
+                        <h3 data-i18n="trSec6" class="text-xs font-semibold uppercase tracking-wider text-cyan-400">6. Trailer, Thermal & Scale Details</h3>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <label class="flex items-center gap-2 bg-slate-950/80 px-2.5 py-2 rounded-xl border border-slate-800 cursor-pointer"><input type="checkbox" id="tr-show-person" checked onchange="updateTruck3DScene()" class="accent-cyan-400"><span data-i18n="lblShowPerson">🧍 1.80m Person</span></label>
+                            <label class="flex items-center gap-2 bg-slate-950/80 px-2.5 py-2 rounded-xl border border-slate-800 cursor-pointer"><input type="checkbox" id="tr-show-dock" checked onchange="updateTruck3DScene()" class="accent-krautz-500"><span data-i18n="lblShowDock">🏭 TEMAX Dock</span></label>
+                            <label class="flex items-center gap-2 bg-slate-950/80 px-2.5 py-2 rounded-xl border border-slate-800 cursor-pointer"><input type="checkbox" id="tr-show-reefer" checked onchange="updateTruck3DScene()" class="accent-sky-400"><span data-i18n="lblShowReefer">❄️ Thermo King</span></label>
+                            <label class="flex items-center gap-2 bg-slate-950/80 px-2.5 py-2 rounded-xl border border-slate-800 cursor-pointer"><input type="checkbox" id="tr-show-pvc-walls" checked onchange="updateTruck3DScene()" class="accent-emerald-400"><span data-i18n="lblShowPvc">🧱 PVC / Batch Wall</span></label>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="calculateTruckLoad()" data-i18n="btnRecalcFleet" class="w-full py-2.5 bg-krautz-500 hover:bg-krautz-600 text-white text-sm font-semibold rounded-xl transition-all shadow-lg">Recalculate Fleet Load</button>
+                </div>
+
+                <div class="lg:col-span-8 space-y-5">
+                    <div id="truck-safety-banner" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs text-rose-200 font-semibold"></div>
+                    <div id="truck-results" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+                        <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-3 gap-3">
+                            <div class="flex items-center space-x-2"><span class="text-sky-400 text-lg">🚛</span><div><h2 data-i18n="trViewTitle" class="text-sm font-semibold text-white tracking-wide">3D Reefer Trailer at TEMAX Dock & 1.80m Scale Check</h2><p data-i18n="trViewSub" class="text-[11px] text-slate-400">Docked rear bay with TEMAX header, Thermo King reefer, tri-axle wheels, PVC/batch walls, cargo boxes & 1.80m person</p></div></div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" onclick="resetCamera('truck')" data-i18n="btnResetView" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 rounded-lg border border-slate-700 transition">Reset View</button>
+                                <label class="flex items-center gap-1.5 text-xs bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-800 cursor-pointer"><input type="checkbox" id="truckExplode" onchange="updateTruck3DScene()" class="accent-krautz-500"><span data-i18n="lblExplode">Explode</span></label>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-950/80 p-3 rounded-xl border border-slate-800/80">
+                            <div><div class="flex justify-between text-[11px] mb-1"><span data-i18n="lblTierCut" class="text-slate-400 font-medium">Tier Cutaway (Height)</span><span id="truckSliceYLabel" class="text-krautz-400 font-bold">100% (Full)</span></div><input type="range" id="truckSliceY" min="1" max="100" value="100" oninput="updateTruck3DScene()" class="w-full accent-krautz-500 cursor-pointer h-1.5 bg-slate-800 rounded-lg"></div>
+                            <div><div class="flex justify-between text-[11px] mb-1"><span data-i18n="lblLenCut" class="text-slate-400 font-medium">Trailer Length Cut (X-Plane)</span><span id="truckSliceXLabel" class="text-amber-400 font-bold">100% (Full)</span></div><input type="range" id="truckSliceX" min="1" max="100" value="100" oninput="updateTruck3DScene()" class="w-full accent-amber-500 cursor-pointer h-1.5 bg-slate-800 rounded-lg"></div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3 bg-slate-950/90 px-3 py-1.5 rounded-xl border border-slate-800 text-[11px]">
+                            <span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-[#0077ee] inline-block"></span> <span data-i18n="legCargoBoxes">Cargo Boxes</span></span>
+                            <span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-[#22d3ee] inline-block"></span> <span data-i18n="legTemaxWrap">Temax Thermal Wrap</span></span>
+                            <span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-[#8B4513] inline-block"></span> <span data-i18n="legWoodPallet">13.5kg Wood Pallet</span></span>
+                            <span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-full bg-[#38bdf8] inline-block"></span> <span data-i18n="legPerson180">1.80m Person</span></span>
+                            <span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-full bg-[#f59e0b] inline-block"></span> <span data-i18n="legCogBeam">CoG Beam</span></span>
+                        </div>
+                        <div id="canvas-truck" class="webgl-viewport w-full h-[430px] bg-slate-950 rounded-xl border border-slate-800 overflow-hidden relative"></div>
+                        <div id="truck-dim-status" class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 text-xs"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 6: MULTI-METHOD CALCULATOR + NORMAL CALCULATOR -->
+        <section id="tab-pack-calc" class="tab-content space-y-6 hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-4 space-y-4 bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
+                    <div class="flex items-center gap-2.5 border-b border-slate-800 pb-3">
+                        <div class="p-2 bg-amber-500/15 rounded-lg border border-amber-500/30 text-amber-400"><i data-lucide="calculator" class="w-5 h-5"></i></div>
+                        <div>
+                            <h2 data-i18n="calcTitle" class="text-sm font-bold text-white">Multi-Method Logistics Calculator</h2>
+                            <p data-i18n="calcSub" class="text-[11px] text-slate-400">Switch calculation formulas or use the Normal Calculator.</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label data-i18n="calcSec1" class="text-[11px] font-semibold uppercase tracking-wider text-amber-300 block">1. Calculation Method</label>
+                        <select id="calc-method-select" onchange="runMultiMethodCalculator()" class="w-full bg-slate-950 border border-amber-500/40 rounded-xl px-3 py-2 text-xs font-bold text-white">
+                            <option value="thermal_q" data-i18n="optCalcThermal">Thermal Heat Load (Q = m·c·ΔT & U·A·ΔT)</option>
+                            <option value="pallet_fit" data-i18n="optCalcPallet">Pallet Fit (Max-Orientations vs. Interlock)</option>
+                            <option value="fuel_100km" data-i18n="optCalcFuel">Fuel / 100 km (Linear vs. Reefer/Heavy Load)</option>
+                            <option value="normal_calc" data-i18n="optCalcNormal">Normal Calculator (Standard Math & Keypad)</option>
+                        </select>
+                    </div>
+
+                    <div id="calc-engineering-inputs" class="space-y-2.5 pt-2 border-t border-slate-800">
+                        <label data-i18n="calcSec2" class="text-[11px] font-semibold uppercase tracking-wider text-sky-400 block">2. Product & Load Parameters</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label data-i18n="lblUnitWeightShort" class="text-[10px] text-slate-400 block mb-1">Unit Weight (kg)</label>
+                                <div class="flex gap-1">
+                                    <button type="button" onclick="setProductUnitWeight(1); runMultiMethodCalculator();" class="flex-1 py-1 text-[10px] font-bold rounded bg-sky-500/20 text-sky-300 border border-sky-500/40">1 kg</button>
+                                    <button type="button" onclick="setProductUnitWeight(2); runMultiMethodCalculator();" class="flex-1 py-1 text-[10px] font-bold rounded bg-slate-800 text-slate-300 border border-slate-700">2 kg</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label data-i18n="lblOrderBoxesShort" class="text-[10px] text-slate-400 block mb-1">Order Boxes</label>
+                                <input type="number" id="calc-boxes" value="500" min="1" oninput="syncOrderQtyFromDual(this.value); runMultiMethodCalculator();" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div><label data-i18n="lblDeltaT" class="text-[10px] text-slate-400 block mb-1">ΔT (°C)</label><input type="number" id="calc-delta-t" value="25" step="0.5" oninput="runMultiMethodCalculator()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-amber-300"></div>
+                            <div><label data-i18n="lblTransitHrs" class="text-[10px] text-slate-400 block mb-1">Transit Hours (h)</label><input type="number" id="calc-hours" value="24" min="0.5" step="0.5" oninput="runMultiMethodCalculator()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-cyan-300"></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div><label data-i18n="lblSpecHeatShort" class="text-[10px] text-slate-400 block mb-1">Specific Heat c (J/kg·K)</label><input type="number" id="calc-cp" value="4186" min="100" oninput="runMultiMethodCalculator()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-emerald-300"></div>
+                            <div><label data-i18n="lblTareShort" class="text-[10px] text-slate-400 block mb-1">Pallet Tare (kg)</label><input type="number" id="calc-tare" value="13.5" min="0" step="0.5" oninput="document.getElementById('palletTareKg').value=this.value; calculateAll(); runMultiMethodCalculator();" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-200"></div>
+                        </div>
+                    </div>
+
+                    <!-- Normal Calculator Keypad & Expression Input -->
+                    <div id="normal-calc-panel" class="space-y-2.5 pt-2 border-t border-slate-800">
+                        <div class="flex items-center justify-between">
+                            <span data-i18n="lblNormalCalc" class="text-[11px] font-bold text-emerald-300 uppercase tracking-wider">Normal Calculator</span>
+                            <button type="button" onclick="clearNormalCalc()" data-i18n="btnClearCalc" class="text-[10px] text-rose-400 hover:underline">Clear</button>
+                        </div>
+                        <input type="text" id="norm-calc-expr" value="500 * 1 + 13.5" onkeydown="if(event.key==='Enter') evaluateNormalCalc(true);" oninput="evaluateNormalCalc(false)" class="w-full bg-slate-950 border border-emerald-500/40 rounded-xl px-3 py-2 text-sm font-mono font-bold text-white">
+                        <div class="flex items-center justify-between bg-slate-950/90 px-3 py-2 rounded-xl border border-slate-800">
+                            <span data-i18n="lblResultColon" class="text-[11px] text-slate-400">Result:</span>
+                            <span id="norm-calc-result" class="text-base font-extrabold font-mono text-emerald-400">513.5</span>
+                        </div>
+                        <div class="grid grid-cols-4 gap-1.5 text-xs font-bold">
+                            <button type="button" onclick="appendCalcToken('(')" class="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">(</button>
+                            <button type="button" onclick="appendCalcToken(')')" class="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">)</button>
+                            <button type="button" onclick="backspaceCalcToken()" class="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300">⌫</button>
+                            <button type="button" onclick="appendCalcToken(' / ')" class="py-2 rounded-lg bg-sky-900/50 hover:bg-sky-800/60 text-sky-200">÷</button>
+
+                            <button type="button" onclick="appendCalcToken('7')" class="py-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-white">7</button>
+                            <button type="button" onclick="appendCalcToken('8')" class="py-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-white">8</button>
+                            <button type="button" onclick="appendCalcToken('9')" class="py-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-white">9</button>
+                            <button type="button" onclick="appendCalcToken(' * ')" class="py-2 rounded-lg bg-sky-900/50 hover:bg-sky-800/60 text-sky-200">×</button>
+
+                            <button type="button" onclick="appendCalcToken('4')" class="py-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-white">4</button>
+                            <button type="button" onclick="appendCalcToken('5')" class="py-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-white">5</button>
+                            <button type="button" onclick="appendCalcToken('6')" class="py-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-white">6</button>
+                            <button type="button" onclick="appendCalcToken(' - ')" class="py-2 rounded-lg bg-sky-900/50 hover:bg-sky-800/60 text-sky-200">−</button>
+
+                            <button type="button" onclick="appendCalcToken('1')" class="py-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-white">1</button>
+                            <button type="button" onclick="appendCalcToken('2')" class="py-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-white">2</button>
+                            <button type="button" onclick="appendCalcToken('3')" class="py-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-white">3</button>
+                            <button type="button" onclick="appendCalcToken(' + ')" class="py-2 rounded-lg bg-sky-900/50 hover:bg-sky-800/60 text-sky-200">+</button>
+
+                            <button type="button" onclick="appendCalcToken('0')" class="col-span-2 py-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-white">0</button>
+                            <button type="button" onclick="appendCalcToken('.')" class="py-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-white">.</button>
+                            <button type="button" onclick="evaluateNormalCalc(true)" class="py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white">=</button>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="runMultiMethodCalculator()" data-i18n="btnCalcAllMethods" class="w-full py-2.5 bg-krautz-500 hover:bg-krautz-600 text-white text-sm font-semibold rounded-xl transition-all shadow-lg">Calculate All Methods</button>
+                </div>
+
+                <div class="lg:col-span-8 space-y-5">
+                    <div id="calc-kpi-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <div>
+                                <h3 id="calc-active-heading" data-i18n="lblCalcBreakdown" class="text-sm font-bold text-white">Calculation Method Breakdown</h3>
+                                <p id="calc-active-formula" class="text-[11px] text-cyan-300 font-mono">Formula & step-by-step values</p>
+                            </div>
+                        </div>
+                        <div id="calc-method-cards" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+                        <div id="calc-method-notes" class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 space-y-1"></div>
+                        <div class="space-y-1.5 pt-2 border-t border-slate-800">
+                            <span data-i18n="lblCalcHistory" class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">Normal Calculator History</span>
+                            <div id="norm-calc-history" class="text-xs font-mono text-slate-300 bg-slate-950 p-3 rounded-xl border border-slate-800 max-h-28 overflow-y-auto space-y-1">
+                                <div>500 * 1 + 13.5 = 513.5</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 7: OFFLINE LOCAL DOCS, CALIBRATION & QUALIFICATION VAULT (INDEXEDDB) -->
+        <section id="tab-pack-localai" class="tab-content space-y-6 hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5 space-y-4 bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
+                    <div class="flex items-center gap-2.5 border-b border-slate-800 pb-3">
+                        <div class="p-2 bg-emerald-500/15 rounded-lg border border-emerald-500/30 text-emerald-400"><i data-lucide="folder-search" class="w-5 h-5"></i></div>
+                        <div>
+                            <h2 data-i18n="localAiTitle" class="text-sm font-bold text-white">Offline Local Docs, Calibration & Qualification</h2>
+                            <p data-i18n="localAiSub" class="text-[11px] text-slate-400">Browser IndexedDB vault & style-matched customer letter builder.</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 bg-slate-950/90 p-3 rounded-xl border border-emerald-500/30">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <label class="flex items-center gap-2 text-slate-300 cursor-pointer"><input type="checkbox" id="local-ai-match-style" checked onchange="generateLocalAiQualificationDoc()" class="accent-emerald-400"><span data-i18n="lblMatchStyle">Match previous document & email style</span></label>
+                            <span id="local-vault-count-badge" class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">IndexedDB Vault</span>
+                        </div>
+                        <div>
+                            <label data-i18n="lblStyleTemplate" class="text-[10px] text-slate-400 block mb-1">Past Email / Letter Style Template ({{company}}, {{shipRef}}, {{grade}}, {{startTemp}}, {{outerTemp}}, {{hours}})</label>
+                            <textarea id="lai-style-sample" rows="2" oninput="generateLocalAiQualificationDoc()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-200">Dear {{company}} team, please find our calibrated thermal qualification ({{grade}}, {{startTemp}}°C start vs {{outerTemp}}°C for {{hours}}h) attached for shipment {{shipRef}}. Best regards, Krautz-Temax</textarea>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5 pt-2 border-t border-slate-800">
+                        <span data-i18n="laiSec1" class="text-[11px] font-bold text-sky-400 uppercase tracking-wider block">1. Calibration / Qualification Parameters</span>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div><label data-i18n="lblCustReq" class="text-[10px] text-slate-400 block mb-1">Customer / Request</label><input type="text" id="lai-customer" value="EuroPharma Logistics NV" oninput="generateLocalAiQualificationDoc()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white"></div>
+                            <div>
+                                <label data-i18n="lblDocType" class="text-[10px] text-slate-400 block mb-1">Document Type</label>
+                                <select id="lai-doc-type" onchange="generateLocalAiQualificationDoc()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-semibold text-white">
+                                    <option value="qualification" selected data-i18n="optDocQual">Thermal Qualification & Calibration</option>
+                                    <option value="iso" data-i18n="optDocIso">ISO Documentation Package</option>
+                                    <option value="test_letter" data-i18n="optDocLetter">Test Report & Customer Letter</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-4 gap-2">
+                            <div><label data-i18n="lblStartC" class="text-[10px] text-slate-400 block mb-1">Start °C</label><input type="number" id="lai-start-c" value="5" step="0.5" oninput="generateLocalAiQualificationDoc()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-white"></div>
+                            <div><label data-i18n="lblOuterC" class="text-[10px] text-amber-400 block mb-1">Outer °C</label><input type="number" id="lai-outer-c" value="60" step="1" oninput="generateLocalAiQualificationDoc()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-amber-300"></div>
+                            <div><label data-i18n="lblHours" class="text-[10px] text-cyan-400 block mb-1">Hours</label><input type="number" id="lai-hours" value="5" min="0.5" step="0.5" oninput="generateLocalAiQualificationDoc()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-cyan-300"></div>
+                            <div><label data-i18n="lblSafeRange" class="text-[10px] text-emerald-400 block mb-1">Safe Range</label><input type="text" id="lai-range" value="+2°C to +10°C" oninput="generateLocalAiQualificationDoc()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-emerald-300"></div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 pt-2 border-t border-slate-800">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span data-i18n="laiSec2" class="text-[11px] font-bold text-amber-300 uppercase tracking-wider">2. Offline Vault Files & Emails</span>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="pickLocalFolderOrFiles()" data-i18n="btnAddFolder" class="px-2 py-1 bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 rounded-lg text-[10px] font-semibold transition">+ Add Folder / Files</button>
+                                <button type="button" onclick="clearLocalVaultDocs()" data-i18n="btnResetVault" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-[10px] transition">Reset Vault</button>
+                                <input type="file" id="lai-file-picker" multiple webkitdirectory directory onchange="handleLocalFilesPicked(event)" class="hidden">
+                            </div>
+                        </div>
+                        <input type="text" id="lai-search-filter" data-i18n-placeholder="phFilterDocs" placeholder="Filter ISO, cal, letter, email..." oninput="renderLocalAiDocList()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-[11px] text-white">
+                        <div id="lai-docs-list" class="max-h-[185px] overflow-y-auto space-y-1.5 pr-1"></div>
+                    </div>
+
+                    <button type="button" onclick="generateLocalAiQualificationDoc()" data-i18n="btnGenStyleDoc" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow transition">Generate Style-Matched Document</button>
+                </div>
+
+                <div class="lg:col-span-7 space-y-4 bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
+                    <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-3 gap-2">
+                        <div>
+                            <h3 data-i18n="lblGenOutTitle" class="text-sm font-bold text-white">Generated Calibration / Qualification Output & Email Draft</h3>
+                            <p id="lai-status-line" data-i18n="lblVaultReady" class="text-[11px] text-emerald-400">Offline IndexedDB vault & style-matched generator ready</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="launchLocalDocMailto()" data-i18n="btnSendEmailApp" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white rounded-lg shadow transition">✉️ Send via Email App</button>
+                            <button type="button" onclick="downloadLocalAiOutput()" data-i18n="btnSaveTxt" class="px-3 py-1.5 bg-sky-900/40 hover:bg-sky-800/60 text-xs font-semibold text-sky-200 rounded-lg border border-sky-500/40 transition">⬇ Save .TXT</button>
+                            <button type="button" onclick="copyLocalAiOutput()" id="lai-copy-btn" data-i18n="btnCopyOut" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 rounded-lg border border-slate-700 transition">📋 Copy Output</button>
+                        </div>
+                    </div>
+                    <textarea id="lai-output-textarea" rows="21" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-xs font-mono text-slate-200 leading-relaxed"></textarea>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 8: WAREHOUSE ROI, AIRFREIGHT DIM, ROLL YIELD & SIDE-BY-SIDE GRADE COMPARISON -->
+        <section id="tab-pack-thermal" class="tab-content space-y-6 hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-4 space-y-4">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
+                        <div class="flex items-center gap-2 border-b border-slate-800 pb-2.5">
+                            <i data-lucide="trending-down" class="w-4 h-4 text-emerald-400"></i>
+                            <h3 data-i18n="roiTitle" class="text-sm font-bold text-white">Warehouse & Airfreight DIM ROI Settings</h3>
+                        </div>
+                        <div class="space-y-3">
+                            <div><label data-i18n="lblShipMode" class="text-[11px] text-slate-400 block mb-1">Shipping Mode</label><select id="roi-freight-mode" onchange="calculateThermalAndRoi()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-semibold text-white"><option value="air" data-i18n="optModeAir">✈️ Airfreight (DIM /6000)</option><option value="road" data-i18n="optModeRoad">🚛 Road / Sea LTL</option></select></div>
+                            <div><label data-i18n="lblFreightRate" class="text-[11px] text-slate-400 block mb-1">Freight Rate (€ / kg)</label><input type="number" id="roi-rate-kg" value="2.40" min="0.1" step="0.1" oninput="calculateThermalAndRoi()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-semibold text-white"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-8 space-y-5">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5"><h3 data-i18n="roiCompTitle" class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="bar-chart-3" class="w-4 h-4 text-emerald-400"></i> Flat-Packed Temax vs. Rigid EPS Foam ROI</h3><span data-i18n="lblBasedOrder" class="text-[11px] text-slate-400">Based on Order Quantity</span></div>
+                        <div id="roi-comparison-panel" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5"><h3 data-i18n="cutSummaryTitle" class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="scissors" class="w-4 h-4 text-sky-400"></i> Master Roll Yield Summary</h3><span data-i18n="lblCrossWrapSys" class="text-[11px] text-slate-400">2-Flap / Blanket Cross-Wrap System</span></div>
+                        <div id="cutsheet-panel" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                            <h3 data-i18n="gradeTableTitle" class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="table" class="w-4 h-4 text-amber-400"></i> Side-by-Side Temax Grade Performance</h3>
+                            <span data-i18n="lblSimRoute" class="text-[10px] text-slate-400">Simulated on Current Route</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs border-collapse" id="grade-comparison-table">
+                                <thead>
+                                    <tr class="border-b border-slate-800 text-slate-400">
+                                        <th data-i18n="thGrade" class="py-2 pr-3">Grade</th>
+                                        <th data-i18n="thWall" class="py-2 px-2">Wall</th>
+                                        <th data-i18n="thRval" class="py-2 px-2">R-Value</th>
+                                        <th data-i18n="thSummer" class="py-2 px-2">Summer Peak</th>
+                                        <th data-i18n="thWinter" class="py-2 px-2">Winter Low</th>
+                                        <th data-i18n="thStatus" class="py-2 pl-2">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="grade-comparison-tbody" class="divide-y divide-slate-800/70"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 9: 3D BUBBLE-FILM ROLL UNROLLING RUNNER ANIMATION -->
+        <section id="tab-pack-runner" class="tab-content space-y-6 hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-4 space-y-4 bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
+                    <div class="flex items-center gap-2.5 border-b border-slate-800 pb-3">
+                        <div class="p-2 bg-sky-500/15 rounded-lg border border-sky-500/30 text-sky-400"><i data-lucide="sparkles" class="w-5 h-5"></i></div>
+                        <div>
+                            <h2 data-i18n="runnerTitle" class="text-sm font-bold text-white">3D Bubble-Film Roll Unrolling Runner</h2>
+                            <p data-i18n="runnerSub" class="text-[11px] text-slate-400">Continuous 60fps Three.js character running & unrolling Temax bubble film.</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div>
+                            <div class="flex justify-between text-[11px] mb-1"><span data-i18n="lblRunSpeed" class="text-slate-400 font-medium">Sprint Speed</span><span id="runnerSpeedLabel" class="text-sky-400 font-bold">1.4×</span></div>
+                            <input type="range" id="runnerSpeed" min="0.4" max="3.0" step="0.1" value="1.4" oninput="document.getElementById('runnerSpeedLabel').innerText = parseFloat(this.value).toFixed(1) + '×'" class="w-full accent-sky-400 cursor-pointer h-1.5 bg-slate-800 rounded-lg">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] mb-1"><span data-i18n="lblFilmTrail" class="text-slate-400 font-medium">Unrolled Bubble Film Length</span><span id="runnerTrailLabel" class="text-cyan-400 font-bold">240 cm</span></div>
+                            <input type="range" id="runnerTrail" min="100" max="420" step="10" value="240" oninput="document.getElementById('runnerTrailLabel').innerText = this.value + ' cm'" class="w-full accent-cyan-400 cursor-pointer h-1.5 bg-slate-800 rounded-lg">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] mb-1"><span data-i18n="lblGoofyBounce" class="text-slate-400 font-medium">Energy & Wacky Stride Amplitude</span><span id="runnerBounceLabel" class="text-amber-400 font-bold">100%</span></div>
+                            <input type="range" id="runnerBounce" min="20" max="180" step="10" value="100" oninput="document.getElementById('runnerBounceLabel').innerText = this.value + '%'" class="w-full accent-amber-400 cursor-pointer h-1.5 bg-slate-800 rounded-lg">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-2">
+                        <button type="button" onclick="toggleRunnerPlay()" id="runnerPlayBtn" class="py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow transition">⏸ Pause Runner</button>
+                        <button type="button" onclick="resetCamera('runner')" data-i18n="btnResetView" class="py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-xl border border-slate-700 transition">Reset View</button>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-300 space-y-1">
+                        <div><strong class="text-sky-400">Live Spool Telemetry:</strong></div>
+                        <div id="runner-telemetry">Spool Diameter: 38.0 cm • Unrolling continuously at 60 FPS</div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-8 space-y-4">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
+                        <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-3 gap-2">
+                            <div>
+                                <h3 data-i18n="runnerViewTitle" class="text-sm font-bold text-white">Interactive 3D Bubble-Film Unroll Stage</h3>
+                                <p data-i18n="lblDragHint" class="text-[11px] text-slate-400">Drag to rotate • Scroll to zoom • Right-drag to pan</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-3 text-[11px]">
+                                <span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-full bg-[#38bdf8] inline-block"></span> Runner</span>
+                                <span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-[#22d3ee] inline-block"></span> Bubble Film Sheet</span>
+                                <span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-[#f59e0b] inline-block"></span> Master Roll Spool</span>
+                            </div>
+                        </div>
+                        <div id="canvas-runner" class="webgl-viewport w-full h-[430px] bg-slate-950 rounded-xl border border-slate-800 overflow-hidden relative"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 10: INDEXED USER MANUAL, STARTUP/SHUTDOWN & MAINTENANCE GUIDE (PDF EXPORTABLE & UPGRADEABLE) -->
+        <section id="tab-pack-manual" class="tab-content space-y-6 hidden">
+            <div class="bg-slate-900 border border-sky-500/30 rounded-2xl p-4 shadow-xl flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="p-2.5 bg-sky-500/15 rounded-xl border border-sky-500/30 text-sky-400">
+                        <i data-lucide="book-open" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold text-white flex items-center gap-2">
+                            <span data-i18n="manBannerTitle">KRAUTZ-TEMAX CCRM & 3D LOGISTICS — USER, STARTUP & MAINTENANCE MANUAL</span>
+                            <span id="manual-version-badge" class="text-[10px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30 font-mono">Rev 9.2 (EN)</span>
+                        </div>
+                        <p data-i18n="manBannerSub" class="text-[11px] text-slate-400">Complete indexed operating manual, startup/shutdown procedures, maintenance schedule & upgradeable PDF export.</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="exportUserManualPdf()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-xl shadow transition flex items-center gap-1.5">
+                        <i data-lucide="printer" class="w-4 h-4"></i> <span data-i18n="btnExportManualPdf">Export / Print Manual PDF</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left Column (4 cols): Table of Contents Index + Live Upgrade Notes Editor -->
+                <div class="lg:col-span-4 space-y-4">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
+                        <h3 data-i18n="manIndexTitle" class="text-xs font-bold uppercase tracking-wider text-sky-400 border-b border-slate-800 pb-2">Table of Contents (Index)</h3>
+                        <nav class="space-y-1.5 text-xs" id="manual-toc-links">
+                            <a href="#man-sec-1" class="block px-3 py-2 rounded-lg bg-slate-950 hover:bg-slate-800 text-slate-200 border border-slate-800 transition">1.0 System Overview & Architecture</a>
+                            <a href="#man-sec-2" class="block px-3 py-2 rounded-lg bg-slate-950 hover:bg-slate-800 text-slate-200 border border-slate-800 transition">2.0 Startup Procedure (Web & Mobile App)</a>
+                            <a href="#man-sec-3" class="block px-3 py-2 rounded-lg bg-slate-950 hover:bg-slate-800 text-slate-200 border border-slate-800 transition">3.0 Module-by-Module Operating Guide</a>
+                            <a href="#man-sec-4" class="block px-3 py-2 rounded-lg bg-slate-950 hover:bg-slate-800 text-slate-200 border border-slate-800 transition">4.0 Safe Shutdown & Data Backup Procedure</a>
+                            <a href="#man-sec-5" class="block px-3 py-2 rounded-lg bg-slate-950 hover:bg-slate-800 text-slate-200 border border-slate-800 transition">5.0 Preventive Maintenance & Troubleshooting</a>
+                            <a href="#man-sec-6" class="block px-3 py-2 rounded-lg bg-slate-950 hover:bg-slate-800 text-slate-200 border border-slate-800 transition">6.0 Software Upgrade & Revision Log</a>
+                        </nav>
+                    </div>
+
+                    <!-- Changeable / Upgradeable Manual Section -->
+                    <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-5 shadow-xl space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                            <h3 data-i18n="manUpgradeTitle" class="text-xs font-bold uppercase tracking-wider text-amber-300">Upgrade & Edit Manual Notes</h3>
+                            <span class="text-[10px] text-slate-400">Included in PDF</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="text-[10px] text-slate-400 block mb-1">Manual Version</label>
+                                <input type="text" id="man-edit-version" value="Rev 9.2" oninput="saveManualUpgrades()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold text-cyan-300">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-slate-400 block mb-1">Revision Date</label>
+                                <input type="date" id="man-edit-date" value="2026-12-03" oninput="saveManualUpgrades()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-slate-400 block mb-1">Custom Upgrade / Site SOP Notes (Appended to Section 6 & PDF)</label>
+                            <textarea id="man-edit-notes" rows="5" oninput="saveManualUpgrades()" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-slate-200">v9.2 Upgrade: Added interactive 3D Bubble-Film Roll Runner animation, PCM latent-heat plateau simulation, Multi-Truck fleet stepper, and IndexedDB offline document vault.</textarea>
+                        </div>
+                        <div class="flex justify-between items-center pt-1">
+                            <button type="button" onclick="resetManualUpgrades()" class="text-[11px] text-rose-400 hover:underline">Reset Manual Notes</button>
+                            <span id="man-save-indicator" class="text-[10px] text-emerald-400">Saved ✓</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column (8 cols): Full English User, Startup, Shutdown & Maintenance Manual -->
+                <div class="lg:col-span-8 space-y-4 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl text-xs text-slate-300 leading-relaxed" id="manual-printable-body">
+                    <div id="man-sec-1" class="space-y-2 border-b border-slate-800 pb-4">
+                        <h3 class="text-sm font-bold text-sky-400">1.0 System Overview & Architecture</h3>
+                        <p>The <strong class="text-white">Krautz-Temax CCRM & 3D Logistics Engine</strong> is a self-contained cold-chain thermal risk management, palletization, fleet load planning, and technical documentation suite. All thermal physics, 3D WebGL geometry rendering, and storage operations run locally inside the browser or mobile WebView without external cloud dependencies.</p>
+                        <ul class="list-disc pl-5 space-y-1 text-slate-300">
+                            <li><strong>Client-Side Persistence:</strong> Active workspace parameters auto-save to <code class="text-cyan-300">localStorage</code>; calibration/ISO templates persist in browser <code class="text-cyan-300">IndexedDB</code>.</li>
+                            <li><strong>Supported Platforms:</strong> Desktop browsers (Chrome, Edge, Safari, Firefox) and native iOS/Android shells built via Capacitor.js.</li>
+                        </ul>
+                    </div>
+
+                    <div id="man-sec-2" class="space-y-2 border-b border-slate-800 pb-4">
+                        <h3 class="text-sm font-bold text-emerald-400">2.0 Startup Procedure (Web & Mobile App)</h3>
+                        <ol class="list-decimal pl-5 space-y-1.5 text-slate-300">
+                            <li><strong>Launch Application:</strong> Open the hosted web URL or tap the <strong class="text-white">Krautz-Temax</strong> app icon on iOS/Android.</li>
+                            <li><strong>Verify Workspace Restoration:</strong> Confirm the status pill in the top banner displays <span class="text-emerald-300 font-semibold">Auto-Save Active / Saved Locally ✓</span>. If opening a shared customer link (<code class="text-cyan-300">?cfg=...</code>), verify the customer's shipment reference automatically populates Page 1.</li>
+                            <li><strong>Select Operating Language:</strong> Choose <strong class="text-white">EN, NL, DE, or FR</strong> from the top-right language selector; all labels, tables, and exports update immediately.</li>
+                            <li><strong>Initialize 3D Viewport:</strong> Verify the 3D scene renders smoothly. Use left-drag to orbit, scroll/pinch to zoom, right-drag to pan, or click <strong class="text-white">Reset 3D</strong> if needed.</li>
+                        </ol>
+                    </div>
+
+                    <div id="man-sec-3" class="space-y-2 border-b border-slate-800 pb-4">
+                        <h3 class="text-sm font-bold text-cyan-400">3.0 Module-by-Module Operating Guide</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                                <strong class="text-white block mb-1">3.1 CCRM & Request Form (Dok.Nr. F05.008)</strong>
+                                Enter client details (Page 1), shipment dimensions/weight, product specific heat (<code class="text-cyan-300">c</code>), active PCM mass, and the 10-step cold-chain profile (Page 2). Inspect the Summer/Winter temperature curve and print the 2-Flap Workshop Cut Ticket.
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                                <strong class="text-white block mb-1">3.2 Dual Box & 3D Palletizer</strong>
+                                Configure outer load dimensions, pallet tare (<code class="text-amber-300">13.5 kg / 25 kg / 10 kg</code>), Temax thermal grade, and stacking pattern (Column vs. Interlocking). Use cutaway sliders to inspect internal layers.
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                                <strong class="text-white block mb-1">3.3 Volume Puzzle, Spherical & Irregular Scan</strong>
+                                Pack mixed-SKU batches (Volume Puzzle), compare FCC hexagonal vs. cubic sphere packing, or upload custom <code class="text-cyan-300">.STL / .OBJ</code> 3D scans to compute container yield.
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                                <strong class="text-white block mb-1">3.4 Truck / ULD, Calculator, Roll Runner & Local Docs</strong>
+                                Step through multi-truck fleets (<code class="text-cyan-300">Truck 1 of N</code>), monitor axle CoG balance and fuel burn (<code class="text-emerald-300">L/100 km</code>), inspect the 3D Bubble-Film Roll Runner animation, and generate style-matched letters from IndexedDB.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="man-sec-4" class="space-y-2 border-b border-slate-800 pb-4">
+                        <h3 class="text-sm font-bold text-amber-400">4.0 Safe Shutdown & Data Backup Procedure</h3>
+                        <ol class="list-decimal pl-5 space-y-1.5 text-slate-300">
+                            <li><strong>Confirm Auto-Save:</strong> Wait 1 second after your final input edit until the banner badge reads <span class="text-emerald-300 font-semibold">Saved Locally ✓</span>.</li>
+                            <li><strong>Export Critical Records:</strong> For permanent archiving or sharing with colleagues, click <strong class="text-white">Save JSON</strong> (full workspace snapshot), <strong class="text-white">Export CCRM (.CSV)</strong>, or <strong class="text-white">Spec PDF</strong> before closing.</li>
+                            <li><strong>Pause Animations / Close Tab:</strong> Switching browser tabs or backgrounding the mobile app automatically pauses the WebGL render loop (<code class="text-cyan-300">visibilitychange</code>) to conserve battery and GPU resources before closing.</li>
+                        </ol>
+                    </div>
+
+                    <div id="man-sec-5" class="space-y-2 border-b border-slate-800 pb-4">
+                        <h3 class="text-sm font-bold text-rose-400">5.0 Preventive Maintenance & Troubleshooting</h3>
+                        <ul class="list-disc pl-5 space-y-1.5 text-slate-300">
+                            <li><strong>Weekly Backup Hygiene:</strong> Export active customer profiles via <strong class="text-white">Save JSON</strong> so configuration baselines are backed up outside browser cache.</li>
+                            <li><strong>WebGL Context Recovery:</strong> If a mobile GPU suspends WebGL after prolonged sleep, switch tabs or tap <strong class="text-white">Reset View</strong> to re-center and redraw the 3D viewport.</li>
+                            <li><strong>Factory Reset:</strong> Use the red <strong class="text-white">Reset</strong> button in the CCRM toolbar to clear <code class="text-cyan-300">localStorage</code> and URL query parameters when starting a clean session.</li>
+                            <li><strong>Mobile Capacitor Sync:</strong> After any HTML/JS code update, run <code class="text-cyan-300">npx cap sync</code> before rebuilding in Xcode or Android Studio.</li>
+                        </ul>
+                    </div>
+
+                    <div id="man-sec-6" class="space-y-2">
+                        <h3 class="text-sm font-bold text-purple-400">6.0 Software Upgrade & Revision Log</h3>
+                        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                            <div class="flex justify-between text-[11px] font-semibold text-white">
+                                <span id="man-display-version">Rev 9.2</span>
+                                <span id="man-display-date" class="text-slate-400">2026-12-03</span>
+                            </div>
+                            <p id="man-display-notes" class="text-slate-300 whitespace-pre-line">v9.2 Upgrade: Added interactive 3D Bubble-Film Roll Runner animation, PCM latent-heat plateau simulation, Multi-Truck fleet stepper, and IndexedDB offline document vault.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Commercial RFQ / Request Quote Modal -->
+    <div id="rfqModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-2">
+                    <span class="bg-emerald-500/20 text-emerald-400 p-2 rounded-lg"><i data-lucide="send" class="w-4 h-4"></i></span>
+                    <div>
+                        <h3 data-i18n="rfqTitle" class="text-base font-bold text-white">Request Krautz-Temax Packaging Quote</h3>
+                        <p data-i18n="rfqSub" class="text-[11px] text-slate-400">Includes CCRM thermal validation, 2-blanket roll cut & pallet specs</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeRfqModal()" class="text-slate-400 hover:text-white p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div><label data-i18n="lblRfqComp" class="text-[11px] text-slate-400 block mb-1">Company Name</label><input type="text" id="rfqCompany" data-i18n-placeholder="phRfqComp" placeholder="e.g. Pharma Logistics NV" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white"></div>
+                <div><label data-i18n="lblRfqEmail" class="text-[11px] text-slate-400 block mb-1">Contact Email</label><input type="email" id="rfqEmail" placeholder="name@company.com" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white"></div>
+            </div>
+            <div>
+                <label data-i18n="lblRfqWebhook" class="text-[11px] text-slate-400 block mb-1">Optional Direct Webhook Endpoint (Leave blank for Email Client)</label>
+                <input type="url" id="rfqWebhookUrl" placeholder="https://hooks.zapier.com/... or Formspree URL" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-cyan-300">
+            </div>
+            <div>
+                <label data-i18n="lblRfqSpec" class="text-[11px] text-slate-400 block mb-1">Generated CCRM & Packaging Specification</label>
+                <textarea id="rfqSummaryText" rows="9" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-slate-200"></textarea>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                <button type="button" onclick="copyRfqText()" id="copyRfqBtn" data-i18n="btnCopyRfqSpec" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 rounded-xl border border-slate-700 transition">📋 Copy Spec to Clipboard</button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeRfqModal()" data-i18n="btnCancel" class="px-3 py-2 text-xs text-slate-400 hover:text-white">Cancel</button>
+                    <button type="button" onclick="sendRfqEmail()" id="sendRfqSubmitBtn" data-i18n="btnSendRfq" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white rounded-xl shadow transition">Send RFQ to Krautz-Temax →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800 bg-slate-900/40 text-center py-4 text-xs text-slate-500 space-y-1">
+        <div data-i18n="footerCopy">© 2026 Krautz-Temax NV. All rights reserved. CCRM Cold Chain Risk Management & 3D Thermal Packaging Technology.</div>
+        <div><span data-i18n="footerVisit">Visit our official website at</span> <a href="https://krautz.org/" target="_blank" class="text-blue-500 hover:text-blue-400 underline font-medium">krautz.org</a>.</div>
+    </footer>
+    <!-- JavaScript Application: Part 2A (Full i18n, IndexedDB Vault, Auto-Save, Upgradeable User Manual PDF, Summer/Winter Chart Crosshair, Latent PCM Plateau CCRM & Cut Ticket) -->
     <script>
         (function preventUnwantedAutoRefresh() {
             document.querySelectorAll('meta[http-equiv="refresh" i]').forEach(el => el.remove());
@@ -857,6 +1628,7 @@
             saveManualUpgrades();
             const ver = document.getElementById('man-edit-version')?.value || 'Rev 9.2';
             const dt = document.getElementById('man-edit-date')?.value || '2026-12-03';
+            const notes = (document.getElementById('man-edit-notes')?.value || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             const bodyEl = document.getElementById('manual-printable-body');
             const contentHtml = bodyEl ? bodyEl.innerHTML : '';
 
@@ -879,6 +1651,7 @@
     h3 { color: #004c99; font-size: 15px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; margin-top: 20px; }
     code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; color: #0369a1; }
     strong { color: #0f172a !important; }
+    .rev-box { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 12px; margin-top: 10px; white-space: pre-line; }
     .footer { margin-top: 30px; padding-top: 10px; border-top: 1px solid #cbd5e1; font-size: 11px; color: #64748b; text-align: center; }
     @media print { .no-print { display: none; } body { margin: 20px; } }
 </style>
@@ -1140,7 +1913,7 @@
                 btnPrevSop: '← Prev', btnAutoSop: 'Auto', btnNextSop: 'Next Step →', btnReset3D: 'Reset 3D',
                 legSopPallet: 'Pallet', legSopCargo: 'Cargo', legSopFlap1: 'Insulation / Flap 1', legSopFlap2: 'Flap 2', legSopSeal: 'Seal / Strap',
                 lblDragHint: 'Drag to rotate • Scroll to zoom',
-                runnerTitle: '3D Bubble-Film Roll Unrolling Runner', runnerSub: 'Runner holds the free end of the bubble film while pulling it off the roll.',
+                runnerTitle: '3D Bubble-Film Roll Unrolling Runner', runnerSub: 'Continuous 60fps Three.js character running & unrolling Temax bubble film.',
                 lblRunSpeed: 'Sprint Speed', lblFilmTrail: 'Unrolled Bubble Film Length', lblGoofyBounce: 'Energy & Wacky Stride Amplitude',
                 runnerViewTitle: 'Interactive 3D Bubble-Film Unroll Stage',
                 manBannerTitle: 'KRAUTZ-TEMAX CCRM & 3D LOGISTICS — USER, STARTUP & MAINTENANCE MANUAL',
@@ -1306,7 +2079,7 @@
                 btnPrevSop: '← Vorige', btnAutoSop: 'Auto', btnNextSop: 'Volgende →', btnReset3D: 'Reset 3D',
                 legSopPallet: 'Pallet', legSopCargo: 'Lading', legSopFlap1: 'Isolatie / Flap 1', legSopFlap2: 'Flap 2', legSopSeal: 'Band / Sluiting',
                 lblDragHint: 'Sleep om te draaien • Scroll om te zoomen',
-                runnerTitle: '3D Noppenfolie Rol-Afroller Animatie', runnerSub: 'Loper houdt het uiteinde van de noppenfolie vast en trekt het van de rol.',
+                runnerTitle: '3D Noppenfolie Rol-Afroller Animatie', runnerSub: 'Continue 60fps Three.js figuur die Temax noppenfolie afrolt.',
                 lblRunSpeed: 'Loopsnelheid', lblFilmTrail: 'Afgerolde Folielengte', lblGoofyBounce: 'Energie & Loopbeweging',
                 runnerViewTitle: 'Interactieve 3D Noppenfolie Rol-Stage',
                 manBannerTitle: 'KRAUTZ-TEMAX CCRM & 3D LOGISTICS — GEBRUIKERS- & ONDERHOUDSHANDLEIDING',
@@ -1374,7 +2147,7 @@
                 optModeAir: '✈️ Luchtvracht (DIM /6000)', optModeRoad: '🚛 Weg / Zee LTL', lblFreightRate: 'Vrachttarief (€ / kg)',
                 roiCompTitle: 'Vlakke Temax vs. Vaste EPS-Schuim ROI', lblBasedOrder: 'Op Basis van Orderhoeveelheid',
                 cutSummaryTitle: 'Hoofdrol Rendementsoverzicht', lblCrossWrapSys: '2-Flap / Deken Kruiswikkel Systeem',
-                gradeTableTitle: 'Vergelijking Temax Isolatiegraden', lblSimRoute: 'Simuléerd op Huidige Route',
+                gradeTableTitle: 'Vergelijking Temax Isolatiegraden', lblSimRoute: 'Gesimuleerd op Huidige Route',
                 thGrade: 'Graad', thWall: 'Wand', thRval: 'R-Waarde', thSummer: 'Zomerpiek', thWinter: 'Winterdal', thStatus: 'Status',
                 rfqTitle: 'Offerte Aanvragen bij Krautz-Temax', rfqSub: 'Inclusief CCRM thermische validatie, 2-flap snijmaten & palletspecs',
                 lblRfqComp: 'Bedrijfsnaam', phRfqComp: 'bijv. Pharma Logistics NV', lblRfqEmail: 'Contact E-mail',
@@ -1391,13 +2164,13 @@
                 optTare13: '13.5 kg — Zwaar Droog Hout', optTare25: '25.0 kg — Standaard EPAL Pallet', optTare10: '10.0 kg — Farma / Kunststof Pallet',
                 lblThermalBlanket: 'Temax Thermische Hoes & Koeling:', lblInsulationGrade: 'Isolatiegraad',
                 optGradeNone: 'Geen (0 cm Wand)', optGrade1000: 'Temax-1000 (1.5 cm)', optGrade2000: 'Temax-2000 (2.2 cm)',
-                optGrade4000: 'Temax-4000 (3.0 cm)', optGradeVip: 'VIP/EPS Box (5.0 cm)',
+                optGrade4000: 'Temax-4000 (3.0 cm)', optGradeVip: 'VIP/EPS Doos (5.0 cm)',
                 lblTempZone: 'Temp Zone / PCM', optZoneAmb: 'Omgeving (0% Koeling)', optZoneChill: '+2°C tot +8°C (12% PCM)', optZoneFroz: '-20°C Diepvries (18% Gel/Droogijs)',
                 lblStackPattern: 'Stapelpatroon:', btnColStack: '🧱 Kolomstapel', btnColStackSub: 'Gecentreerd Verticaal',
                 btnBrickStack: '🔀 Verbandstapel', btnBrickStackSub: 'Wisselende Lagen',
                 lblCartonProtection: 'Karton Stabilisatie & Bescherming:',
-                lblSheetCarton: 'Tussenlegvellen (Sheet Carton)', lblSheetCartonSub: '0.4 cm carton tussen elke laag', lblSheetShort: 'Tussenlegvellen Tussen Lagen',
-                lblCornerGuards: 'Carton Hoeklatten (Corner Guards)', lblCornerGuardsSub: '4× hoekprofielen op de stapelhoeken', lblCornerShort: 'Karton Hoeklatten (4 Hoeken)',
+                lblSheetCarton: 'Tussenlegvellen (Sheet Carton)', lblSheetCartonSub: '0.4 cm karton tussen elke laag', lblSheetShort: 'Tussenlegvellen Tussen Lagen',
+                lblCornerGuards: 'Karton Hoeklatten (Corner Guards)', lblCornerGuardsSub: '4× hoekprofielen op de stapelhoeken', lblCornerShort: 'Karton Hoeklatten (4 Hoeken)',
                 lblUnitSpecsBadge: 'Stukspecs', lblUnitWeight: 'Stukgewicht (kg)', lblMaxPayload: 'Max Draaggewicht (kg)',
                 lblOrderQty: 'Totale Orderhoeveelheid (Dozen):',
                 optViewFull: 'Weergave: 1 Volle Pallet', optViewPartial: 'Weergave: Restant Pallet', optViewAll: 'Weergave: Alle Pallets',
@@ -1472,7 +2245,7 @@
                 btnPrevSop: '← Zurück', btnAutoSop: 'Auto', btnNextSop: 'Weiter →', btnReset3D: 'Reset 3D',
                 legSopPallet: 'Palette', legSopCargo: 'Ladung', legSopFlap1: 'Isolierung / Bahn 1', legSopFlap2: 'Bahn 2', legSopSeal: 'Band / Fixierung',
                 lblDragHint: 'Ziehen zum Drehen • Scrollen zum Zoomen',
-                runnerTitle: '3D Luftpolsterfolien-Abroller Läufer', runnerSub: 'Läufer hält das Folienende und zieht die Folie von der Rolle.',
+                runnerTitle: '3D Luftpolsterfolien-Abroller Läufer', runnerSub: 'Kontinuierliche 60fps Three.js Figur beim Abrollen von Temax-Folie.',
                 lblRunSpeed: 'Laufgeschwindigkeit', lblFilmTrail: 'Abgerollte Folienlänge', lblGoofyBounce: 'Energie & Schrittbewegung',
                 runnerViewTitle: 'Interaktive 3D Luftpolsterfolien-Bühne',
                 manBannerTitle: 'KRAUTZ-TEMAX CCRM & 3D LOGISTICS — BENUTZER- & WARTUNGSHANDBUCH',
@@ -1520,7 +2293,7 @@
                 legPerson180: '1.80m Person', legCogBeam: 'Schwerpunkt (CoG)',
                 calcTitle: 'Multi-Methoden Logistikrechner', calcSub: 'Formeln wechseln oder Normalen Rechner nutzen.',
                 calcSec1: '1. Berechnungsmethode', optCalcThermal: 'Thermische Wärmelast (Q = m·c·ΔT & U·A·ΔT)',
-                optCalcPallet: 'Palletfit (Ausrichtungen vs. Verbund)', optCalcFuel: 'Verbrauch / 100 km (Linear vs. Kühlung/Schwer)',
+                optCalcPallet: 'Palettenfit (Ausrichtungen vs. Verbund)', optCalcFuel: 'Verbrauch / 100 km (Linear vs. Kühlung/Schwer)',
                 optCalcNormal: 'Normaler Rechner (Standardrechnen & Tastenfeld)', calcSec2: '2. Produkt- & Ladeparameter',
                 lblUnitWeightShort: 'Stückgewicht (kg)', lblDeltaT: 'ΔT (°C)', lblTransitHrs: 'Transportstunden (h)',
                 lblSpecHeatShort: 'Spez. Wärme c (J/kg·K)', lblTareShort: 'Palettengewicht (kg)', lblNormalCalc: 'Normaler Rechner',
@@ -1528,7 +2301,7 @@
                 lblCalcBreakdown: 'Aufschlüsselung Berechnungsmethode', lblCalcHistory: 'Verlauf Normaler Rechner',
                 localAiTitle: 'Offline Lokale Docs, Kalibrierung & Qualifikation', localAiSub: 'Browser IndexedDB-Tresor & Kundenbrief-Generator.',
                 lblMatchStyle: 'Stil früherer Dokumente & E-Mails übernehmen',
-                lblStyleTemplate: 'Stilvorlage E-mail / Brief ({{company}}, {{shipRef}}, {{grade}}, {{startTemp}}, {{outerTemp}}, {{hours}})',
+                lblStyleTemplate: 'Stilvorlage E-Mail / Brief ({{company}}, {{shipRef}}, {{grade}}, {{startTemp}}, {{outerTemp}}, {{hours}})',
                 laiSec1: '1. Kalibrierungs- / Qualifikationsparameter', lblCustReq: 'Kunde / Anfrage', lblDocType: 'Dokumenttyp',
                 optDocQual: 'Thermische Qualifikation & Kalibrierung', optDocIso: 'ISO Dokumentationspaket', optDocLetter: 'Testbericht & Kundenbrief',
                 lblStartC: 'Start °C', lblSafeRange: 'Sicherer Bereich', laiSec2: '2. Offline Tresordateien & E-Mails',
@@ -1552,21 +2325,21 @@
                 lblLength: 'Länge (X)', lblWidth: 'Breite (Z)', lblHeight: 'Höhe (Y)',
                 lblBaseMode: 'Platzierung (Palette / Boden):', lblBaseModeShort: 'Platzierung:',
                 modePallet: '🪵 Palettiert', modePalletSub: '+15 cm Holzpalette',
-                modeFloor: '🏭 Direct auf Boden', modeFloorSub: 'Auf Betonboden',
+                modeFloor: '🏭 Direkt auf Boden', modeFloorSub: 'Auf Betonboden',
                 lblEmptyPalletWt: 'Leeres Palettengewicht (kg)',
                 optTare13: '13.5 kg — Schweres Trockenholz', optTare25: '25.0 kg — Standard EPAL Palette', optTare10: '10.0 kg — Pharma / Kunststoffpalette',
                 lblThermalBlanket: 'Temax Thermohaube & Kühlmittel:', lblInsulationGrade: 'Isolierstufe',
                 optGradeNone: 'Keine (0 cm Wand)', optGrade1000: 'Temax-1000 (1.5 cm)', optGrade2000: 'Temax-2000 (2.2 cm)',
                 optGrade4000: 'Temax-4000 (3.0 cm)', optGradeVip: 'VIP/EPS Box (5.0 cm)',
                 lblTempZone: 'Temp-Zone / PCM', optZoneAmb: 'Umgebung (0% Kühlung)', optZoneChill: '+2°C bis +8°C (12% PCM)', optZoneFroz: '-20°C Tiefkühl (18% Gel/Trockeneis)',
-                lblStackPattern: 'Stapelmuster:', btnColStack: '🧱 Säulenstapel', btnColStackSub: 'Zentriert Verticaal',
+                lblStackPattern: 'Stapelmuster:', btnColStack: '🧱 Säulenstapel', btnColStackSub: 'Zentriert Vertikal',
                 btnBrickStack: '🔀 Im Verbund', btnBrickStackSub: 'Wechselnde Lagen',
                 lblCartonProtection: 'Kartonstabilisierung & Kantenschutz:',
                 lblSheetCarton: 'Zwischenlagenkarton (Sheet Carton)', lblSheetCartonSub: '0.4 cm Karton zwischen jeder Lage', lblSheetShort: 'Zwischenlagenkarton Zwischen Lagen',
                 lblCornerGuards: 'Karton Hoeklatten (Kantenschutz)', lblCornerGuardsSub: '4× Kantenschutzprofile an den Ecken', lblCornerShort: 'Karton Hoeklatten (4 Ecken)',
-                lblUnitSpecsBadge: 'Stückdaten', lblUnitWeight: 'Stückgewicht (kg)', lblMaxPayload: 'Max. Nutzlast (kg)',
+                lblUnitSpecsBadge: 'Stückdaten', lblUnitWeight: 'Stukgewicht (kg)', lblMaxPayload: 'Max. Nutzlast (kg)',
                 lblOrderQty: 'Gesamtauftragsmenge (Kartons):',
-                optViewFull: 'Ansicht: 1 Volle Pallet', optViewPartial: 'Ansicht: Restpalette', optViewAll: 'Ansicht: Alle Paletten',
+                optViewFull: 'Ansicht: 1 Volle Palette', optViewPartial: 'Ansicht: Restpalette', optViewAll: 'Ansicht: Alle Paletten',
                 lblAutoRotate: 'Auto-Optimierung 3D-Drehung', lblAutoRotateSub: 'Testet alle 6 Ausrichtungen',
                 lblSqueeze: 'Klemmung / Kompression', lblSqueezeSub: '10% Kompressionstoleranz',
                 lblQuickPresets: 'Schnellvorlagen', btnPresetEuro: 'Europallet (120×80×100)', btnPresetBlock: 'Blockpalette (120×100×120)',
@@ -1638,7 +2411,7 @@
                 btnPrevSop: '← Préc.', btnAutoSop: 'Auto', btnNextSop: 'Suivant →', btnReset3D: 'Reset 3D',
                 legSopPallet: 'Palette', legSopCargo: 'Charge', legSopFlap1: 'Isolation / Flap 1', legSopFlap2: 'Flap 2', legSopSeal: 'Sangle / Scellé',
                 lblDragHint: 'Glisser pour pivoter • Molette pour zoomer',
-                runnerTitle: 'Coureur Déroulant Rouleau Film Bulles 3D', runnerSub: 'Le coureur tient l’extrémité du film et tire la bande hors du rouleau.',
+                runnerTitle: 'Coureur Déroulant Rouleau Film Bulles 3D', runnerSub: 'Personnage Three.js 60fps courant et déroulant un rouleau Temax.',
                 lblRunSpeed: 'Vitesse de Course', lblFilmTrail: 'Longueur Film Déroulé', lblGoofyBounce: 'Énergie & Amplitude Foulée',
                 runnerViewTitle: 'Scène Interactive Déroulement Rouleau 3D',
                 manBannerTitle: 'KRAUTZ-TEMAX CCRM & 3D LOGISTICS — MANUEL UTILISATEUR & MAINTENANCE',
@@ -1678,7 +2451,7 @@
                 lblDoubleStack: 'Autoriser Double Empilage', lblDoubleStackSub: '2e niveau si hauteur disponible',
                 lblRotatePallets: 'Rotation Auto Palettes (80×120 vs 120×80)', lblRotatePalletsSub: 'Optimise les palettes au sol',
                 trSec6: '6. Détails Remorque, Froid & Échelle', lblShowPerson: '🧍 Personne 1.80m', lblShowDock: '🏭 Quai TEMAX',
-                lblShowReefer: '❄️ Thermo King', lblShowPvc: '🧱 PVC / Lot', btnRecalcFleet: 'Recalculer Chargement Flotte',
+                lblShowReefer: '❄️ Thermo King', lblShowPvc: '🧱 Parois PVC / Lot', btnRecalcFleet: 'Recalculer Chargement Flotte',
                 trViewTitle: 'Remorque Frigo 3D au Quai TEMAX & Échelle 1.80m',
                 trViewSub: 'Quai arrière avec enseigne TEMAX, Thermo King, essieux, cloisons, colis & personne 1.80m',
                 lblTierCut: 'Coupe Niveaux (Hauteur)', lblLenCut: 'Coupe Longueur (Plan X)',
@@ -1696,7 +2469,7 @@
                 lblMatchStyle: 'Reprendre le style des courriers et e-mails précédents',
                 lblStyleTemplate: 'Modèle Style Courrier / E-mail ({{company}}, {{shipRef}}, {{grade}}, {{startTemp}}, {{outerTemp}}, {{hours}})',
                 laiSec1: '1. Paramètres Étalonnage / Qualification', lblCustReq: 'Client / Demande', lblDocType: 'Type de Document',
-                optDocQual: 'Qualification Thermique & Étalonnage', optDocIso: 'ISO Documentation Package', optDocLetter: 'Test Report & Customer Letter',
+                optDocQual: 'Qualification Thermique & Étalonnage', optDocIso: 'Dossier Documentation ISO', optDocLetter: 'Rapport Test & Lettre Client',
                 lblStartC: 'Départ °C', lblSafeRange: 'Plage Sûre', laiSec2: '2. Fichiers & E-mails Hors-Ligne',
                 btnAddFolder: '+ Dossier / Fichiers', btnResetVault: 'Reset Coffre', phFilterDocs: 'Filtrer ISO, étal., lettre, e-mail...',
                 btnGenStyleDoc: 'Générer Document Adapté', lblGenOutTitle: 'Sortie Qualification / Brouillon E-mail',
@@ -3046,72 +3819,26 @@ ol { font-size: 13px; line-height: 1.6; }
             }
 
             clearGroupChildren(v.rootGroup);
-            v.rootGroup.add(buildConcreteFloorMesh(320, 180, 560, 300));
+            v.rootGroup.add(buildConcreteFloorMesh(260, 160, 480, 260));
 
             const stride = Math.sin(runnerPhase);
             const strideCos = Math.cos(runnerPhase);
             const absStride = Math.abs(stride);
 
-            // Runner sprints ahead pulling the free end of the bubble film out from the roll stand
-            const pullSurge = Math.sin(runnerPhase * 0.5) * 26 * ampScale;
-            const runnerX = Math.max(55, trailLen * 0.42 + pullSurge);
+            const xOffset = stride * 26 * ampScale;
             const zWobble = Math.sin(runnerPhase * 2) * 8 * ampScale;
             const yBounce = absStride * 14 * ampScale;
-            const torsoLean = 0.28 + strideCos * 0.09 * ampScale;
+            const torsoLean = 0.24 + strideCos * 0.09 * ampScale;
             const headLaughNod = Math.sin(runnerPhase * 4) * 0.14 * ampScale;
-            const goofyTwist = Math.sin(runnerPhase * 1.5) * 0.2 * ampScale;
+            const goofyTwist = Math.sin(runnerPhase * 1.5) * 0.22 * ampScale;
 
-            const standMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
-            const accentMat = new THREE.MeshLambertMaterial({ color: 0xf59e0b });
-            const filmRollMat = new THREE.MeshPhongMaterial({
-                color: 0x22d3ee, emissive: 0x0891b2, emissiveIntensity: 0.25,
-                transparent: true, opacity: 0.82, shininess: 80
-            });
-
-            // Stationary roll dispenser stand on the left (-X), where the bubble film unrolls from
-            const rollX = runnerX - trailLen;
-            const spoolRadius = 21;
-            const spoolWidth = 46;
-            const spoolAxisY = 54;
-
-            const rollStandGroup = new THREE.Group();
-            rollStandGroup.position.set(rollX, 0, 0);
-
-            const basePlate = new THREE.Mesh(new THREE.BoxGeometry(34, 5, spoolWidth + 24), standMat);
-            basePlate.position.set(0, 2.5, 0);
-            rollStandGroup.add(basePlate);
-
-            const postGeo = new THREE.BoxGeometry(6, spoolAxisY, 6);
-            [-spoolWidth / 2 - 7, spoolWidth / 2 + 7].forEach(pz => {
-                const post = new THREE.Mesh(postGeo, standMat);
-                post.position.set(0, spoolAxisY / 2, pz);
-                rollStandGroup.add(post);
-            });
-
-            const spinningRoll = new THREE.Group();
-            spinningRoll.position.set(0, spoolAxisY, 0);
-            spinningRoll.rotation.z = -runnerPhase * 1.65;
-
-            const filmRollGeo = new THREE.CylinderGeometry(spoolRadius, spoolRadius, spoolWidth, 26);
-            filmRollGeo.rotateX(Math.PI / 2);
-            const filmRollMesh = new THREE.Mesh(filmRollGeo, filmRollMat);
-            filmRollMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(filmRollGeo), new THREE.LineBasicMaterial({ color: 0xa5f3fc })));
-            spinningRoll.add(filmRollMesh);
-
-            const coreGeo = new THREE.CylinderGeometry(6, 6, spoolWidth + 18, 16);
-            coreGeo.rotateX(Math.PI / 2);
-            spinningRoll.add(new THREE.Mesh(coreGeo, accentMat));
-
-            rollStandGroup.add(spinningRoll);
-            v.rootGroup.add(rollStandGroup);
-
-            // Running man holding the free leading end of the bubble film
             const runnerGroup = new THREE.Group();
-            runnerGroup.position.set(runnerX, yBounce, zWobble);
+            runnerGroup.position.set(xOffset, yBounce, zWobble);
             runnerGroup.rotation.y = goofyTwist;
 
             const suitMat = new THREE.MeshPhongMaterial({ color: 0x0284c7, emissive: 0x0369a1, emissiveIntensity: 0.25, shininess: 60 });
             const limbMat = new THREE.MeshPhongMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.2, shininess: 50 });
+            const accentMat = new THREE.MeshLambertMaterial({ color: 0xf59e0b });
             const grinMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
 
             const hipY = 88;
@@ -3151,7 +3878,9 @@ ol { font-size: 13px; line-height: 1.6; }
             headGroup.position.set(0, 64, 0);
             headGroup.rotation.z = headLaughNod;
             const headGeo = new THREE.SphereGeometry(12.5, 20, 16);
-            headGroup.add(new THREE.Mesh(headGeo, limbMat));
+            const head = new THREE.Mesh(headGeo, limbMat);
+            headGroup.add(head);
+
             const grinGeo = new THREE.BoxGeometry(4, 5.5, 11);
             const grin = new THREE.Mesh(grinGeo, grinMat);
             grin.position.set(10.5, -2.5, 0);
@@ -3161,6 +3890,7 @@ ol { font-size: 13px; line-height: 1.6; }
             const leftArmPivot = new THREE.Group();
             leftArmPivot.position.set(0, 48, -19);
             leftArmPivot.rotation.z = -0.55 - strideCos * 0.55 * ampScale;
+            leftArmPivot.rotation.x = 0.25 * ampScale;
             const armGeo = new THREE.CylinderGeometry(4.8, 4.0, 38, 10);
             const lArm = new THREE.Mesh(armGeo, limbMat);
             lArm.position.y = -19;
@@ -3169,62 +3899,74 @@ ol { font-size: 13px; line-height: 1.6; }
 
             const rightArmPivot = new THREE.Group();
             rightArmPivot.position.set(0, 48, 19);
-            rightArmPivot.rotation.z = -0.78 + strideCos * 0.25 * ampScale;
+            rightArmPivot.rotation.z = -0.65 + strideCos * 0.45 * ampScale;
+            rightArmPivot.rotation.x = -0.22 * ampScale;
             const rArm = new THREE.Mesh(armGeo, limbMat);
             rArm.position.y = -19;
             rightArmPivot.add(rArm);
 
-            const freeEndAnchor = new THREE.Object3D();
-            freeEndAnchor.position.set(4, -36, -10);
-            rightArmPivot.add(freeEndAnchor);
+            const spoolGroup = new THREE.Group();
+            spoolGroup.position.set(10, -38, 0);
+            spoolGroup.rotation.x = runnerPhase * 1.35;
 
+            const spoolRadius = 19;
+            const spoolWidth = 46;
+            const filmRollGeo = new THREE.CylinderGeometry(spoolRadius, spoolRadius, spoolWidth, 24);
+            filmRollGeo.rotateX(Math.PI / 2);
+            const filmRollMat = new THREE.MeshPhongMaterial({
+                color: 0x22d3ee, emissive: 0x0891b2, emissiveIntensity: 0.25,
+                transparent: true, opacity: 0.78, shininess: 80
+            });
+            const filmRollMesh = new THREE.Mesh(filmRollGeo, filmRollMat);
+            filmRollMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(filmRollGeo), new THREE.LineBasicMaterial({ color: 0xa5f3fc })));
+            spoolGroup.add(filmRollMesh);
+
+            const coreGeo = new THREE.CylinderGeometry(5.5, 5.5, spoolWidth + 14, 14);
+            coreGeo.rotateX(Math.PI / 2);
+            const coreMesh = new THREE.Mesh(coreGeo, accentMat);
+            spoolGroup.add(coreMesh);
+
+            rightArmPivot.add(spoolGroup);
             torsoPivot.add(rightArmPivot);
             runnerGroup.add(torsoPivot);
             v.rootGroup.add(runnerGroup);
 
-            runnerGroup.updateMatrixWorld(true);
-            const handWorldPos = new THREE.Vector3();
-            freeEndAnchor.getWorldPosition(handWorldPos);
+            const spoolWorldPos = new THREE.Vector3();
+            spoolGroup.getWorldPosition(spoolWorldPos);
 
-            // Unrolled bubble-film sheet stretching from the stand roll out to the free end held by the runner
-            const startX = rollX;
-            const endX = handWorldPos.x;
-            const spanX = Math.max(20, endX - startX);
             const sheetWidth = 44;
-            const segs = 32;
-
-            const trailGeo = new THREE.PlaneGeometry(spanX, sheetWidth, segs, 2);
+            const segs = 28;
+            const trailGeo = new THREE.PlaneGeometry(trailLen, sheetWidth, segs, 2);
             trailGeo.rotateX(-Math.PI / 2);
             const posAttr = trailGeo.attributes.position;
-            const startY = spoolAxisY + spoolRadius * 0.7;
-            const endY = handWorldPos.y;
-
             for (let i = 0; i < posAttr.count; i++) {
                 const lx = posAttr.getX(i);
-                const t = (lx + spanX / 2) / spanX; // 0 at roll stand -> 1 at runner's hand
-                const baseLineY = startY + (endY - startY) * t;
-                const sag = Math.sin(t * Math.PI) * -12;
-                const rippleY = Math.sin(t * Math.PI * 5 - runnerPhase * 2.4) * (5 + t * 7) * ampScale * Math.sin(t * Math.PI);
-                const flutterZ = Math.cos(t * Math.PI * 4 - runnerPhase * 1.8) * 4.5 * ampScale * t;
-                posAttr.setXYZ(i, lx, baseLineY + sag + rippleY, flutterZ);
+                const t = (lx + trailLen / 2) / Math.max(1, trailLen);
+                const waveY = Math.sin(t * Math.PI * 5 - runnerPhase * 2.2) * (6 + t * 9) * ampScale;
+                const flutterZ = Math.cos(t * Math.PI * 4 - runnerPhase * 1.8) * 5 * ampScale;
+                posAttr.setXYZ(i, lx, waveY, flutterZ);
             }
             trailGeo.computeVertexNormals();
 
             const trailMat = new THREE.MeshPhongMaterial({
-                color: 0x22d3ee, emissive: 0x0e7490, emissiveIntensity: 0.24,
-                transparent: true, opacity: 0.46, side: THREE.DoubleSide, depthWrite: false
+                color: 0x22d3ee, emissive: 0x0e7490, emissiveIntensity: 0.22,
+                transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false
             });
             const trailMesh = new THREE.Mesh(trailGeo, trailMat);
-            trailMesh.position.set((startX + endX) / 2, 0, handWorldPos.z * 0.5);
+            trailMesh.position.set(
+                spoolWorldPos.x - trailLen / 2,
+                Math.max(12, spoolWorldPos.y * 0.65),
+                spoolWorldPos.z
+            );
             v.rootGroup.add(trailMesh);
 
-            const bubbleGeo = new THREE.SphereGeometry(2.5, 8, 8);
-            const bubbleMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.75 });
-            for (let b = 0; b < 20; b++) {
-                const t = (b + 0.5) / 20;
-                const bx = startX + t * spanX;
-                const bz = handWorldPos.z * 0.5 + (((b * 19) % 100) / 100 - 0.5) * (sheetWidth * 0.78);
-                const by = startY + (endY - startY) * t + Math.sin(t * Math.PI) * -12 + Math.sin(t * Math.PI * 5 - runnerPhase * 2.4) * (5 + t * 7) * ampScale * Math.sin(t * Math.PI) + 2.2;
+            const bubbleGeo = new THREE.SphereGeometry(2.6, 8, 8);
+            const bubbleMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.72 });
+            for (let b = 0; b < 18; b++) {
+                const frac = (b / 18);
+                const bx = spoolWorldPos.x - frac * trailLen * 0.92;
+                const bz = spoolWorldPos.z + (((b * 17) % 100) / 100 - 0.5) * (sheetWidth * 0.78);
+                const by = Math.max(6, spoolWorldPos.y * 0.65 + Math.sin(frac * Math.PI * 5 - runnerPhase * 2.2) * (6 + frac * 9) * ampScale + 2.5);
                 const bub = new THREE.Mesh(bubbleGeo, bubbleMat);
                 bub.position.set(bx, by, bz);
                 v.rootGroup.add(bub);
@@ -3233,8 +3975,8 @@ ol { font-size: 13px; line-height: 1.6; }
 
             const teleEl = document.getElementById('runner-telemetry');
             if (teleEl) {
-                const pulledMeters = (Math.abs(runnerPhase) * 0.14).toFixed(1);
-                teleEl.innerText = `Pull Span: ${Math.round(spanX)} cm • Pulled Off Roll: ${pulledMeters} m • Stride: ${(ampScale * 100).toFixed(0)}%`;
+                const metersUnrolled = (Math.abs(runnerPhase) * 0.12).toFixed(1);
+                teleEl.innerText = `Trail: ${trailLen} cm • Unrolled: ${metersUnrolled} m • Stride: ${(ampScale * 100).toFixed(0)}%`;
             }
         }
 
@@ -3516,8 +4258,8 @@ ol { font-size: 13px; line-height: 1.6; }
                 v.renderer.setSize(v.container.clientWidth, v.container.clientHeight);
             }
             if (key === 'runner') {
-                v.camera.position.set(110, 155, 310);
-                v.controls.target.set(0, 75, 0);
+                v.camera.position.set(140, 145, 290);
+                v.controls.target.set(-30, 85, 0);
                 v.controls.update();
                 return;
             }
