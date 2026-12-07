@@ -4,7 +4,7 @@
     <link rel="icon" type="image/png" href="Logo.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Krautz-Temax Pro Logistics - CCRM, Thermal Request & 3D Engine</title>
+    <title>Krautz-Temax Pro Logistics - 3D Insulation Finder, CCRM & 3D Engine</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -54,7 +54,7 @@
                     <h1 class="text-sm sm:text-base font-bold tracking-tight text-white flex items-center gap-1.5">
                         KRAUTZ-TEMAX <span class="text-[10px] px-1.5 py-0.5 rounded bg-krautz-500/20 text-krautz-400 border border-krautz-500/30">CCRM + 3D</span>
                     </h1>
-                    <p id="headerSubtitle" data-i18n="headerSubtitle" class="text-[10px] text-slate-400 hidden 2xl:block">Temax Insulation Request, CCRM Thermal Engine & 3D Palletizer</p>
+                    <p id="headerSubtitle" data-i18n="headerSubtitle" class="text-[10px] text-slate-400 hidden 2xl:block">3D Insulation Finder, CCRM Thermal Engine & 3D Palletizer</p>
                 </div>
             </div>
 
@@ -62,6 +62,9 @@
             <nav class="flex flex-wrap gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
                 <button type="button" onclick="switchTab('pack-ccrm')" id="btn-pack-ccrm" class="tab-btn px-2 py-1 text-[11px] font-medium rounded-lg transition-all bg-krautz-500 text-white shadow flex items-center gap-1">
                     <i data-lucide="file-check-2" class="w-3.5 h-3.5"></i> <span data-i18n="tabCcrm">CCRM & Form</span>
+                </button>
+                <button type="button" onclick="switchTab('pack-finder')" id="btn-pack-finder" class="tab-btn px-2 py-1 text-[11px] font-medium rounded-lg transition-all text-slate-400 hover:text-white flex items-center gap-1">
+                    <i data-lucide="compass" class="w-3.5 h-3.5 text-cyan-400"></i> <span data-i18n="tabFinder">3D Insulation Finder</span>
                 </button>
                 <button type="button" onclick="switchTab('pack-dual')" id="btn-pack-dual" class="tab-btn px-2 py-1 text-[11px] font-medium rounded-lg transition-all text-slate-400 hover:text-white flex items-center gap-1">
                     <i data-lucide="box" class="w-3.5 h-3.5"></i> <span data-i18n="tabDual">Dual Box & 3D</span>
@@ -161,13 +164,16 @@
                 </div>
             </div>
 
-            <!-- Quick Cold-Chain Scenario Bar -->
+            <!-- Quick Cold-Chain Scenario Bar + Direct Link to 3D Insulation Finder -->
             <div class="bg-slate-900/90 border border-slate-800 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
                 <span data-i18n="lblScenarioBar" class="text-[11px] font-bold uppercase tracking-wider text-cyan-300">Quick Cold-Chain Scenarios:</span>
                 <div class="flex flex-wrap items-center gap-2 text-xs">
                     <button type="button" onclick="applyColdChainScenario('pharma28')" class="px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 border border-sky-500/30 font-semibold transition">💊 Pharma +2°C..+8°C</button>
                     <button type="button" onclick="applyColdChainScenario('frozen20')" class="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-500/30 font-semibold transition">🧊 Frozen -20°C</button>
                     <button type="button" onclick="applyColdChainScenario('choco18')" class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/30 font-semibold transition">🍫 Confectionery +15°C..+22°C</button>
+                    <button type="button" onclick="openFinderWithCurrentDims()" class="px-3 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-200 border border-emerald-500/40 font-semibold transition flex items-center gap-1">
+                        <i data-lucide="compass" class="w-3.5 h-3.5"></i> <span data-i18n="btnMatchCatalog">Find Matching 2025 SKU in 3D →</span>
+                    </button>
                 </div>
             </div>
 
@@ -451,6 +457,165 @@
             </div>
         </section>
 
+        <!-- TAB: 3D INSULATION FINDER & 2025 PRODUCT PRICELIST EXPLORER -->
+        <section id="tab-pack-finder" class="tab-content space-y-6 hidden">
+            <div class="bg-slate-900 border border-cyan-500/30 rounded-2xl p-4 shadow-xl flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="p-2.5 bg-cyan-500/15 rounded-xl border border-cyan-500/30 text-cyan-400">
+                        <i data-lucide="compass" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold text-white flex flex-wrap items-center gap-2">
+                            <span data-i18n="finderBannerTitle">TEMAX 2025 3D INSULATION FINDER & OFFICIAL PRICELIST CATALOG</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-mono">Dok.Nr. QAP-COM-0001</span>
+                        </div>
+                        <p data-i18n="finderBannerSub" class="text-[11px] text-slate-400">Enter your cargo dimensions to match official Krautz-Temax pallet covers, rolls, crate liners, bags, container liners & XPS boards in interactive 3D.</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <label class="flex items-center gap-1.5 text-xs bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800 cursor-pointer">
+                        <input type="checkbox" id="finderShowPrices" checked onchange="runInsulationFinder()" class="accent-emerald-400">
+                        <span data-i18n="lblShowPrices" class="text-slate-200 font-semibold">Show Ex-Works € Prices</span>
+                    </label>
+                    <button type="button" onclick="applySelectedCatalogItemToWorkspace()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-xl shadow transition flex items-center gap-1.5">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i> <span data-i18n="btnUseIn3DQuote">Load into 3D & RFQ →</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left Column (4 cols): Dimension Input, Category & Material Selector -->
+                <div class="lg:col-span-4 space-y-4">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="text-cyan-400 text-lg">📏</span>
+                                <h2 data-i18n="finderInputTitle" class="text-sm font-bold text-white">1. Your Dimensions & Requirements</h2>
+                            </div>
+                            <span class="text-[10px] text-slate-400 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">cm</span>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <div>
+                                <label data-i18n="lblLength" class="block text-[11px] text-slate-400 mb-1">Length (X)</label>
+                                <input type="number" id="finder-l" value="120" min="1" oninput="runInsulationFinder()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold text-white">
+                            </div>
+                            <div>
+                                <label data-i18n="lblWidth" class="block text-[11px] text-slate-400 mb-1">Width (Z)</label>
+                                <input type="number" id="finder-w" value="80" min="1" oninput="runInsulationFinder()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold text-white">
+                            </div>
+                            <div>
+                                <label data-i18n="lblHeight" class="block text-[11px] text-slate-400 mb-1">Height (Y)</label>
+                                <input type="number" id="finder-h" value="120" min="1" oninput="runInsulationFinder()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold text-white">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label data-i18n="lblFinderCat" class="block text-[10px] text-slate-400 mb-1">Product Category</label>
+                                <select id="finder-category" onchange="runInsulationFinder()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-semibold text-white">
+                                    <option value="all" data-i18n="optCatAll">All Recommended Matches</option>
+                                    <option value="pallet_cover" data-i18n="optCatPallet">Pallet Thermal Covers</option>
+                                    <option value="roll" data-i18n="optCatRoll">Insulation Rolls & Protocol Sets</option>
+                                    <option value="bottom_mat" data-i18n="optCatMat">Pallet Bottom Mats</option>
+                                    <option value="crate_box" data-i18n="optCatCrate">Crate Covers & Box Inlays</option>
+                                    <option value="bag_pharma" data-i18n="optCatBag">Cooler & Medicine Bags</option>
+                                    <option value="ibc_drum" data-i18n="optCatIbc">IBC & Barrel / Drum Covers</option>
+                                    <option value="container_trailer" data-i18n="optCatSea">Sea Container & Trailer Walls</option>
+                                    <option value="roller_container" data-i18n="optCatRoller">Roller Container & Mobi-Box</option>
+                                    <option value="xps_panel" data-i18n="optCatXps">TEMAX-XPS Insulation Plates</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label data-i18n="lblFinderUsage" class="block text-[10px] text-slate-400 mb-1">Usage & Closure</label>
+                                <select id="finder-usage" onchange="runInsulationFinder()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-semibold text-white">
+                                    <option value="all" data-i18n="optUseAll">Single & Multiple Use</option>
+                                    <option value="single" data-i18n="optUseSingle">Single Use (Temax / Remax)</option>
+                                    <option value="multi" data-i18n="optUseMulti">Multiple Use (Tefoam / PE)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label data-i18n="lblFinderGrade" class="block text-[10px] text-cyan-300 font-semibold mb-1">Insulation Material Quality (NBN-ISO6946)</label>
+                            <select id="finder-grade" onchange="runInsulationFinder()" class="w-full bg-slate-950 border border-cyan-500/40 rounded-xl px-2.5 py-2 text-xs font-bold text-cyan-200">
+                                <option value="Temax-4000">Temax-4000 (35mm • U=0.476 • R=2.10 m²·K/W)</option>
+                                <option value="Temax-2000">Temax-2000 (20mm • U=0.714 • R=1.40 m²·K/W)</option>
+                                <option value="Temax-1000">Temax-1000 (15mm • U=0.958 • R=1.00 m²·K/W)</option>
+                                <option value="Temax-500">Temax-500 (7mm • 2 LD-PE + 1 Reflection)</option>
+                                <option value="REMAX-2R2">REMAX-2R2 (7mm • 2 LD-PE + 2 Reflection)</option>
+                                <option value="REMAX-1R1">REMAX-1R1 (3.5mm • 1 LD-PE + 1 Reflection)</option>
+                                <option value="TEFOAM-2">Remax-TEFOAM-2 (17mm • 2+2×Foam Cavity)</option>
+                                <option value="TEFOAM">Remax-TEFOAM (12mm • 2+Foam Cavity)</option>
+                            </select>
+                        </div>
+
+                        <div class="pt-2 border-t border-slate-800 space-y-1.5">
+                            <span data-i18n="lblQuickDimPresets" class="text-[10px] uppercase tracking-wider text-slate-400 font-bold block">Quick Size Presets</span>
+                            <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+                                <button type="button" onclick="setFinderDims(120, 80, 120, 'pallet_cover')" class="p-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-left text-slate-200">🇪🇺 Euro Pallet (120×80×120)</button>
+                                <button type="button" onclick="setFinderDims(120, 100, 150, 'pallet_cover')" class="p-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-left text-slate-200">🏭 Block Pallet (120×100×150)</button>
+                                <button type="button" onclick="setFinderDims(60, 40, 20, 'crate_box')" class="p-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-left text-slate-200">📦 Euro Crate (60×40×20)</button>
+                                <button type="button" onclick="setFinderDims(25, 20, 20, 'bag_pharma')" class="p-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-left text-slate-200">💊 Pharma Bag (25×20×20)</button>
+                                <button type="button" onclick="setFinderDims(80, 70, 160, 'roller_container')" class="p-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-left text-slate-200">🛒 Roll Cage (80×70×160)</button>
+                                <button type="button" onclick="setFinderDims(1201, 233, 269, 'container_trailer')" class="p-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-left text-slate-200">🚢 40' HC Sea (1201×233×269)</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Technical Material Specs Reference Card (From Page 2 & Page 19-20) -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl space-y-2.5">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                            <span data-i18n="lblMatTechTitle" class="text-xs font-bold text-sky-400">Thermal Material Specifications (NBN-ISO6946)</span>
+                            <span id="finder-mat-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/15 text-sky-300">35 mm</span>
+                        </div>
+                        <div id="finder-material-specs-box" class="text-[11px] text-slate-300 space-y-1"></div>
+                    </div>
+                </div>
+
+                <!-- Right Column (8 cols): Interactive 3D Product Model + Recommended Matching Products List -->
+                <div class="lg:col-span-8 space-y-5">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+                        <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-3 gap-2">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span id="finder-active-ref" class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">MSE120</span>
+                                    <h2 id="finder-active-title" class="text-sm font-bold text-white">Euro Pallet Thermal Cover "Middle Closure" (80×120×120 cm)</h2>
+                                </div>
+                                <p id="finder-active-subtitle" class="text-[11px] text-slate-400 mt-0.5">Single Use • Temax-4000 • Closure with double-sided tape, all sides stitched</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span id="finder-active-price" class="text-base font-extrabold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 rounded-xl">€ 140,00</span>
+                                <label class="flex items-center gap-1.5 text-xs bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-800 cursor-pointer">
+                                    <input type="checkbox" id="finderOpenFlap" checked onchange="updateFinder3DScene()" class="accent-cyan-400">
+                                    <span data-i18n="lblOpenDoor">Open Flap / Inspect</span>
+                                </label>
+                                <button type="button" onclick="resetCamera('finder')" data-i18n="btnResetView" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 rounded-lg border border-slate-700 transition">Reset View</button>
+                            </div>
+                        </div>
+
+                        <div id="canvas-finder" class="webgl-viewport w-full h-[330px] bg-slate-950 rounded-xl border border-slate-800 overflow-hidden relative"></div>
+
+                        <div id="finder-active-features" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11px]"></div>
+                    </div>
+
+                    <!-- Ranked Recommended Products List -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
+                        <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-2.5 gap-2">
+                            <div>
+                                <h3 data-i18n="lblRecListTitle" class="text-sm font-bold text-white flex items-center gap-2">
+                                    <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i> Recommended Krautz-Temax Products for Your Dimensions
+                                </h3>
+                                <p id="finder-match-count" class="text-[11px] text-slate-400">Click any recommended product below to inspect its 3D model, full specs & Euro pricing</p>
+                            </div>
+                            <input type="text" id="finder-search" placeholder="Search ref (MSE120, QSB, CRC, SCE, XPS)..." oninput="runInsulationFinder()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white w-full sm:w-64">
+                        </div>
+
+                        <div id="finder-recommendations-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[380px] overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
         <!-- TAB 1: DUAL BOX FILL CALCULATOR & 3D VISUALIZER -->
         <section id="tab-pack-dual" class="tab-content space-y-6 hidden">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -1329,7 +1494,7 @@
                         </div>
                         <div>
                             <label class="text-[10px] text-slate-400 block mb-1">Custom Upgrade / Site SOP Notes (Appended to Section 6 & PDF)</label>
-                            <textarea id="man-edit-notes" rows="5" oninput="saveManualUpgrades()" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-slate-200">v9.4 Upgrade: Added full Bosnian (BS) interface translation, Quick Cold-Chain Scenario presets, Dry Ice / PCM transit sublimation estimator, and clean Capacitor mobile readiness.</textarea>
+                            <textarea id="man-edit-notes" rows="5" oninput="saveManualUpgrades()" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-slate-200">v9.4 Upgrade: Added 3D Insulation Finder & 2025 Pricelist catalog, Bosnian (BS) interface translation, Quick Cold-Chain Scenario presets, and Dry Ice / PCM transit sublimation estimator.</textarea>
                         </div>
                         <div class="flex justify-between items-center pt-1">
                             <button type="button" onclick="resetManualUpgrades()" class="text-[11px] text-rose-400 hover:underline">Reset Manual Notes</button>
@@ -1367,12 +1532,12 @@
                                 Enter client details (Page 1), shipment dimensions/weight, product specific heat (<code class="text-cyan-300">c</code>), active PCM/dry ice mass, and the 10-step cold-chain profile (Page 2). Inspect the Summer/Winter temperature curve and print the 2-Flap Workshop Cut Ticket.
                             </div>
                             <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                                <strong class="text-white block mb-1">3.2 Dual Box & 3D Palletizer</strong>
-                                Configure outer load dimensions, pallet tare (<code class="text-amber-300">13.5 kg / 25 kg / 10 kg</code>), Temax thermal grade, and stacking pattern (Column vs. Interlocking). Use cutaway sliders to inspect internal layers.
+                                <strong class="text-white block mb-1">3.2 3D Insulation Finder (2025 Pricelist)</strong>
+                                Enter target dimensions to discover matching Krautz-Temax SKUs (MSE/DSE/QSE covers, rolls, bottom mats, crate covers, bags, IBC/drum wraps, sea liners, roller cages, and XPS panels), inspect live 3D geometry, and load directly into 3D & RFQ.
                             </div>
                             <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                                <strong class="text-white block mb-1">3.3 Volume Puzzle, Spherical & Irregular Scan</strong>
-                                Pack mixed-SKU batches (Volume Puzzle), compare FCC hexagonal vs. cubic sphere packing, or upload custom <code class="text-cyan-300">.STL / .OBJ</code> 3D scans to compute container yield.
+                                <strong class="text-white block mb-1">3.3 Dual Box, Puzzle, Sphere & Irregular Scan</strong>
+                                Pack single or multi-SKU batches, compare FCC hexagonal vs. cubic sphere packing, or upload custom <code class="text-cyan-300">.STL / .OBJ</code> 3D scans to compute container yield.
                             </div>
                             <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
                                 <strong class="text-white block mb-1">3.4 Truck / ULD, Calculator & Local Docs</strong>
@@ -1407,7 +1572,7 @@
                                 <span id="man-display-version">Rev 9.4</span>
                                 <span id="man-display-date" class="text-slate-400">2026-12-03</span>
                             </div>
-                            <p id="man-display-notes" class="text-slate-300 whitespace-pre-line">v9.4 Upgrade: Added full Bosnian (BS) interface translation, Quick Cold-Chain Scenario presets, Dry Ice / PCM transit sublimation estimator, and clean Capacitor mobile readiness.</p>
+                            <p id="man-display-notes" class="text-slate-300 whitespace-pre-line">v9.4 Upgrade: Added 3D Insulation Finder & 2025 Pricelist catalog, Bosnian (BS) interface translation, Quick Cold-Chain Scenario presets, and Dry Ice / PCM transit sublimation estimator.</p>
                         </div>
                     </div>
                 </div>
@@ -1456,7 +1621,7 @@
         <div data-i18n="footerCopy">© 2026 Krautz-Temax NV. All rights reserved. CCRM Cold Chain Risk Management & 3D Thermal Packaging Technology.</div>
         <div><span data-i18n="footerVisit">Visit our official website at</span> <a href="https://krautz.org/" target="_blank" class="text-blue-500 hover:text-blue-400 underline font-medium">krautz.org</a>.</div>
     </footer>
-    <!-- JavaScript Application: Part 2 (Full i18n incl. Bosnian BS, IndexedDB Vault, Auto-Save, Upgradeable User Manual PDF, Cold-Chain Scenarios, Dry Ice Loss, Summer/Winter Chart Crosshair, Latent PCM Plateau CCRM & Cut Ticket) -->
+    <!-- JavaScript Application: Part 3 (2025 TEMAX Pricelist Catalog, 3D Insulation Finder & Product Renderer, Full 5-Language i18n EN/NL/DE/FR/BS, IndexedDB Vault, CCRM Engine) -->
     <script>
         (function preventUnwantedAutoRefresh() {
             document.querySelectorAll('meta[http-equiv="refresh" i]').forEach(el => el.remove());
@@ -1475,9 +1640,435 @@
         const BLANKET_OVERLAP_CM = 15;
         const MAX_RENDERED_ITEMS = 800;
         const MAX_RENDERED_PALLETS_MULTI = 60;
-        const AUTOSAVE_STORAGE_KEY = 'krautz_temax_workspace_v94';
-        const MANUAL_STORAGE_KEY = 'krautz_temax_manual_rev_v94';
+        const AUTOSAVE_STORAGE_KEY = 'krautz_temax_workspace_v95';
+        const MANUAL_STORAGE_KEY = 'krautz_temax_manual_rev_v95';
 
+        const TEMAX_MATERIAL_SPECS = {
+            'Temax-4000': { name: 'Temax-4000', ldpe: '10', refl: '4', mm: 35, inches: '1.38"', uVal: '0.476 W/m²·K', rSi: '2.10 m²·K/W', rImp: '11.97', rNum: 2.10, coreKey: 'temax4000', desc: 'Closed convection cell & cavity-wall non-ventilated airflow (Lambda Air 0.024 W/m·K)' },
+            'Temax-2000': { name: 'Temax-2000', ldpe: '6',  refl: '2', mm: 20, inches: '0.79"', uVal: '0.714 W/m²·K', rSi: '1.40 m²·K/W', rImp: '7.98',  rNum: 1.40, coreKey: 'temax2000', desc: 'Multi-layer reflective convection barrier for medium-duration cold chain' },
+            'Temax-1000': { name: 'Temax-1000', ldpe: '4',  refl: '1', mm: 15, inches: '0.59"', uVal: '0.958 W/m²·K', rSi: '1.00 m²·K/W', rImp: '5.95',  rNum: 1.00, coreKey: 'temax1000', desc: 'Lightweight single-reflection thermal blanket for short/regional transit' },
+            'Temax-500':  { name: 'Temax-500',  ldpe: '2',  refl: '1', mm: 7,  inches: '0.27"', uVal: '1.450 W/m²·K', rSi: '0.69 m²·K/W', rImp: '3.90',  rNum: 0.69, coreKey: 'temax1000', desc: 'Single-use radiant heat & cold-shock protection blanket' },
+            'REMAX-2R2':  { name: 'REMAX-2R2',  ldpe: '2',  refl: '2', mm: 7,  inches: '0.27"', uVal: '1.320 W/m²·K', rSi: '0.76 m²·K/W', rImp: '4.30',  rNum: 0.76, coreKey: 'temax1000', desc: 'Dual high-reflection aluminum foil barrier with 2 LD-PE layers' },
+            'REMAX-1R1':  { name: 'REMAX-1R1',  ldpe: '1',  refl: '1', mm: 3.5,inches: '0.137"',uVal: '1.850 W/m²·K', rSi: '0.54 m²·K/W', rImp: '3.05',  rNum: 0.54, coreKey: 'temax1000', desc: 'Ultra-thin single-reflection radiant shield' },
+            'TEFOAM-2':   { name: 'Remax-TEFOAM-2', ldpe: '2 + 2×foam', refl: '2', mm: 17, inches: '0.671"', uVal: '0.620 W/m²·K', rSi: '1.61 m²·K/W', rImp: '9.15', rNum: 1.61, coreKey: 'temax4000', desc: 'Heavy-duty reusable double-foam cavity wall with PE net structure' },
+            'TEFOAM':     { name: 'Remax-TEFOAM',   ldpe: '2 + foam',   refl: '2', mm: 12, inches: '0.472"', uVal: '0.820 W/m²·K', rSi: '1.22 m²·K/W', rImp: '6.93', rNum: 1.22, coreKey: 'temax2000', desc: 'Reusable single-foam thermal barrier with PE net outer & gray PE inner' }
+        };
+
+        const TEMAX_2025_CATALOG = [
+            // Euro Pallet Middle Closure (Single Use)
+            { ref: 'MSE100', cat: 'pallet_cover', usage: 'single', shape: 'pallet_middle', title: 'Euro Pallet Cover "Middle Closure" (80×120×100 cm)', l: 120, w: 80, h: 100, prices: { 'Temax-4000': 124, 'Temax-2000': 91, 'Temax-1000': 61, 'Temax-500': 34, 'REMAX-2R2': 22, 'REMAX-1R1': 19 }, specs: ['Naked insulation material', 'Double-sided tape closure', 'All sides stitched'] },
+            { ref: 'MSE120', cat: 'pallet_cover', usage: 'single', shape: 'pallet_middle', title: 'Euro Pallet Cover "Middle Closure" (80×120×120 cm)', l: 120, w: 80, h: 120, prices: { 'Temax-4000': 140, 'Temax-2000': 101, 'Temax-1000': 68, 'Temax-500': 40, 'REMAX-2R2': 29, 'REMAX-1R1': 25 }, specs: ['Naked insulation material', 'Double-sided tape closure', 'All sides stitched'] },
+            { ref: 'MSE150', cat: 'pallet_cover', usage: 'single', shape: 'pallet_middle', title: 'Euro Pallet Cover "Middle Closure" (80×120×150 cm)', l: 120, w: 80, h: 150, prices: { 'Temax-4000': 165, 'Temax-2000': 118, 'Temax-1000': 79, 'Temax-500': 48, 'REMAX-2R2': 34, 'REMAX-1R1': 29 }, specs: ['Naked insulation material', 'Double-sided tape closure', 'All sides stitched'] },
+            { ref: 'MSE170', cat: 'pallet_cover', usage: 'single', shape: 'pallet_middle', title: 'Euro Pallet Cover "Middle Closure" (80×120×170 cm)', l: 120, w: 80, h: 170, prices: { 'Temax-4000': 181, 'Temax-2000': 129, 'Temax-1000': 85, 'Temax-500': 54, 'REMAX-2R2': 38, 'REMAX-1R1': 32 }, specs: ['Naked insulation material', 'Double-sided tape closure', 'All sides stitched'] },
+            { ref: 'MSE190', cat: 'pallet_cover', usage: 'single', shape: 'pallet_middle', title: 'Euro Pallet Cover "Middle Closure" (80×120×190 cm)', l: 120, w: 80, h: 190, prices: { 'Temax-4000': 198, 'Temax-2000': 139, 'Temax-1000': 92, 'Temax-500': 60, 'REMAX-2R2': 41, 'REMAX-1R1': 34 }, specs: ['Naked insulation material', 'Double-sided tape closure', 'All sides stitched'] },
+
+            // Euro Pallet Middle Closure (Multiple Use)
+            { ref: 'MME120', cat: 'pallet_cover', usage: 'multi', shape: 'pallet_middle', title: 'Reusable Euro Pallet Cover "Middle Closure" (80×120×120 cm)', l: 120, w: 80, h: 120, prices: { 'TEFOAM-2': 235, 'TEFOAM': 207 }, specs: ['PE net structure + Velcro middle', 'Forklift splits & 4 top loops', 'VIW height regulation + address window'] },
+            { ref: 'MME150', cat: 'pallet_cover', usage: 'multi', shape: 'pallet_middle', title: 'Reusable Euro Pallet Cover "Middle Closure" (80×120×150 cm)', l: 120, w: 80, h: 150, prices: { 'TEFOAM-2': 254, 'TEFOAM': 224 }, specs: ['PE net structure + Velcro middle', 'Forklift splits & 4 top loops', 'VIW height regulation + address window'] },
+            { ref: 'MME170', cat: 'pallet_cover', usage: 'multi', shape: 'pallet_middle', title: 'Reusable Euro Pallet Cover "Middle Closure" (80×120×170 cm)', l: 120, w: 80, h: 170, prices: { 'TEFOAM-2': 268, 'TEFOAM': 235 }, specs: ['PE net structure + Velcro middle', 'Forklift splits & 4 top loops', 'VIW height regulation + address window'] },
+
+            // Block Pallet Middle Closure (Single & Multi)
+            { ref: 'MSB120', cat: 'pallet_cover', usage: 'single', shape: 'pallet_middle', title: 'Block Pallet Cover "Middle Closure" (100×120×120 cm)', l: 120, w: 100, h: 120, prices: { 'Temax-4000': 155, 'Temax-2000': 111, 'Temax-1000': 74, 'Temax-500': 45, 'REMAX-2R2': 32, 'REMAX-1R1': 27 }, specs: ['100×120 cm Block Pallet fit', 'Double-sided tape closure', 'All sides stitched'] },
+            { ref: 'MSB150', cat: 'pallet_cover', usage: 'single', shape: 'pallet_middle', title: 'Block Pallet Cover "Middle Closure" (100×120×150 cm)', l: 120, w: 100, h: 150, prices: { 'Temax-4000': 181, 'Temax-2000': 129, 'Temax-1000': 85, 'Temax-500': 53, 'REMAX-2R2': 38, 'REMAX-1R1': 31 }, specs: ['100×120 cm Block Pallet fit', 'Double-sided tape closure', 'All sides stitched'] },
+            { ref: 'MMB150', cat: 'pallet_cover', usage: 'multi', shape: 'pallet_middle', title: 'Reusable Block Pallet Cover "Middle Closure" (100×120×150 cm)', l: 120, w: 100, h: 150, prices: { 'TEFOAM-2': 280, 'TEFOAM': 246 }, specs: ['PE net structure + Velcro middle', 'Forklift splits & 4 top loops', 'VIW height regulation'] },
+
+            // Folding Door & Q-Fold 4 Folding Sides Pallet Covers
+            { ref: 'DSE-120', cat: 'pallet_cover', usage: 'single', shape: 'pallet_folding', title: 'Euro Pallet Cover "Folding Door" (80×120×120 cm)', l: 120, w: 80, h: 120, prices: { 'Temax-4000': 145, 'Temax-2000': 105, 'Temax-1000': 71, 'Temax-500': 41, 'REMAX-2R2': 31, 'REMAX-1R1': 27 }, specs: ['Full front drop-down folding door', 'Easy walk-in/forklift loading', 'All sides stitched'] },
+            { ref: 'DME-150', cat: 'pallet_cover', usage: 'multi', shape: 'pallet_folding', title: 'Reusable Euro Pallet Cover "Folding Door" (80×120×150 cm)', l: 120, w: 80, h: 150, prices: { 'TEFOAM-2': 262, 'TEFOAM': 231 }, specs: ['Velcro folding door + PE net', 'Forklift splits & 4 top loops', 'VIW height regulation'] },
+            { ref: 'QSE-150', cat: 'pallet_cover', usage: 'single', shape: 'pallet_qfold', title: 'Euro Pallet Cover "Q-FOLD" 4 Folding Sides (80×120×150 cm)', l: 120, w: 80, h: 150, prices: { 'Temax-4000': 179, 'Temax-2000': 131, 'Temax-1000': 91, 'Temax-500': 53, 'REMAX-2R2': 40, 'REMAX-1R1': 34 }, specs: ['All 4 sides fold open flat', '360° pallet loading access', 'Stitched seams'] },
+            { ref: 'QMB-150', cat: 'pallet_cover', usage: 'multi', shape: 'pallet_qfold', title: 'Reusable Block Pallet Cover "Q-FOLD" 4 Sides (100×120×150 cm)', l: 120, w: 100, h: 150, prices: { 'TEFOAM-2': 299, 'TEFOAM': 261 }, specs: ['4 Velcro folding walls + PE net', '4 top crane/storage loops', 'VIW height regulation'] },
+
+            // Rolls & Pre-cut Protocol Sets
+            { ref: 'ROLL-1.2x12.5', cat: 'roll', usage: 'single', shape: 'roll_spool', title: 'TEMAX Insulation Roll 1.20 m × 12.5 m (15.0 m²)', l: 1250, w: 120, h: 35, prices: { 'Temax-4000': 141, 'Temax-2000': 106, 'Temax-1000': 62, 'Temax-500': 45, 'REMAX-2R2': 34, 'REMAX-1R1': 21 }, specs: ['Protocol "Blankets" on roll', 'Cut to size at user location', 'Tailor-made widths available'] },
+            { ref: 'ROLL-1.45x12.5', cat: 'roll', usage: 'single', shape: 'roll_spool', title: 'TEMAX Insulation Roll 1.45 m × 12.5 m (18.1 m²)', l: 1250, w: 145, h: 38, prices: { 'Temax-4000': 177, 'Temax-2000': 132, 'Temax-1000': 79, 'Temax-500': 56, 'REMAX-2R2': 41, 'REMAX-1R1': 26 }, specs: ['Wide format roll for tall pallets', 'Protocol "Blankets" cross-wrap', 'High-yield roll'] },
+            { ref: 'ROLL-3.0x9.0', cat: 'roll', usage: 'single', shape: 'roll_spool', title: 'TEMAX Jumbo Insulation Roll 3.00 m × 9.0 m (27.0 m²)', l: 900, w: 300, h: 45, prices: { 'Temax-4000': 286, 'Temax-2000': 222, 'Temax-1000': 157, 'Temax-500': 112 }, specs: ['3m wide jumbo roll', 'Full-height pallet wrap without seams', 'Protocol "Blankets"'] },
+            { ref: 'SET-80x120-H135', cat: 'roll', usage: 'single', shape: 'pallet_qfold', title: 'Pre-Cut Airfreight Lower-Deck Set (80×120×H135 cm)', l: 120, w: 80, h: 135, prices: { 'Temax-4000': 114, 'Temax-2000': 86, 'Temax-1000': 49, 'Temax-500': 35, 'REMAX-2R2': 32, 'REMAX-1R1': 28, 'TEFOAM': 42 }, specs: ['Max height 135 cm (53") airfreight', 'Protocol "Blankets-SET" pre-cut', 'Fast warehouse assembly'] },
+            { ref: 'SET-100x120-H135', cat: 'roll', usage: 'single', shape: 'pallet_qfold', title: 'Pre-Cut Airfreight Lower-Deck Set (100×120×H135 cm)', l: 120, w: 100, h: 135, prices: { 'Temax-4000': 127, 'Temax-2000': 95, 'Temax-1000': 56, 'Temax-500': 40, 'REMAX-2R2': 36, 'REMAX-1R1': 32, 'TEFOAM': 45 }, specs: ['Block pallet airfreight 135 cm', 'Protocol "Blankets-SET" pre-cut', 'Zero cutting waste'] },
+
+            // Pallet Bottom Mats
+            { ref: 'BSE-82', cat: 'bottom_mat', usage: 'single', shape: 'bottom_mat', title: 'Euro Pallet Bottom Thermal Mat (80×120 cm)', l: 120, w: 80, h: 4, prices: { 'Temax-4000': 13.99, 'Temax-2000': 11.15, 'Temax-1000': 9.02, 'Temax-500': 6.17, 'REMAX-2R2': 3.30, 'REMAX-1R1': 2.50 }, specs: ['Blocks cold bridge from pallet deck', 'Used under thermal covers', '80×120 cm (32×48")'] },
+            { ref: 'BSE-FL-82', cat: 'bottom_mat', usage: 'single', shape: 'bottom_mat_flaps', title: 'Euro Pallet Bottom Mat + 4 Folding Flaps (80×120 cm)', l: 120, w: 80, h: 18, prices: { 'Temax-4000': 30.94, 'Temax-2000': 21.09, 'Temax-1000': 25.32, 'Temax-500': 14.29, 'REMAX-2R2': 8.80, 'REMAX-1R1': 6.60 }, specs: ['Model FL with 4 side folding flaps', 'Seals bottom perimeter against drafts', 'Pharma GDP bottom seal'] },
+            { ref: 'BSB-FL-102', cat: 'bottom_mat', usage: 'single', shape: 'bottom_mat_flaps', title: 'Block Pallet Bottom Mat + 4 Folding Flaps (100×120 cm)', l: 120, w: 100, h: 18, prices: { 'Temax-4000': 35.29, 'Temax-2000': 28.74, 'Temax-1000': 23.82, 'Temax-500': 17.27, 'REMAX-2R2': 10.50, 'REMAX-1R1': 9.90 }, specs: ['Model FL 100×120 cm (40×48")', '4 upturned perimeter flaps', 'Prevents floor thermal leak'] },
+
+            // IBC & Drums
+            { ref: 'IBC-100x120', cat: 'ibc_drum', usage: 'all', shape: 'ibc_cover', title: 'IBC Container Thermal Cover (100×120×120 cm)', l: 120, w: 100, h: 120, prices: { 'Temax-4000': 155, 'Temax-2000': 108, 'Temax-1000': 56, 'Temax-500': 36, 'REMAX-2R2': 32, 'REMAX-1R1': 27, 'TEFOAM-2': 275, 'TEFOAM': 241 }, specs: ['Fits 1000L IBC totes (40×48")', 'Top valve & bottom discharge access', 'Available single or multi-use'] },
+            { ref: 'DRUM-D61xH90', cat: 'ibc_drum', usage: 'all', shape: 'drum_cover', title: '200L Steel/Plastic Drum Thermal Cover (Ø61 × H90 cm)', l: 61, w: 61, h: 90, prices: { 'Temax-4000': 51.80, 'Temax-2000': 36.70, 'Temax-1000': 21.80, 'Temax-500': 16.90, 'REMAX-2R2': 28.70, 'REMAX-1R1': 21.30, 'TEFOAM-2': 114, 'TEFOAM': 107 }, specs: ['Cylindrical wrap for 200L drums', 'Also available in D40×H62 & D48×H84', 'Tailor-made sizes possible'] },
+
+            // Sea Container Liners & Coolflex Trailer Walls
+            { ref: 'SCE-S20', cat: 'container_trailer', usage: 'single', shape: 'sea_liner', title: '20\' DV Sea Container Liner "Protocol SEA-EYE" (589×233×238 cm)', l: 589, w: 233, h: 238, prices: { 'Temax-4000': 802, 'Temax-2000': 624, 'Temax-1000': 468, 'Temax-500': 261, 'REMAX-2R2': 145, 'REMAX-1R1': 106 }, specs: ['Easy hang-up system (no permanent fixation)', 'Protects against container sweat & heat spikes', 'Floor mat W150×L250cm optional'] },
+            { ref: 'SCE-S40H', cat: 'container_trailer', usage: 'single', shape: 'sea_liner', title: '40\' HC Sea Container Liner "Protocol SEA-EYE" (1201×233×269 cm)', l: 1201, w: 233, h: 269, prices: { 'Temax-4000': 1597, 'Temax-2000': 1243, 'Temax-1000': 933, 'Temax-500': 503, 'REMAX-2R2': 279, 'REMAX-1R1': 197 }, specs: ['Full 40ft High-Cube thermal liner', 'Fast installation & clean removal', 'Excl. floor insulation'] },
+            { ref: 'COOLFLEX-H260', cat: 'container_trailer', usage: 'multi', shape: 'coolflex_wall', title: 'COOLFLEX "H" Trailer Thermal Partition Wall (240-250 × 260 cm)', l: 250, w: 12, h: 260, prices: { 'TEFOAM-2': 307, 'TEFOAM': 272, 'REMAX-2R2': 240 }, specs: ['Flexible horizontal trailer bulkhead', 'Velcro locking to 2 cargo bars + 10cm seal', 'Multi-temperature zone separation'] },
+            { ref: 'COOLFLEX-V260', cat: 'container_trailer', usage: 'multi', shape: 'coolflex_wall', title: 'COOLFLEX "V" Trailer Thermal Partition Wall (240-250 × 260 cm)', l: 250, w: 12, h: 260, prices: { 'TEFOAM-2': 394, 'TEFOAM': 358, 'REMAX-2R2': 325 }, specs: ['Vertical 3-bar partition bulkhead', '10cm perimeter thermal overlap seal', 'PE net heavy-duty exterior'] },
+
+            // Roller Container & Mobi-Box
+            { ref: 'RDM-160', cat: 'roller_container', usage: 'multi', shape: 'roller_cover', title: 'Roller Container Cover "Folding Door" (70×80×160 cm)', l: 80, w: 70, h: 160, prices: { 'TEFOAM-2': 206, 'TEFOAM': 184 }, specs: ['Velcro folding door + 2 transport handles', 'Extra strong foil at bottom + 4 top loops', 'Fits standard 70×80 cm roll cages'] },
+            { ref: 'RBIF-170', cat: 'roller_container', usage: 'multi', shape: 'roller_cover', title: 'Roller Container Cover "BI-FOLD" Integrated Plates (70×80×170 cm)', l: 80, w: 70, h: 170, prices: { 'TEFOAM-2': 288, 'TEFOAM': 265 }, specs: ['Integrated rigid plates & folding system', '2 folding doors with Velcro closure', 'High thermal stability'] },
+            { ref: 'RMOB-160', cat: 'roller_container', usage: 'multi', shape: 'roller_cover', title: 'MOBI-BOX Thermal Roll-Container (80×70×160 cm)', l: 80, w: 70, h: 160, prices: { 'TEFOAM-2': 358, 'TEFOAM': 328 }, specs: ['Complete insulated mobile container', 'Optional cooling-lid (€29) & bi-temp divider', 'PE net structure'] },
+
+            // Crates & Cardboard Box Inlays
+            { ref: 'CRC-IN-Z-6040', cat: 'crate_box', usage: 'multi', shape: 'crate_liner', title: 'Insulated Crate Liner Inside "Zipper" (60×40×40 cm)', l: 60, w: 40, h: 40, prices: { 'TEFOAM-2': 69, 'TEFOAM': 64, 'REMAX-2R2': 59, 'REMAX-1R1': 56 }, specs: ['Zipper closure + internal gelpack pockets', 'Fits 60×40×40 cm Euro crates', 'Gelpack-holders +€8'] },
+            { ref: 'CRC-EX-D-6020', cat: 'crate_box', usage: 'multi', shape: 'crate_liner', title: 'Outside Crate Thermal Cover with Handles (60×40×20 cm)', l: 60, w: 40, h: 20, prices: { 'TEFOAM-2': 87, 'TEFOAM': 84, 'REMAX-2R2': 80, 'REMAX-1R1': 79 }, specs: ['Wraps outside crate with carry handles', 'Velcro overlap closure', 'Fits 60×40×20 cm crates'] },
+            { ref: 'BOX-T1', cat: 'crate_box', usage: 'single', shape: 'box_inlay', title: 'Cardboard Box + Thermal Bag Inlay T1 (58×44×60 cm)', l: 58, w: 44, h: 60, prices: { 'Temax-4000': 29.45, 'Temax-2000': 23.46, 'Temax-1000': 14.42, 'Temax-500': 11.39, 'REMAX-2R2': 8.71, 'REMAX-1R1': 7.18 }, specs: ['Includes white outer carton (€2.24) + inlay bag', 'Flat-packed parcel cold-chain shipper', 'T1 = 58×44×60 cm'] },
+            { ref: 'BOX-T7', cat: 'crate_box', usage: 'single', shape: 'box_inlay', title: 'Cardboard Box + Thermal Bag Inlay T7 (42×30×36 cm)', l: 42, w: 30, h: 36, prices: { 'Temax-4000': 14.95, 'Temax-2000': 11.91, 'Temax-1000': 7.27, 'Temax-500': 5.71, 'REMAX-2R2': 4.20, 'REMAX-1R1': 3.61 }, specs: ['Compact parcel shipper (box €1.08 + inlay)', 'Ideal for diagnostic & pharma parcels', 'T7 = 42×30×36 cm'] },
+
+            // Cooler Bags & Medicine Bags
+            { ref: 'CB-PH-ZO-252020', cat: 'bag_pharma', usage: 'multi', shape: 'cooler_bag', title: 'MEDICINE Insulated Carry Bag CB-PH-ZO (25×20×20 cm)', l: 25, w: 20, h: 20, prices: { 'Temax-4000': 51, 'Temax-2000': 43, 'Temax-1000': 34, 'Temax-500': 28 }, specs: ['Dedicated pharmaceutical & vaccine courier bag', 'Zipper overlap + shoulder strap', '25×20×20 cm'] },
+            { ref: 'CB-F-ZO-453030', cat: 'bag_pharma', usage: 'multi', shape: 'cooler_bag', title: 'Insulated Cooler Bag "Zipper Overlap" (45×30×30 cm)', l: 45, w: 30, h: 30, prices: { 'TEFOAM-2': 80, 'TEFOAM': 78, 'REMAX-2R2': 74, 'REMAX-1R1': 73 }, specs: ['PE outer/inner + extra cooling for gelpacks', 'Zipper closure with thermal overlap', '45×30×30 cm'] },
+
+            // TEMAX-XPS Insulation Plates (Pages 19-21)
+            { ref: 'TEMAXPS-30', cat: 'xps_panel', usage: 'multi', shape: 'xps_board', title: 'TEMAX-XPS Extruded Polystyrene Plate 30 mm (125×60×3 cm)', l: 125, w: 60, h: 3, prices: { 'Temax-4000': 3.29, 'Temax-2000': 3.29, 'Temax-1000': 3.29, 'TEFOAM-2': 3.47, 'TEFOAM': 3.35 }, specs: ['Lambda 0.034 W/m·K • >300 kPa compressive strength', '100% recyclable blue waffled XPS (EN 13164)', 'Pack of 14 pcs = €45.99'] },
+            { ref: 'TEMAXPS-60', cat: 'xps_panel', usage: 'multi', shape: 'xps_board', title: 'TEMAX-XPS Extruded Polystyrene Plate 60 mm (125×60×6 cm)', l: 125, w: 60, h: 6, prices: { 'Temax-4000': 6.57, 'Temax-2000': 6.57, 'Temax-1000': 6.57, 'TEFOAM-2': 6.93, 'TEFOAM': 6.71 }, specs: ['High-load cold-room & reefer floor insulation', 'Rabbet edges & drainage channels available', 'Pack of 7 pcs = €45.99'] }
+        ];
+
+        let selectedCatalogItem = TEMAX_2025_CATALOG[1]; // Default MSE120
+
+        function openFinderWithCurrentDims() {
+            const L = parseFloat(document.getElementById('ccrm-l')?.value) || 120;
+            const W = parseFloat(document.getElementById('ccrm-w')?.value) || 80;
+            const H = parseFloat(document.getElementById('ccrm-h')?.value) || 100;
+            document.getElementById('finder-l').value = L;
+            document.getElementById('finder-w').value = W;
+            document.getElementById('finder-h').value = H;
+            switchTab('pack-finder');
+            runInsulationFinder();
+        }
+
+        function setFinderDims(l, w, h, cat = 'all') {
+            document.getElementById('finder-l').value = l;
+            document.getElementById('finder-w').value = w;
+            document.getElementById('finder-h').value = h;
+            if (cat) document.getElementById('finder-category').value = cat;
+            runInsulationFinder();
+            resetCamera('finder');
+        }
+
+        function getCatalogItemPrice(item, preferredGrade) {
+            if (item.prices[preferredGrade] !== undefined) {
+                return { grade: preferredGrade, price: item.prices[preferredGrade] };
+            }
+            const firstKey = Object.keys(item.prices)[0];
+            return { grade: firstKey, price: item.prices[firstKey] };
+        }
+
+        function runInsulationFinder() {
+            const reqL = Math.max(1, parseFloat(document.getElementById('finder-l')?.value) || 120);
+            const reqW = Math.max(1, parseFloat(document.getElementById('finder-w')?.value) || 80);
+            const reqH = Math.max(1, parseFloat(document.getElementById('finder-h')?.value) || 120);
+            const cat = document.getElementById('finder-category')?.value || 'all';
+            const usage = document.getElementById('finder-usage')?.value || 'all';
+            const grade = document.getElementById('finder-grade')?.value || 'Temax-4000';
+            const showPrices = document.getElementById('finderShowPrices')?.checked ?? true;
+            const query = (document.getElementById('finder-search')?.value || '').trim().toLowerCase();
+
+            // Update material specs reference box
+            const matSpec = TEMAX_MATERIAL_SPECS[grade] || TEMAX_MATERIAL_SPECS['Temax-4000'];
+            const matBox = document.getElementById('finder-material-specs-box');
+            const matBadge = document.getElementById('finder-mat-badge');
+            if (matBadge) matBadge.innerText = `${matSpec.mm} mm (${matSpec.inches})`;
+            if (matBox) {
+                matBox.innerHTML = `
+                    <div class="flex justify-between"><span>LD-PE / Reflection Layers:</span><strong class="text-white">${matSpec.ldpe} / ${matSpec.refl}</strong></div>
+                    <div class="flex justify-between"><span>U(k)-Value / R-Value:</span><strong class="text-cyan-300 font-mono">${matSpec.uVal} • ${matSpec.rSi}</strong></div>
+                    <div class="text-[10px] text-slate-400 pt-1 border-t border-slate-800">${matSpec.desc}</div>
+                `;
+            }
+
+            // Score & filter catalog items against entered dimensions
+            const reqFootA = Math.max(reqL, reqW), reqFootB = Math.min(reqL, reqW);
+            const scored = TEMAX_2025_CATALOG.filter(item => {
+                if (cat !== 'all' && item.cat !== cat) return false;
+                if (usage !== 'all' && item.usage !== 'all' && item.usage !== usage) return false;
+                if (query && !item.ref.toLowerCase().includes(query) && !item.title.toLowerCase().includes(query)) return false;
+                return true;
+            }).map(item => {
+                const itA = Math.max(item.l, item.w), itB = Math.min(item.l, item.w);
+                const diffA = Math.abs(itA - reqFootA) / Math.max(10, reqFootA);
+                const diffB = Math.abs(itB - reqFootB) / Math.max(10, reqFootB);
+                const diffH = Math.abs(item.h - reqH) / Math.max(10, reqH);
+                const penalty = diffA * 45 + diffB * 45 + diffH * 30;
+                const matchPct = Math.max(12, Math.min(100, Math.round(100 - penalty)));
+                return { item, matchPct };
+            }).sort((a, b) => b.matchPct - a.matchPct);
+
+            if (scored.length > 0 && !scored.some(s => s.item.ref === selectedCatalogItem?.ref)) {
+                selectedCatalogItem = scored[0].item;
+            }
+
+            const countEl = document.getElementById('finder-match-count');
+            if (countEl) {
+                countEl.innerText = `Showing ${scored.length} matching 2025 pricelist products for ${reqL}×${reqW}×${reqH} cm`;
+            }
+
+            const listEl = document.getElementById('finder-recommendations-list');
+            if (listEl) {
+                listEl.innerHTML = scored.map(({ item, matchPct }) => {
+                    const isSelected = selectedCatalogItem && selectedCatalogItem.ref === item.ref;
+                    const priceInfo = getCatalogItemPrice(item, grade);
+                    const priceBadge = showPrices
+                        ? `<span class="text-xs font-extrabold text-emerald-400">€ ${priceInfo.price.toFixed(2).replace('.', ',')}</span>`
+                        : `<span class="text-[10px] text-slate-400">Ex-Works</span>`;
+                    return `
+                        <button type="button" onclick="selectCatalogItem('${item.ref}')" class="text-left p-3.5 rounded-xl border transition space-y-1.5 ${isSelected ? 'bg-cyan-500/15 border-cyan-400 shadow-lg' : 'bg-slate-950 hover:bg-slate-900 border-slate-800'}">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-900 text-cyan-300 border border-slate-700">${item.ref}</span>
+                                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${matchPct >= 80 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}">${matchPct}% Fit</span>
+                                </div>
+                                ${priceBadge}
+                            </div>
+                            <div class="text-xs font-bold text-white leading-snug">${item.title}</div>
+                            <div class="flex items-center justify-between text-[10px] text-slate-400">
+                                <span>Dim: <strong class="text-slate-200">${item.l}×${item.w}×${item.h} cm</strong></span>
+                                <span class="text-sky-300 font-semibold">${priceInfo.grade}</span>
+                            </div>
+                        </button>
+                    `;
+                }).join('') || `<div class="text-xs text-slate-500 p-4">No products match your filter.</div>`;
+            }
+
+            renderSelectedCatalogHeader();
+            updateFinder3DScene();
+        }
+
+        function selectCatalogItem(ref) {
+            const found = TEMAX_2025_CATALOG.find(i => i.ref === ref);
+            if (!found) return;
+            selectedCatalogItem = found;
+            runInsulationFinder();
+            resetCamera('finder');
+        }
+
+        function renderSelectedCatalogHeader() {
+            const item = selectedCatalogItem || TEMAX_2025_CATALOG[1];
+            const grade = document.getElementById('finder-grade')?.value || 'Temax-4000';
+            const showPrices = document.getElementById('finderShowPrices')?.checked ?? true;
+            const priceInfo = getCatalogItemPrice(item, grade);
+
+            const refEl = document.getElementById('finder-active-ref');
+            const titleEl = document.getElementById('finder-active-title');
+            const subEl = document.getElementById('finder-active-subtitle');
+            const priceEl = document.getElementById('finder-active-price');
+            const featEl = document.getElementById('finder-active-features');
+
+            if (refEl) refEl.innerText = item.ref;
+            if (titleEl) titleEl.innerText = item.title;
+            if (subEl) subEl.innerText = `${item.usage === 'multi' ? 'Multiple Use' : 'Single Use'} • ${priceInfo.grade} • ${item.l} × ${item.w} × ${item.h} cm`;
+            if (priceEl) {
+                priceEl.innerText = showPrices ? `€ ${priceInfo.price.toFixed(2).replace('.', ',')} ex-works` : 'Price Hidden';
+            }
+            if (featEl) {
+                featEl.innerHTML = item.specs.map(sp => `
+                    <div class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-300 flex items-center gap-1.5">
+                        <span class="text-emerald-400 font-bold">✓</span> <span>${sp}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function updateFinder3DScene() {
+            const v = viewers['finder'];
+            if (!v) return;
+            clearGroupChildren(v.rootGroup);
+
+            const item = selectedCatalogItem || TEMAX_2025_CATALOG[1];
+            const openFlap = document.getElementById('finderOpenFlap')?.checked ?? true;
+
+            // Normalize large sea containers for clean 3D framing
+            const scaleDown = item.l > 300 ? 0.28 : 1.0;
+            const L = Math.max(20, item.l * scaleDown);
+            const W = Math.max(20, item.w * scaleDown);
+            const H = Math.max(4, item.h * scaleDown);
+
+            v.rootGroup.add(buildConcreteFloorMesh(L, W));
+
+            const foilMat = new THREE.MeshPhongMaterial({
+                color: 0xdbeafe, emissive: 0x0284c7, emissiveIntensity: 0.16,
+                shininess: 85, side: THREE.DoubleSide
+            });
+            const netOuterMat = new THREE.MeshPhongMaterial({
+                color: 0x94a3b8, emissive: 0x1e293b, emissiveIntensity: 0.2,
+                shininess: 50, side: THREE.DoubleSide
+            });
+            const coverMat = item.usage === 'multi' ? netOuterMat : foilMat;
+            const edgeMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 });
+            const cargoMat = new THREE.MeshLambertMaterial({ color: 0xb47b44 });
+            const velcroMat = new THREE.MeshLambertMaterial({ color: 0x0f172a });
+            const loopMat = new THREE.MeshLambertMaterial({ color: 0x0284c7 });
+
+            if (item.shape === 'roll_spool') {
+                const rad = Math.max(14, H * 0.55);
+                const rollGeo = new THREE.CylinderGeometry(rad, rad, W, 28);
+                rollGeo.rotateZ(Math.PI / 2);
+                const rollMesh = new THREE.Mesh(rollGeo, foilMat);
+                rollMesh.position.set(0, rad, 0);
+                rollMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(rollGeo), edgeMat));
+                v.rootGroup.add(rollMesh);
+
+                const coreGeo = new THREE.CylinderGeometry(4.5, 4.5, W + 8, 16);
+                coreGeo.rotateZ(Math.PI / 2);
+                const coreMesh = new THREE.Mesh(coreGeo, new THREE.MeshLambertMaterial({ color: 0x78350f }));
+                coreMesh.position.set(0, rad, 0);
+                v.rootGroup.add(coreMesh);
+
+                if (openFlap) {
+                    const unrollLen = Math.min(110, W * 0.9);
+                    const sheetGeo = new THREE.BoxGeometry(W, 1.4, unrollLen);
+                    const sheetMesh = new THREE.Mesh(sheetGeo, foilMat);
+                    sheetMesh.position.set(0, 0.8, rad + unrollLen / 2 - 2);
+                    sheetMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(sheetGeo), edgeMat));
+                    v.rootGroup.add(sheetMesh);
+                }
+                return;
+            }
+
+            if (item.shape === 'xps_board') {
+                const xpsMat = new THREE.MeshLambertMaterial({ color: 0x38bdf8 });
+                const stackCount = openFlap ? 3 : 1;
+                for (let i = 0; i < stackCount; i++) {
+                    const bGeo = new THREE.BoxGeometry(L, H, W);
+                    const bMesh = new THREE.Mesh(bGeo, xpsMat);
+                    bMesh.position.set(i * 4, H / 2 + i * (H + 0.4), i * 3);
+                    bMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(bGeo), new THREE.LineBasicMaterial({ color: 0xe0f2fe })));
+                    v.rootGroup.add(bMesh);
+                }
+                return;
+            }
+
+            if (item.shape === 'drum_cover') {
+                const r = L / 2;
+                const cylGeo = new THREE.CylinderGeometry(r, r, H, 28, 1, openFlap);
+                const cylMesh = new THREE.Mesh(cylGeo, coverMat);
+                cylMesh.position.set(0, H / 2, 0);
+                cylMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(cylGeo), edgeMat));
+                v.rootGroup.add(cylMesh);
+
+                const innerDrum = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.88, r * 0.88, H * 0.95, 24), new THREE.MeshLambertMaterial({ color: 0x0284c7 }));
+                innerDrum.position.set(0, H * 0.48, 0);
+                v.rootGroup.add(innerDrum);
+                return;
+            }
+
+            if (item.shape === 'bottom_mat' || item.shape === 'bottom_mat_flaps') {
+                v.rootGroup.add(buildBrownPalletMesh(L, W, L + 1));
+                const matGeo = new THREE.BoxGeometry(L, 2.2, W);
+                const matMesh = new THREE.Mesh(matGeo, foilMat);
+                matMesh.position.set(0, PALLET_HEIGHT + 1.1, 0);
+                matMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(matGeo), edgeMat));
+                v.rootGroup.add(matMesh);
+
+                if (item.shape === 'bottom_mat_flaps') {
+                    const flapH = openFlap ? 15 : 8;
+                    const fFront = new THREE.Mesh(new THREE.BoxGeometry(L, flapH, 1.5), foilMat);
+                    fFront.position.set(0, PALLET_HEIGHT + flapH / 2, W / 2 + 0.8);
+                    const fBack = fFront.clone(); fBack.position.z = -W / 2 - 0.8;
+                    const fLeft = new THREE.Mesh(new THREE.BoxGeometry(1.5, flapH, W), foilMat);
+                    fLeft.position.set(-L / 2 - 0.8, PALLET_HEIGHT + flapH / 2, 0);
+                    const fRight = fLeft.clone(); fRight.position.x = L / 2 + 0.8;
+                    v.rootGroup.add(fFront, fBack, fLeft, fRight);
+                }
+                return;
+            }
+
+            // Palletized or Boxed Enclosures (Pallet Covers, IBC, Sea Liner, Roller Cage, Crates, Cooler Bags)
+            const hasPallet = item.cat === 'pallet_cover' || item.cat === 'ibc_drum';
+            const baseY = hasPallet ? PALLET_HEIGHT : 0;
+            if (hasPallet) {
+                v.rootGroup.add(buildBrownPalletMesh(L, W, L + 1));
+            }
+
+            // Inner payload boxes visible when flap/door is open
+            const cargoGeo = new THREE.BoxGeometry(L * 0.88, H * 0.88, W * 0.88);
+            const cargoMesh = new THREE.Mesh(cargoGeo, cargoMat);
+            cargoMesh.position.set(0, baseY + H * 0.45, 0);
+            cargoMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(cargoGeo), new THREE.LineBasicMaterial({ color: 0x78350f })));
+            v.rootGroup.add(cargoMesh);
+
+            // Outer thermal shell (Left, Right, Back, Roof, and Front Door/Flap)
+            const wallT = 1.8;
+            const backWall = new THREE.Mesh(new THREE.BoxGeometry(L, H, wallT), coverMat);
+            backWall.position.set(0, baseY + H / 2, -W / 2);
+            backWall.add(new THREE.LineSegments(new THREE.EdgesGeometry(backWall.geometry), edgeMat));
+            v.rootGroup.add(backWall);
+
+            const leftWall = new THREE.Mesh(new THREE.BoxGeometry(wallT, H, W), coverMat);
+            leftWall.position.set(-L / 2, baseY + H / 2, 0);
+            leftWall.add(new THREE.LineSegments(new THREE.EdgesGeometry(leftWall.geometry), edgeMat));
+            v.rootGroup.add(leftWall);
+
+            const rightWall = new THREE.Mesh(new THREE.BoxGeometry(wallT, H, W), coverMat);
+            rightWall.position.set(L / 2, baseY + H / 2, 0);
+            rightWall.add(new THREE.LineSegments(new THREE.EdgesGeometry(rightWall.geometry), edgeMat));
+            v.rootGroup.add(rightWall);
+
+            const roofMesh = new THREE.Mesh(new THREE.BoxGeometry(L + 2, wallT, W + 2), coverMat);
+            roofMesh.position.set(0, baseY + H, 0);
+            roofMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(roofMesh.geometry), edgeMat));
+            v.rootGroup.add(roofMesh);
+
+            // Front door/flap behavior
+            if (item.shape === 'pallet_middle' || item.shape === 'roller_cover') {
+                // Split middle closure
+                const halfW = L / 2;
+                const leftFlap = new THREE.Mesh(new THREE.BoxGeometry(halfW, H, wallT), coverMat);
+                leftFlap.position.set(-halfW / 2 - (openFlap ? 8 : 0), baseY + H / 2, W / 2 + (openFlap ? 6 : 0));
+                if (openFlap) leftFlap.rotation.y = -0.35;
+                v.rootGroup.add(leftFlap);
+
+                const rightFlap = new THREE.Mesh(new THREE.BoxGeometry(halfW, H, wallT), coverMat);
+                rightFlap.position.set(halfW / 2 + (openFlap ? 8 : 0), baseY + H / 2, W / 2 + (openFlap ? 6 : 0));
+                if (openFlap) rightFlap.rotation.y = 0.35;
+                v.rootGroup.add(rightFlap);
+
+                if (!openFlap) {
+                    const velcroStrip = new THREE.Mesh(new THREE.BoxGeometry(3.5, H * 0.96, 2.2), velcroMat);
+                    velcroStrip.position.set(0, baseY + H / 2, W / 2 + 0.5);
+                    v.rootGroup.add(velcroStrip);
+                }
+            } else {
+                // Drop-down folding door (Folding Door / Q-Fold / Cooler Bag)
+                const frontDoor = new THREE.Mesh(new THREE.BoxGeometry(L, H, wallT), coverMat);
+                if (openFlap) {
+                    frontDoor.rotation.x = Math.PI / 2.2;
+                    frontDoor.position.set(0, baseY + 2, W / 2 + H / 2);
+                } else {
+                    frontDoor.position.set(0, baseY + H / 2, W / 2);
+                }
+                frontDoor.add(new THREE.LineSegments(new THREE.EdgesGeometry(frontDoor.geometry), edgeMat));
+                v.rootGroup.add(frontDoor);
+            }
+
+            // 4 top lifting/storage loops for Multiple-Use covers
+            if (item.usage === 'multi') {
+                const loopGeo = new THREE.TorusGeometry(3.2, 0.9, 8, 16);
+                [[-L / 2 + 4, -W / 2 + 4], [L / 2 - 4, -W / 2 + 4], [-L / 2 + 4, W / 2 - 4], [L / 2 - 4, W / 2 - 4]].forEach(([lx, lz]) => {
+                    const lp = new THREE.Mesh(loopGeo, loopMat);
+                    lp.position.set(lx, baseY + H + 2.5, lz);
+                    v.rootGroup.add(lp);
+                });
+            }
+
+            // TEMAX Blue Header Banner on top front edge
+            const banner = createLabelSprite(`TEMAX • ${item.ref}`, '#38bdf8', Math.max(0.55, Math.min(1.2, L / 110)));
+            banner.position.set(0, baseY + H + 6, W / 2);
+            v.rootGroup.add(banner);
+        }
+
+        function applySelectedCatalogItemToWorkspace() {
+            const item = selectedCatalogItem || TEMAX_2025_CATALOG[1];
+            const grade = document.getElementById('finder-grade')?.value || 'Temax-4000';
+            const matSpec = TEMAX_MATERIAL_SPECS[grade] || TEMAX_MATERIAL_SPECS['Temax-4000'];
+
+            document.getElementById('ccrm-l').value = item.l;
+            document.getElementById('ccrm-w').value = item.w;
+            document.getElementById('ccrm-h').value = item.h;
+            document.getElementById('containerL').value = item.l;
+            document.getElementById('containerW').value = item.w;
+            document.getElementById('containerH').value = item.h;
+            document.getElementById('temaxThermalGrade').value = matSpec.coreKey;
+
+            calculateAll();
+            switchTab('pack-ccrm');
+        }
         const DEFAULT_VAULT_DOCS = [
             { id: 'DOC-ISO-9001', type: 'ISO', title: 'ISO 9001:2015 & GDP Thermal Barrier Compliance', updated: '2026-10-14', ref: 'KRAUTZ-ISO-2026-09', body: 'Certified under ISO 9001:2015 and EU GDP guidelines for passive thermal pallet protection.' },
             { id: 'CAL-PT100-04', type: 'Calibration', title: 'Logger & Chamber Calibration Certificate (-20°C to +65°C)', updated: '2026-11-02', ref: 'CAL-CHAMBER-04', body: 'PT100 sensors and environmental test chambers calibrated within ±0.15°C uncertainty.' },
@@ -1580,8 +2171,8 @@
         }
 
         function saveManualUpgrades() {
-            const ver = document.getElementById('man-edit-version')?.value || 'Rev 9.4';
-            const dt = document.getElementById('man-edit-date')?.value || '2026-12-03';
+            const ver = document.getElementById('man-edit-version')?.value || 'Rev 9.5';
+            const dt = document.getElementById('man-edit-date')?.value || '2026-12-07';
             const notes = document.getElementById('man-edit-notes')?.value || '';
 
             const dispVer = document.getElementById('man-display-version');
@@ -1615,18 +2206,18 @@
 
         function resetManualUpgrades() {
             try { localStorage.removeItem(MANUAL_STORAGE_KEY); } catch (e) {}
-            if (document.getElementById('man-edit-version')) document.getElementById('man-edit-version').value = 'Rev 9.4';
-            if (document.getElementById('man-edit-date')) document.getElementById('man-edit-date').value = '2026-12-03';
+            if (document.getElementById('man-edit-version')) document.getElementById('man-edit-version').value = 'Rev 9.5';
+            if (document.getElementById('man-edit-date')) document.getElementById('man-edit-date').value = '2026-12-07';
             if (document.getElementById('man-edit-notes')) {
-                document.getElementById('man-edit-notes').value = 'v9.4 Upgrade: Added full Bosnian (BS) interface translation, Quick Cold-Chain Scenario presets, Dry Ice / PCM transit sublimation estimator, and clean Capacitor mobile readiness.';
+                document.getElementById('man-edit-notes').value = 'v9.5 Upgrade: Added 3D Insulation Finder & 2025 Pricelist catalog, Bosnian (BS) interface translation, Quick Cold-Chain Scenario presets, and Dry Ice / PCM transit sublimation estimator.';
             }
             saveManualUpgrades();
         }
 
         function exportUserManualPdf() {
             saveManualUpgrades();
-            const ver = document.getElementById('man-edit-version')?.value || 'Rev 9.4';
-            const dt = document.getElementById('man-edit-date')?.value || '2026-12-03';
+            const ver = document.getElementById('man-edit-version')?.value || 'Rev 9.5';
+            const dt = document.getElementById('man-edit-date')?.value || '2026-12-07';
             const bodyEl = document.getElementById('manual-printable-body');
             const contentHtml = bodyEl ? bodyEl.innerHTML : '';
 
@@ -1863,8 +2454,8 @@
 
         const I18N = {
             en: {
-                headerSubtitle: 'Temax Insulation Request, CCRM Thermal Engine & 3D Palletizer',
-                tabCcrm: 'CCRM & Form', tabDual: 'Dual Box & 3D', tabPuzzle: 'Volume Puzzle',
+                headerSubtitle: '3D Insulation Finder, CCRM Thermal Engine & 3D Palletizer',
+                tabCcrm: 'CCRM & Form', tabFinder: '3D Insulation Finder', tabDual: 'Dual Box & 3D', tabPuzzle: 'Volume Puzzle',
                 tabSphere: 'Spherical 3D', tabIrregular: 'Irregular Scan', tabTruck: 'Truck / ULD',
                 tabCalc: 'Calculator', tabLocalAi: 'Local Docs', tabThermal: 'ROI & Compare',
                 tabManual: 'Manual & SOP',
@@ -1875,7 +2466,21 @@
                 optSavedProfiles: 'Saved Profiles...', btnSaveProfile: 'Save Profile',
                 btnSaveJson: 'Save JSON', btnLoadJson: 'Load JSON',
                 btnCopyFormLink: 'Copy Customer Form Hyperlink', btnExportCsv: 'Export CCRM (.CSV)', btnReset: 'Reset',
-                lblScenarioBar: 'Quick Cold-Chain Scenarios:', lblDryIceTitle: '🧊 Dry Ice / PCM Transit Loss Estimator',
+                lblScenarioBar: 'Quick Cold-Chain Scenarios:', btnMatchCatalog: 'Find Matching 2025 SKU in 3D →',
+                lblDryIceTitle: '🧊 Dry Ice / PCM Transit Loss Estimator',
+                finderBannerTitle: 'TEMAX 2025 3D INSULATION FINDER & OFFICIAL PRICELIST CATALOG',
+                finderBannerSub: 'Enter your cargo dimensions to match official Krautz-Temax pallet covers, rolls, crate liners, bags, container liners & XPS boards in interactive 3D.',
+                lblShowPrices: 'Show Ex-Works € Prices', btnUseIn3DQuote: 'Load into 3D & RFQ →',
+                finderInputTitle: '1. Your Dimensions & Requirements', lblFinderCat: 'Product Category',
+                optCatAll: 'All Recommended Matches', optCatPallet: 'Pallet Thermal Covers', optCatRoll: 'Insulation Rolls & Protocol Sets',
+                optCatMat: 'Pallet Bottom Mats', optCatCrate: 'Crate Covers & Box Inlays', optCatBag: 'Cooler & Medicine Bags',
+                optCatIbc: 'IBC & Barrel / Drum Covers', optCatSea: 'Sea Container & Trailer Walls',
+                optCatRoller: 'Roller Container & Mobi-Box', optCatXps: 'TEMAX-XPS Insulation Plates',
+                lblFinderUsage: 'Usage & Closure', optUseAll: 'Single & Multiple Use',
+                optUseSingle: 'Single Use (Temax / Remax)', optUseMulti: 'Multiple Use (Tefoam / PE)',
+                lblFinderGrade: 'Insulation Material Quality (NBN-ISO6946)', lblQuickDimPresets: 'Quick Size Presets',
+                lblMatTechTitle: 'Thermal Material Specifications (NBN-ISO6946)', lblOpenDoor: 'Open Flap / Inspect',
+                lblRecListTitle: 'Recommended Krautz-Temax Products for Your Dimensions',
                 lblCustomerInputForm: 'Customer Input Form', lblTemaxRequestTitle: 'Temax Insulation Request Form',
                 btnPage1: 'Page 1: Client Info', btnPage2: 'Page 2: Shipment & Temp',
                 lblCompany: 'Company *', lblContactName: 'Contact Name *', lblAddress: 'Address',
@@ -2012,7 +2617,7 @@
                 btnResetView: 'Reset View', lbl3dDims: '3D Dims', lblExplode: 'Explode',
                 lblCutY: 'Vertical Layer Cutaway (Height)', lblCutYShort: 'Height Cutaway (Y-Axis)', lblCutX: 'Cross-Section Cut (X-Plane)',
                 legUnit: 'Unit', legThermal: 'Temax Thermal / PCM', legDunnage: 'Carton Dunnage', legBrownPallet: 'Brown Pallet',
-                lblEngineVersion: 'Krautz-Temax 3D Thermal & CCRM Engine v9.4',
+                lblEngineVersion: 'Krautz-Temax 3D Thermal & CCRM Engine v9.5',
                 blanket1Title: 'FLAP / BLANKET 1 — Lengthwise Wrap', blanket1Desc: 'Covers Front + Top + Back + 15cm floor overlap',
                 blanket2Title: 'FLAP / BLANKET 2 — Crosswise Wrap', blanket2Desc: 'Covers Left + Top + Right + locks Flap 1',
                 loggerTitle: 'QA Data Logger Placement:',
@@ -2027,8 +2632,8 @@
                 sopShort: ['1. Base Pad', '2. Load Cargo', '3. Flap 1', '4. Flap 2', '5. Seal & Fix']
             },
             bs: {
-                headerSubtitle: 'Temax Zahtjev za Izolaciju, CCRM Termo Motor & 3D Paletiranje',
-                tabCcrm: 'CCRM & Obrazac', tabDual: 'Kutija & 3D Paleta', tabPuzzle: 'Volumen Slagalica',
+                headerSubtitle: '3D Tražilica Izolacije, CCRM Termo Motor & 3D Paletiranje',
+                tabCcrm: 'CCRM & Obrazac', tabFinder: '3D Izolacija Katalog', tabDual: 'Kutija & 3D Paleta', tabPuzzle: 'Volumen Slagalica',
                 tabSphere: 'Sferna Gustoća 3D', tabIrregular: 'Nepravilan Sken', tabTruck: 'Kamion / ULD',
                 tabCalc: 'Kalkulator', tabLocalAi: 'Lokalni Dok.', tabThermal: 'ROI & Poređenje',
                 tabManual: 'Priručnik & SOP',
@@ -2039,7 +2644,21 @@
                 optSavedProfiles: 'Sačuvani Profili...', btnSaveProfile: 'Sačuvaj Profil',
                 btnSaveJson: 'Sačuvaj JSON', btnLoadJson: 'Učitaj JSON',
                 btnCopyFormLink: 'Kopiraj Link za Kupca', btnExportCsv: 'Izvezi CCRM (.CSV)', btnReset: 'Resetuj',
-                lblScenarioBar: 'Brzi Scenariji Hladnog Lanca:', lblDryIceTitle: '🧊 Procjena Sublimacije Suhog Leda / PCM',
+                lblScenarioBar: 'Brzi Scenariji Hladnog Lanca:', btnMatchCatalog: 'Pronađi Odgovarajući 2025 SKU u 3D →',
+                lblDryIceTitle: '🧊 Procjena Sublimacije Suhog Leda / PCM',
+                finderBannerTitle: 'TEMAX 2025 3D TRAŽILICA IZOLACIJE & ZVANIČNI CJENOVNIK',
+                finderBannerSub: 'Unesite dimenzije tereta da pronađete odgovarajuće Krautz-Temax navlake, role, uloške, torbe, brodske obloge i XPS ploče u 3D prikazu.',
+                lblShowPrices: 'Prikaži Ex-Works € Cijene', btnUseIn3DQuote: 'Učitaj u 3D & RFQ →',
+                finderInputTitle: '1. Vaše Dimenzije & Zahtjevi', lblFinderCat: 'Kategorija Proizvoda',
+                optCatAll: 'Svi Preporučeni Proizvodi', optCatPallet: 'Termo Navlake za Palete', optCatRoll: 'Izolacione Role & Setovi',
+                optCatMat: 'Donje Podloge za Palete', optCatCrate: 'Navlake za Gajbe & Ulošci', optCatBag: 'Rashladne & Medicinske Torbe',
+                optCatIbc: 'IBC & Bačve Termo Navlake', optCatSea: 'Brodski Kontejneri & Prikolice',
+                optCatRoller: 'Roll Kontejneri & Mobi-Box', optCatXps: 'TEMAX-XPS Izolacione Ploče',
+                lblFinderUsage: 'Upotreba & Zatvaranje', optUseAll: 'Jednokratna & Višekratna',
+                optUseSingle: 'Jednokratna (Temax / Remax)', optUseMulti: 'Višekratna (Tefoam / PE)',
+                lblFinderGrade: 'Kvalitet Izolacionog Materijala (NBN-ISO6946)', lblQuickDimPresets: 'Brzi Predlošci Dimenzija',
+                lblMatTechTitle: 'Tehničke Specifikacije Materijala (NBN-ISO6946)', lblOpenDoor: 'Otvori Preklop / Pregled',
+                lblRecListTitle: 'Preporučeni Krautz-Temax Proizvodi za Vaše Dimenzije',
                 lblCustomerInputForm: 'Ulazni Obrazac Kupca', lblTemaxRequestTitle: 'Temax Obrazac za Zahtjev Izolacije',
                 btnPage1: 'Strana 1: Podaci Klijenta', btnPage2: 'Strana 2: Pošiljka & Temp',
                 lblCompany: 'Naziv Firme *', lblContactName: 'Kontakt Osoba *', lblAddress: 'Adresa',
@@ -2176,7 +2795,7 @@
                 btnResetView: 'Resetuj Prikaz', lbl3dDims: '3D Dimenzije', lblExplode: 'Razdvoji',
                 lblCutY: 'Vertikalni Presjek Slojeva (Visina)', lblCutYShort: 'Presjek Visine (Y-Osa)', lblCutX: 'Poprečni Presjek (X-Ravan)',
                 legUnit: 'Jedinica', legThermal: 'Temax Termo / PCM', legDunnage: 'Kartonski Uložak', legBrownPallet: 'Smeđa Paleta',
-                lblEngineVersion: 'Krautz-Temax 3D Thermal & CCRM Engine v9.4',
+                lblEngineVersion: 'Krautz-Temax 3D Thermal & CCRM Engine v9.5',
                 blanket1Title: 'OBLOGA / PREKLOP 1 — Uzdužno Omatanje', blanket1Desc: 'Pokriva Prednju + Gornju + Zadnju stranu + 15cm preklopa na podu',
                 blanket2Title: 'OBLOGA / PREKLOP 2 — Poprečno Omatanje', blanket2Desc: 'Pokriva Lijevu + Gornju + Desnu stranu + fiksira Oblogu 1',
                 loggerTitle: 'Postavljanje QA Data Loggera:',
@@ -2189,512 +2808,22 @@
                     'Korak 5/5: Zatvorite preklope od 15cm i učvrstite termo oblogu'
                 ],
                 sopShort: ['1. Podloga', '2. Teret', '3. Preklop 1', '4. Preklop 2', '5. Učvršćivanje']
-            },
-            fr: {
-                headerSubtitle: 'Demande Isolation Temax, Calcul CCRM & Palettisation 3D',
-                tabCcrm: 'CCRM & Formulaire', tabDual: 'Boîte & Palette 3D', tabPuzzle: 'Puzzle Volume',
-                tabSphere: 'Densité Sphérique', tabIrregular: 'Scan Irrégulier', tabTruck: 'Camion / ULD Avion',
-                tabCalc: 'Calculateur', tabLocalAi: 'Docs Locaux', tabThermal: 'ROI & Comparer',
-                tabManual: 'Manuel & SOP',
-                btnCopySpec: 'Copier Spec', btnShare: 'Lien Formulaire', btnSpec: 'Fiche PDF', btnQuote: 'Demander Devis',
-                ccrmBannerTitle: 'DEMANDE ISOLATION TEMAX (Dok.Nr. F05.008) → FEUILLE DE CALCUL CCRM',
-                badgeAutosave: 'Sauvegarde Auto Active', badgeSaved: 'Enregistré Localement ✓',
-                ccrmBannerDesc: 'Envoyez le lien du formulaire en ligne au client, sauvegardez/chargez un JSON ou lancez CCRM & SOP.',
-                optSavedProfiles: 'Profils Enregistrés...', btnSaveProfile: 'Sauver Profil',
-                btnSaveJson: 'Sauver JSON', btnLoadJson: 'Charger JSON',
-                btnCopyFormLink: 'Copier Lien Formulaire Client', btnExportCsv: 'Exporter CCRM (.CSV)', btnReset: 'Reset',
-                lblScenarioBar: 'Scénarios Chaîne du Froid :', lblDryIceTitle: '🧊 Estimation Perte Glace Carbonique / PCM',
-                lblCustomerInputForm: 'Formulaire Client', lblTemaxRequestTitle: 'Formulaire Demande Isolation Temax',
-                btnPage1: 'Page 1 : Infos Client', btnPage2: 'Page 2 : Envoi & Temp',
-                lblCompany: 'Société *', lblContactName: 'Nom du Contact *', lblAddress: 'Adresse',
-                lblPlace: 'Code Postal & Ville', lblEmail: 'Adresse E-mail *', lblPhone: 'Téléphone *',
-                lblShipRef: 'Votre Référence Expédition *', lblShipRefHint: '(Utilisée dans tout le suivi CCRM)',
-                btnNextPage2: 'Suivant : Page 2 (Expédition & Températures) →',
-                sec1ShipDetails: '1. Détails de l’Expédition', lblCmLength: 'Longueur (cm)', lblCmWidth: 'Largeur (cm)', lblCmHeight: 'Hauteur (cm)',
-                lblTotalWeight: 'Poids Total (kg)', sec2TempDetails: '2. Températures Produit & Chaleur Spécifique (c)',
-                optProductPreset: 'Type de Produit...', optPresetPharma: 'Eau / Liquide Pharma (4186 J/kg·K)',
-                optPresetMeat: 'Viande / Poisson / Laitier (3650 J/kg·K)', optPresetFruit: 'Fruits & Légumes (3800 J/kg·K)',
-                optPresetChoc: 'Chocolat / Confiserie (2100 J/kg·K)', optPresetChem: 'Produits Chimiques / Résines (1850 J/kg·K)',
-                lblStartTp: 'Départ Tp (°C)', lblMinTmi: 'Min Tmi (°C)', lblMaxTma: 'Max Tma (°C)', lblSpecHeat: 'c (J/kg·K)',
-                lblActivePcm: 'Tampon PCM / Latent Actif (kg)', lblPcmTemp: 'Temp. Changement Phase PCM (°C)',
-                lblCpFormula: 'Sensible Q = m·c·ΔT + Plateau Latent Q_pcm = m_pcm·210 kJ/kg', btnResetWater: 'Reset Eau (4186)',
-                sec3EnvProfile: '3. Profil Environnemental', btnEnvSingle: 'A. Pointe Unique', btnEnvChain: 'B. Chaîne du Froid (10 Étapes)',
-                lblSingleDesc: 'Saisissez la température extérieure extrême Été et/ou Hiver et sa durée :',
-                lblSummerExc: '☀️ Pointe ÉTÉ', lblWinterExc: '❄️ Pointe HIVER',
-                lblOuterC: 'Ext. °C', lblHours: 'Heures', lbl10StepsTitle: 'Profil Chaîne du Froid Transport / Stockage (10 Étapes)',
-                btnLoadExampleChain: 'Charger Exemple Bruxelles→Orlando', btnBackPage1: '← Page 1', btnExecCcrm: 'Lancer Calcul CCRM ✓',
-                lblTempCurveTitle: 'Graphique Température Externe vs. Interne Palette',
-                lblTempCurveDesc: 'Survolez le graphique pour valeurs exactes & marge • X : 2h • Y : 2°C',
-                btnCurveSummer: 'Été', btnCurveWinter: 'Hiver', lblHoverChart: 'Survolez le graphique',
-                legExternal: 'Temp. Externe (°C)', legInternal: 'Temp. Interne Palette / Colis (°C)',
-                legMax: 'Limite Max (Tma)', legMin: 'Limite Min (Tmi)', legSafeBand: 'Zone Sûre',
-                lblCcrmSheetTitle: 'Feuille de Calcul Interne CCRM (Résultat Pages 1 & 2)',
-                lblCcrmSheetSub: 'Liée automatiquement à la référence client & moteur barrière thermique',
-                btnNewRef: 'Nouvelle Réf #', lblCalcDate: 'Date de Calcul', lblCalcRef: 'Réf. Calcul #',
-                lblLinkedShipRef: 'Réf. Expédition Client', lblHandledBy: 'Traité Par (Responsable)',
-                lblRecommendedTemax: 'Isolation Krautz-Temax Recommandée', btnApplyTo3D: 'Appliquer à la Palette 3D & Découpe ✓',
-                lblTwoBlanketsTitle: 'Découpe 2 Housses / Flaps & Nombre de Rouleaux',
-                optRoll1: 'Rouleau 1 : 1.25 m × 12.5 m (15.625 m²)', optRoll2: 'Rouleau 2 : 3.00 m × 10.0 m (30.00 m²)',
-                btnCutTicket: '🖨️ Bon Découpe', lblAnimatedSopTitle: 'SOP 3D Interactive : 5 Étapes Palettisation & Isolation',
-                btnPrevSop: '← Préc.', btnAutoSop: 'Auto', btnNextSop: 'Suivant →', btnReset3D: 'Reset 3D',
-                legSopPallet: 'Palette', legSopCargo: 'Charge', legSopFlap1: 'Isolation / Flap 1', legSopFlap2: 'Flap 2', legSopSeal: 'Sangle / Scellé',
-                lblDragHint: 'Glisser pour pivoter • Molette pour zoomer',
-                manBannerTitle: 'KRAUTZ-TEMAX CCRM & 3D LOGISTICS — MANUEL UTILISATEUR & MAINTENANCE',
-                manBannerSub: 'Manuel indexé complet, démarrage/arrêt, maintenance préventive & export PDF.',
-                btnExportManualPdf: 'Exporter / Imprimer Manuel PDF', manIndexTitle: 'Table des Matières (Index)', manUpgradeTitle: 'Modifier Notes de Révision',
-                outerTitle: 'Emballage Extérieur / Palette', innerTitle: 'Colis Internes, Poids & Commande',
-                puzzleTitle: 'Puzzle Volume 3D Multi-Colis', puzzleSub: 'Place le Lot 1 puis complète avec le Lot 2.',
-                pzSec1: '1. Emballage Extérieur / Palette (cm)', pzSec2: '2. Premier Lot Colis (Principal)', pzSec3: '3. Second Type Colis (Reste)',
-                lblQty: 'Qté', lblLengthShort: 'Longueur', lblWidthShort: 'Largeur', lblHeightShort: 'Hauteur',
-                btnRecalcPuzzle: 'Recalculer Placement 3D', pzViewTitle: 'Placement 3D Multi-SKU & Coupe',
-                pzViewSub: 'Affiche Lot 1 + Second Lot 2 avec Intercalaires sur Palette ou Sol',
-                legBatch1: 'Lot 1', legBatch2: 'Lot 2',
-                sphereTitle: 'Densité Sphérique 3D', sphereSub: 'Grille vs. Hexagonal Compact (FCC) en 3D.',
-                spSec1: '1. Dimensions Conteneur (cm)', spSec2: '2. Géométrie Sphères & Empilage',
-                lblSphereDiam: 'Diamètre Sphère (cm)', lblSpherePattern: 'Motif 3D :',
-                btnFcc: '🔷 Hexagonal (FCC)', btnFccSub: 'Densité Max (~74%)', btnGrid: '🟦 Grille Cubique', btnGridSub: 'Aligné (~52%)',
-                btnCalcSphere: 'Calculer Densité Sphères', spViewTitle: 'Réseau Sphérique 3D & Coupe',
-                spViewSub: 'Utilisez les curseurs pour trancher les couches décalées', legSphere: 'Sphère',
-                irrTitle: 'Scan 3D Objet Irrégulier', irrSub: 'Chargez un scan .STL / .OBJ ou saisissez le volume.',
-                lblUploadScan: 'Charger Scan 3D (.STL / .OBJ)', btnClearFile: 'Effacer Fichier',
-                lblScanDefault: 'Modèle irrégulier paramétrique (ou chargez votre scan 3D).',
-                irrSec1: '1. Paramètres Objet Scanné', lblScanVol: 'Volume Scan (cm³)', lblVoidPct: 'Vide Contour (%)',
-                irrSec2: '2. Dimensions Boîte Cible (cm)', btnCalcIrr: 'Calculer Fit 3D Irrégulier',
-                irrViewTitle: 'Scan Irrégulier 3D & Coupe', irrViewSub: 'Visualise les pièces irrégulières dans l’enveloppe',
-                legIrr: 'Pièce Scannée',
-                truckTitle: 'Remorque Frigo, Quai TEMAX & ULD 3D', truckSub: 'Planificateur multi-camions, poids 1kg/2kg, essieux & conso / 100 km.',
-                trSec1: '1. Préréglages Route, Frigo & ULD Air', trPre136: 'Remorque Frigo 13.6m', trPre40: 'Conteneur Frigo 40\' HC',
-                trPre20: 'Conteneur Frigo 20\' Std', trPre75: 'Camion Caisse 7.5T', trPrePmcMain: 'PMC ULD (Pont Principal)', trPrePmcLow: 'PMC ULD (Soute Inf.)',
-                trSec2: '2. Colis Commande & Poids Unitaire (1 kg / 2 kg)', btnDual3dLink: 'Dual 3D →',
-                lblOrderBoxesShort: 'Quantité Commande (Colis)', lblProdUnitWt: 'Poids Unitaire Produit', lblCustomBoxWt: 'Poids Colis Perso (kg)',
-                lblLoadMode: 'Mode Chargement', optLoadOrder: 'Charger Mes Palettes Commande', optLoadFull: 'Remplir Capacité Max',
-                btnPrevTruck: '← Préc.', btnNextTruck: 'Suiv. →', trSec3: '3. Répartition des Masses',
-                btnFront60: 'Avant (60%)', btnBal50: 'Équilibré (50%)', btnRear40: 'Arrière (40%)', lblNoseBias: 'Biais Avant (%)',
-                trSec4: '4. Consommation Gasoil / Essence / 100 km', lblFuelType: 'Carburant', optDiesel: '🛢️ Diesel', optGas: '⛽ Essence / Gaz',
-                lblBaseFuel: 'Conso à Vide (L / 100 km)', lblFuelPer10t: '+L/100km / 10t', lblRouteKm: 'Trajet (km)', lblFuelPrice: 'Carburant (€ / L)',
-                trSec5: '5. Dimensions Intérieures Remorque / ULD & Charge', lblMaxVehKg: 'Charge Utile Légale Max (kg)',
-                lblDoubleStack: 'Autoriser Double Empilage', lblDoubleStackSub: '2e niveau si hauteur disponible',
-                lblRotatePallets: 'Rotation Auto Palettes (80×120 vs 120×80)', lblRotatePalletsSub: 'Optimise les palettes au sol',
-                trSec6: '6. Détails Remorque, Froid & Échelle', lblShowPerson: '🧍 Personne 1.80m', lblShowDock: '🏭 Quai TEMAX',
-                lblShowReefer: '❄️ Thermo King', lblShowPvc: '🧱 PVC / Lot', btnRecalcFleet: 'Recalculer Chargement Flotte',
-                trViewTitle: 'Remorque Frigo 3D au Quai TEMAX & Échelle 1.80m',
-                trViewSub: 'Quai arrière avec enseigne TEMAX, Thermo King, essieux, cloisons, colis & personne 1.80m',
-                lblTierCut: 'Coupe Niveaux (Hauteur)', lblLenCut: 'Coupe Longueur (Plan X)',
-                legCargoBoxes: 'Colis', legTemaxWrap: 'Housse Temax', legWoodPallet: 'Palette Bois 13.5kg',
-                legPerson180: 'Personne 1.80m', legCogBeam: 'Axe Centre Gravité',
-                calcTitle: 'Calculateur Logistique Multi-Méthodes', calcSub: 'Changez de formule ou utilisez la Calculatrice Normale.',
-                calcSec1: '1. Méthode de Calcul', optCalcThermal: 'Charge Thermique (Q = m·c·ΔT & U·A·ΔT)',
-                optCalcPallet: 'Placement Palette (Orientations vs. Intercalé)', optCalcFuel: 'Conso / 100 km (Linéaire vs. Frigo/Charge)',
-                optCalcNormal: 'Calculatrice Normale (Maths & Pavé)', calcSec2: '2. Paramètres Produit & Charge',
-                lblUnitWeightShort: 'Poids Unitaire (kg)', lblDeltaT: 'ΔT (°C)', lblTransitHrs: 'Heures Transit (h)',
-                lblSpecHeatShort: 'Chaleur Spéc. c (J/kg·K)', lblTareShort: 'Tare Palette (kg)', lblNormalCalc: 'Calculatrice Normale',
-                btnClearCalc: 'Effacer', lblResultColon: 'Résultat :', btnCalcAllMethods: 'Calculer Toutes Méthodes',
-                lblCalcBreakdown: 'Détail de la Méthode de Calcul', lblCalcHistory: 'Historique Calculatrice Normale',
-                localAiTitle: 'Docs Locaux Hors-Ligne, Étalonnage & Qualification', localAiSub: 'Coffre IndexedDB local & courrier client adapté.',
-                lblMatchStyle: 'Reprendre le style des courriers et e-mails précédents',
-                lblStyleTemplate: 'Modèle Style Courrier / E-mail ({{company}}, {{shipRef}}, {{grade}}, {{startTemp}}, {{outerTemp}}, {{hours}})',
-                laiSec1: '1. Paramètres Étalonnage / Qualification', lblCustReq: 'Client / Demande', lblDocType: 'Type de Document',
-                optDocQual: 'Qualification Thermique & Étalonnage', optDocIso: 'ISO Documentation Package', optDocLetter: 'Test Report & Customer Letter',
-                lblStartC: 'Départ °C', lblSafeRange: 'Plage Sûre', laiSec2: '2. Fichiers & E-mails Hors-Ligne',
-                btnAddFolder: '+ Dossier / Fichiers', btnResetVault: 'Reset Coffre', phFilterDocs: 'Filtrer ISO, étal., lettre, e-mail...',
-                btnGenStyleDoc: 'Générer Document Adapté', lblGenOutTitle: 'Sortie Qualification / Brouillon E-mail',
-                lblVaultReady: 'Coffre IndexedDB hors-ligne et générateur prêts', btnSendEmailApp: '✉️ Ouvrir dans Messagerie',
-                btnSaveTxt: '⬇ Sauver .TXT', btnCopyOut: '📋 Copier Texte',
-                roiTitle: 'Paramètres ROI Entrepôt & Fret Aérien DIM', lblShipMode: 'Mode de Transport',
-                optModeAir: '✈️ Fret Aérien (DIM /6000)', optModeRoad: '🚛 Route / Mer LTL', lblFreightRate: 'Tarif Fret (€ / kg)',
-                roiCompTitle: 'ROI Temax à Plat vs. Mousse EPS Rigide', lblBasedOrder: 'Selon Quantité Commandée',
-                cutSummaryTitle: 'Rendement Rouleau Mère', lblCrossWrapSys: 'Enveloppement Croisé 2 Flaps',
-                gradeTableTitle: 'Comparatif Grades Thermiques Temax', lblSimRoute: 'Simulé sur Trajet Actuel',
-                thGrade: 'Grade', thWall: 'Épaisseur', thRval: 'Valeur R', thSummer: 'Pic Été', thWinter: 'Min Hiver', thStatus: 'Statut',
-                rfqTitle: 'Demander un Devis Emballage Krautz-Temax', rfqSub: 'Inclut validation CCRM, découpe 2 flaps & données palettes',
-                lblRfqComp: 'Société', phRfqComp: 'ex. Pharma Logistics NV', lblRfqEmail: 'E-mail Contact',
-                lblRfqWebhook: 'URL Webhook Optionnelle (Vide pour Client E-mail)',
-                lblRfqSpec: 'Spécification CCRM & Emballage Générée', btnCopyRfqSpec: '📋 Copier Spec',
-                btnCancel: 'Annuler', btnSendRfq: 'Envoyer RFQ à Krautz-Temax →',
-                footerCopy: '© 2026 Krautz-Temax NV. Tous droits réservés. CCRM Cold Chain Risk Management & 3D Thermal Packaging Technology.',
-                footerVisit: 'Visitez notre site officiel sur',
-                lblLength: 'Longueur (X)', lblWidth: 'Largeur (Z)', lblHeight: 'Hauteur (Y)',
-                lblBaseMode: 'Mode de Pose (Palette / Sol):', lblBaseModeShort: 'Mode de Pose :',
-                modePallet: '🪵 Palettisé', modePalletSub: '+15 cm Palette Bois',
-                modeFloor: '🏭 Direct au Sol', modeFloorSub: 'Sur Sol Béton',
-                lblEmptyPalletWt: 'Poids Palette à Vide (kg)',
-                optTare13: '13.5 kg — Bois Sec Robuste', optTare25: '25.0 kg — Palette EPAL Standard', optTare10: '10.0 kg — Palette Pharma / Plastique',
-                lblThermalBlanket: 'Housse Thermique Temax & Réfrigérant:', lblInsulationGrade: 'Grade Isolation',
-                optGradeNone: 'Aucune (0 cm Paroi)', optGrade1000: 'Temax-1000 (1.5 cm)', optGrade2000: 'Temax-2000 (2.2 cm)',
-                optGrade4000: 'Temax-4000 (3.0 cm)', optGradeVip: 'Caisson VIP/EPS (5.0 cm)',
-                lblTempZone: 'Zone Temp / PCM', optZoneAmb: 'Ambiant (0% Froid)', optZoneChill: '+2°C à +8°C (12% PCM)', optZoneFroz: '-20°C Congelé (18% Gel/Glace)',
-                lblStackPattern: 'Schéma de Palettisation:', btnColStack: '🧱 Pile Colonne', btnColStackSub: 'Centré Vertical',
-                btnBrickStack: '🔀 En Quinconce', btnBrickStackSub: 'Couches Alternées',
-                lblCartonProtection: 'Stabilisation & Cornières Carton:',
-                lblSheetCarton: 'Intercalaires Carton (Sheet Carton)', lblSheetCartonSub: '0.4 cm carton entre chaque couche', lblSheetShort: 'Intercalaires Entre Couches',
-                lblCornerGuards: 'Cornières Carton (Corner Guards)', lblCornerGuardsSub: '4× cornières sur les angles de pile', lblCornerShort: 'Cornières Carton (4 Angles)',
-                lblUnitSpecsBadge: 'Infos Colis', lblUnitWeight: 'Poids Unitaire (kg)', lblMaxPayload: 'Charge Max (kg)',
-                lblOrderQty: 'Quantité Totale Commande (Colis):',
-                optViewFull: 'Vue : 1 Palette Pleine', optViewPartial: 'Vue : Palette Partielle', optViewAll: 'Vue : Toutes Palettes',
-                lblAutoRotate: 'Rotation 3D Auto-Optimisée', lblAutoRotateSub: 'Teste les 6 orientations',
-                lblSqueeze: 'Compression / Serrage', lblSqueezeSub: 'Tolérance 10% compression',
-                lblQuickPresets: 'Préréglages Rapides', btnPresetEuro: 'Palette Europe (120×80×100)', btnPresetBlock: 'Palette Bloc (120×100×120)',
-                kpiUnits: 'COLIS PAR PALETTE', kpiFill: 'REMPLISSAGE VOL.', kpiWeight: 'POIDS BRUT', kpiMatrix: 'MATRICE GRILLE 3D',
-                viewportTitle: 'Perspective 3D & Coupe Transversale', btnShowAllPallets: 'Voir Toutes Palettes',
-                btnGoCcrm: 'CCRM & SOP 2 Flaps →', btnGoTruck: 'Camion / ULD →',
-                btnResetView: 'Réinitialiser Vue', lbl3dDims: 'Cotes 3D', lblExplode: 'Éclater',
-                lblCutY: 'Coupe Verticale (Hauteur)', lblCutYShort: 'Coupe Hauteur (Axe Y)', lblCutX: 'Coupe Transversale (Plan X)',
-                legUnit: 'Colis', legThermal: 'Thermique Temax / PCM', legDunnage: 'Intercalaire Carton', legBrownPallet: 'Palette Bois',
-                lblEngineVersion: 'Krautz-Temax 3D Thermal & CCRM Engine v9.4',
-                blanket1Title: 'FLAP / HOUSSE 1 — Enveloppement Longitudinal', blanket1Desc: 'Couvre Avant + Dessus + Arrière + rabat 15cm au sol',
-                blanket2Title: 'FLAP / HOUSSE 2 — Enveloppement Transversal', blanket2Desc: 'Couvre Gauche + Dessus + Droite + verrouille Housse 1',
-                loggerTitle: 'Position Enregistreur QA :',
-                loggerText: 'Placez l’enregistreur au centre supérieur de la charge (zone la plus chaude). Ne jamais poser de sonde directement sur les plaques PCM ou la glace carbonique.',
-                sopStages: [
-                    'Étape 1/5 : Poser le tapis isolant sur la palette',
-                    'Étape 2/5 : Empiler les colis sur la palette',
-                    'Étape 3/5 : Poser Flap / Housse 1 en longueur',
-                    'Étape 4/5 : Croiser Flap / Housse 2 perpendiculairement',
-                    'Étape 5/5 : Sceller les rabats de 15cm et fixer l’isolation'
-                ],
-                sopShort: ['1. Base Isolante', '2. Colis', '3. Flap 1', '4. Flap 2', '5. Fixation']
-            },
-            nl: {
-                headerSubtitle: 'Temax Isolatie Aanvraagformulier, CCRM & 3D Palletengine',
-                tabCcrm: 'CCRM & Formulier', tabDual: 'Doos & 3D Pallet', tabPuzzle: 'Volume Puzzel',
-                tabSphere: 'Bollen 3D', tabIrregular: 'Onregelmatige Scan', tabTruck: 'Vrachtwagen / ULD',
-                tabCalc: 'Calculator', tabLocalAi: 'Lokale Docs', tabThermal: 'ROI & Vergelijk',
-                tabManual: 'Handleiding & SOP',
-                btnCopySpec: 'Kopieer Spec', btnShare: 'Formulier Link', btnSpec: 'Spec PDF', btnQuote: 'Offerte Aanvragen',
-                ccrmBannerTitle: 'TEMAX ISOLATIE AANVRAAG (Dok.Nr. F05.008) → CCRM BEREKENINGSBLAD',
-                badgeAutosave: 'Auto-Save Actief', badgeSaved: 'Lokaal Opgeslagen ✓',
-                ccrmBannerDesc: 'Stuur de online formulierlink naar uw klant, bewaar/laad JSON-profielen of run CCRM & snij-SOPs.',
-                optSavedProfiles: 'Opgeslagen Profielen...', btnSaveProfile: 'Profiel Opslaan',
-                btnSaveJson: 'Bewaar JSON', btnLoadJson: 'Laad JSON',
-                btnCopyFormLink: 'Kopieer Klantformulier Link', btnExportCsv: 'Exporteer CCRM (.CSV)', btnReset: 'Reset',
-                lblScenarioBar: 'Snelle Koudeketen Scenario’s:', lblDryIceTitle: '🧊 Droogijs / PCM Transportschatting',
-                lblCustomerInputForm: 'Klant Invoerformulier', lblTemaxRequestTitle: 'Temax Isolatie Aanvraagformulier',
-                btnPage1: 'Pagina 1: Klantgegevens', btnPage2: 'Pagina 2: Zending & Temp',
-                lblCompany: 'Bedrijfsnaam *', lblContactName: 'Contactpersoon *', lblAddress: 'Adres',
-                lblPlace: 'Postcode & Plaats', lblEmail: 'E-mailadres *', lblPhone: 'Telefoonnummer *',
-                lblShipRef: 'Uw Zendingsreferentie *', lblShipRefHint: '(Gebruikt in alle verdere CCRM-communicatie)',
-                btnNextPage2: 'Volgende: Pagina 2 (Zending & Temperaturen) →',
-                sec1ShipDetails: '1. Zendingsdetails', lblCmLength: 'Lengte (cm)', lblCmWidth: 'Breedte (cm)', lblCmHeight: 'Hoogte (cm)',
-                lblTotalWeight: 'Totaalgewicht (kg)', sec2TempDetails: '2. Producttemperatuur & Soortelijke Warmte (c)',
-                optProductPreset: 'Producttype Keuze...', optPresetPharma: 'Water / Farma Vloeistof (4186 J/kg·K)',
-                optPresetMeat: 'Vers Vlees / Vis / Zuivel (3650 J/kg·K)', optPresetFruit: 'Fruit & Groenten (3800 J/kg·K)',
-                optPresetChoc: 'Chocolade / Zoetwaren (2100 J/kg·K)', optPresetChem: 'Chemicaliën / Harsen (1850 J/kg·K)',
-                lblStartTp: 'Start Tp (°C)', lblMinTmi: 'Min Tmi (°C)', lblMaxTma: 'Max Tma (°C)', lblSpecHeat: 'c (J/kg·K)',
-                lblActivePcm: 'Actieve PCM / Latent Buffer (kg)', lblPcmTemp: 'PCM Faseovergang Temp (°C)',
-                lblCpFormula: 'Voelbare Q = m·c·ΔT + Latent Plateau Q_pcm = m_pcm·210 kJ/kg', btnResetWater: 'Reset Water (4186)',
-                sec3EnvProfile: '3. Omgevingsprofiel', btnEnvSingle: 'A. Enkele Uitzondering', btnEnvChain: 'B. Totale Koudeketen (10 Stappen)',
-                lblSingleDesc: 'Vul extreme Zomer- en/of Winterbuitentemperatuur en duur in:',
-                lblSummerExc: '☀️ ZOMER Uitzondering', lblWinterExc: '❄️ WINTER Uitzondering',
-                lblOuterC: 'Buiten °C', lblHours: 'Uren', lbl10StepsTitle: '10-Stappen Koudeketen Transport / Opslagprofiel',
-                btnLoadExampleChain: 'Laad Brussel→Orlando Voorbeeld', btnBackPage1: '← Pagina 1', btnExecCcrm: 'Start CCRM Berekening ✓',
-                lblTempCurveTitle: 'Externe vs. Interne Pallettemperatuur Grafiek',
-                lblTempCurveDesc: 'Beweeg over grafiek voor exacte uurwaarden & marge • X: 2u • Y: 2°C',
-                btnCurveSummer: 'Zomer', btnCurveWinter: 'Winter', lblHoverChart: 'Beweeg over grafiek',
-                legExternal: 'Externe Temp (°C)', legInternal: 'Interne Pallet / Product Temp (°C)',
-                legMax: 'Max Limiet (Tma)', legMin: 'Min Limiet (Tmi)', legSafeBand: 'Veilige Zone',
-                lblCcrmSheetTitle: 'CCRM Intern Berekeningsblad (Pagina 1 & 2 Resultaat)',
-                lblCcrmSheetSub: 'Automatisch gekoppeld aan klantreferentie & thermische barrière-engine',
-                btnNewRef: 'Nieuw Ref #', lblCalcDate: 'Berekeningsdatum', lblCalcRef: 'Berekening Ref #',
-                lblLinkedShipRef: 'Klant Zendingsref', lblHandledBy: 'Behandeld Door (Manager)',
-                lblRecommendedTemax: 'Aanbevolen Krautz-Temax Isolatie', btnApplyTo3D: 'Toepassen op 3D Pallet & Snijplan ✓',
-                lblTwoBlanketsTitle: '2-Flap / Deken Snijmaten & Standaard Rolberekening',
-                optRoll1: 'Rol 1: 1.25 m × 12.5 m (15.625 m²)', optRoll2: 'Rol 2: 3.00 m × 10.0 m (30.00 m²)',
-                btnCutTicket: '🖨️ Snijbon', lblAnimatedSopTitle: 'Beweegbare 3D SOP: 5 Stappen Pallet Beladen & Isoleren',
-                btnPrevSop: '← Vorige', btnAutoSop: 'Auto', btnNextSop: 'Volgende →', btnReset3D: 'Reset 3D',
-                legSopPallet: 'Pallet', legSopCargo: 'Lading', legSopFlap1: 'Isolatie / Flap 1', legSopFlap2: 'Flap 2', legSopSeal: 'Band / Sluiting',
-                lblDragHint: 'Sleep om te draaien • Scroll om te zoomen',
-                manBannerTitle: 'KRAUTZ-TEMAX CCRM & 3D LOGISTICS — GEBRUIKERS- & ONDERHOUDSHANDLEIDING',
-                manBannerSub: 'Volledige handleiding met inhoudsopgave, opstart/stop-procedures, onderhoud & PDF-export.',
-                btnExportManualPdf: 'Exporteer / Print Handleiding PDF', manIndexTitle: 'Inhoudsopgave (Index)', manUpgradeTitle: 'Upgrade & Bewerk Notities',
-                outerTitle: 'Buitenverpakking / Palletmaat', innerTitle: 'Binnendozen, Gewicht & Order',
-                puzzleTitle: 'Multi-Doos 3D Volume Puzzel', puzzleSub: 'Stapelt Batch 1 en vult Batch 2 in de resterende ruimte.',
-                pzSec1: '1. Buitenverpakking / Palletmaat (cm)', pzSec2: '2. Eerste Doosbatch (Primair)', pzSec3: '3. Tweede Doostype (Restruimte)',
-                lblQty: 'Aantal', lblLengthShort: 'Lengte', lblWidthShort: 'Breedte', lblHeightShort: 'Hoogte',
-                btnRecalcPuzzle: 'Herbereken 3D Plaatsing', pzViewTitle: '3D Multi-SKU Plaatsing & Doorsnede',
-                pzViewSub: 'Toont Batch 1 + Tweede Batch 2 met Karton op Pallet of Vloer',
-                legBatch1: 'Batch 1', legBatch2: 'Batch 2',
-                sphereTitle: 'Bollen Stapeldichtheid 3D', sphereSub: 'Raster vs. Hexagonaal (FCC) in 3D-ruimte.',
-                spSec1: '1. Buitenmaat Container (cm)', spSec2: '2. Bol- & Stapelgeometrie',
-                lblSphereDiam: 'Bol Diameter (cm)', lblSpherePattern: '3D Stapelpatroon:',
-                btnFcc: '🔷 Hexagonaal (FCC)', btnFccSub: 'Max Dichtheid (~74%)', btnGrid: '🟦 Kubisch Raster', btnGridSub: 'Rechte Rijen (~52%)',
-                btnCalcSphere: 'Bereken Bolstapeling', spViewTitle: '3D Bolrooster & Doorsnede',
-                spViewSub: 'Gebruik schuifregelaars om verspringende lagen te openen', legSphere: 'Gestapelde Bol',
-                irrTitle: 'Onregelmatige 3D Objectscan', irrSub: 'Upload .STL / .OBJ 3D-scan of vul verplaatsingsvolume in.',
-                lblUploadScan: 'Upload 3D Scan (.STL / .OBJ)', btnClearFile: 'Wis Bestand',
-                lblScanDefault: 'Gebruikt parametrische scanvorm (of upload eigen 3D-scan).',
-                irrSec1: '1. Parameters Gescand Object', lblScanVol: 'Scanvolume (cm³)', lblVoidPct: 'Contourruimte (%)',
-                irrSec2: '2. Doel Buitenmaat (cm)', btnCalcIrr: 'Bereken Onregelmatige 3D Pasvorm',
-                irrViewTitle: '3D Onregelmatige Scan & Doorsnede', irrViewSub: 'Toont onregelmatige units binnen buitenmaat',
-                legIrr: 'Gescande Unit',
-                truckTitle: 'Koeltrailer, TEMAX Dock & ULD 3D', truckSub: 'Multi-truck planner, 1kg/2kg gewichten, asdruk & verbruik per 100 km.',
-                trSec1: '1. Weg-, Koel- & Luchtvracht ULD Presets', trPre136: '13.6m Koeltrailer', trPre40: '40\' HC Koelcontainer',
-                trPre20: '20\' Std Koelcontainer', trPre75: '7.5T Bakwagen', trPrePmcMain: 'PMC ULD (Hoofddek)', trPrePmcLow: 'PMC ULD (Onderdek)',
-                trSec2: '2. Orderdozen & Productgewicht (1 kg / 2 kg)', btnDual3dLink: 'Dual 3D →',
-                lblOrderBoxesShort: 'Orderhoeveelheid (Dozen)', lblProdUnitWt: 'Stukgewicht Product', lblCustomBoxWt: 'Aangepast Doosgewicht (kg)',
-                lblLoadMode: 'Trailer Beladingsmodus', optLoadOrder: 'Laad Mijn Orderpallets', optLoadFull: 'Vul Max Trailercapaciteit',
-                btnPrevTruck: '← Vorige', btnNextTruck: 'Volgende →', trSec3: '3. Gewichtsverdeling',
-                btnFront60: 'Voor (60%)', btnBal50: 'Gebalanceerd (50%)', btnRear40: 'Achter (40%)', lblNoseBias: 'Neuslastverdeling (%)',
-                trSec4: '4. Gas / Diesel Verbruik per 100 km', lblFuelType: 'Brandstoftype', optDiesel: '🛢️ Diesel', optGas: '⛽ Benzine / Gas',
-                lblBaseFuel: 'Leeg Verbruik (L / 100 km)', lblFuelPer10t: '+L/100km / 10t', lblRouteKm: 'Route (km)', lblFuelPrice: 'Brandstof (€ / L)',
-                trSec5: '5. Binnenmaten Trailer / ULD & Laadvermogen', lblMaxVehKg: 'Max Wettelijk Laadvermogen (kg)',
-                lblDoubleStack: 'Dubbelstapelen Toestaan', lblDoubleStackSub: '2e laag indien trailerhoogte past',
-                lblRotatePallets: 'Auto-Roteer Pallets (80×120 vs 120×80)', lblRotatePalletsSub: 'Maximaliseert vloerpallets',
-                trSec6: '6. Trailer-, Koel- & SchaaldDetails', lblShowPerson: '🧍 1.80m Persoon', lblShowDock: '🏭 TEMAX Dock',
-                lblShowReefer: '❄️ Thermo King', lblShowPvc: '🧱 PVC / Tussenwand', btnRecalcFleet: 'Herbereken Vlootlading',
-                trViewTitle: '3D Koeltrailer aan TEMAX Dock & 1.80m Schaalinspectie',
-                trViewSub: 'Aangedokte achterzijde met TEMAX-bord, Thermo King, 3-assig stel, PVC-wanden, dozen & 1.80m persoon',
-                lblTierCut: 'Laagdoorsnede (Hoogte)', lblLenCut: 'Lengtedoorsnede (X-Vlak)',
-                legCargoBoxes: 'Laaddozen', legTemaxWrap: 'Temax Thermohoes', legWoodPallet: '13.5kg Houten Pallet',
-                legPerson180: '1.80m Persoon', legCogBeam: 'Zwaartepunt (CoG)',
-                calcTitle: 'Multi-Methode Logistieke Calculator', calcSub: 'Wissel formules of gebruik de Normale Calculator.',
-                calcSec1: '1. Berekeningsmethode', optCalcThermal: 'Thermische Warmtelast (Q = m·c·ΔT & U·A·ΔT)',
-                optCalcPallet: 'Palletpassing (Oriëntaties vs. Interlock)', optCalcFuel: 'Verbruik / 100 km (Lineair vs. Koeling/Zwaar)',
-                optCalcNormal: 'Normale Calculator (Standaard Rekenen & Toetsen)', calcSec2: '2. Product- & Ladingparameters',
-                lblUnitWeightShort: 'Stukgewicht (kg)', lblDeltaT: 'ΔT (°C)', lblTransitHrs: 'Transporturen (u)',
-                lblSpecHeatShort: 'Soort. Warmte c (J/kg·K)', lblTareShort: 'Palletgewicht (kg)', lblNormalCalc: 'Normale Calculator',
-                btnClearCalc: 'Wissen', lblResultColon: 'Resultaat:', btnCalcAllMethods: 'Bereken Alle Methoden',
-                lblCalcBreakdown: 'Uitsplitsing Berekeningsmethode', lblCalcHistory: 'Geschiedenis Normale Calculator',
-                localAiTitle: 'Offline Lokale Docs, Kalibratie & Kwalificatie', localAiSub: 'Browser IndexedDB-kluis & klantbrief op maat.',
-                lblMatchStyle: 'Volg stijl van eerdere documenten & e-mails',
-                lblStyleTemplate: 'Stijlsjabloon E-mail / Brief ({{company}}, {{shipRef}}, {{grade}}, {{startTemp}}, {{outerTemp}}, {{hours}})',
-                laiSec1: '1. Kalibratie- / Kwalificatieparameters', lblCustReq: 'Klant / Aanvraag', lblDocType: 'Documenttype',
-                optDocQual: 'Thermische Kwalificatie & Kalibratie', optDocIso: 'ISO Documentatiepakket', optDocLetter: 'Testrapport & Klantbrief',
-                lblStartC: 'Start °C', lblSafeRange: 'Veilig Bereik', laiSec2: '2. Offline Kluisbestanden & E-mails',
-                btnAddFolder: '+ Map / Bestanden', btnResetVault: 'Reset Kluis', phFilterDocs: 'Filter ISO, kal, brief, e-mail...',
-                btnGenStyleDoc: 'Genereer Document in Stijl', lblGenOutTitle: 'Gegenereerde Kwalificatie / E-mailconcept',
-                lblVaultReady: 'Offline IndexedDB-kluis en briefgenerator gereed', btnSendEmailApp: '✉️ Open in E-mailapp',
-                btnSaveTxt: '⬇ Bewaar .TXT', btnCopyOut: '📋 Kopieer Tekst',
-                roiTitle: 'Magazijn & Luchtvracht DIM ROI Instellingen', lblShipMode: 'Transportmodus',
-                optModeAir: '✈️ Luchtvracht (DIM /6000)', optModeRoad: '🚛 Weg / Zee LTL', lblFreightRate: 'Vrachttarief (€ / kg)',
-                roiCompTitle: 'Vlakke Temax vs. Vaste EPS-Schuim ROI', lblBasedOrder: 'Op Basis van Orderhoeveelheid',
-                cutSummaryTitle: 'Hoofdrol Rendementsoverzicht', lblCrossWrapSys: '2-Flap / Deken Kruiswikkel Systeem',
-                gradeTableTitle: 'Vergelijking Temax Isolatiegraden', lblSimRoute: 'Gesimuleerd op Huidige Route',
-                thGrade: 'Graad', thWall: 'Wand', thRval: 'R-Waarde', thSummer: 'Zomerpiek', thWinter: 'Winterdal', thStatus: 'Status',
-                rfqTitle: 'Offerte Aanvragen bij Krautz-Temax', rfqSub: 'Inclusief CCRM thermische validatie, 2-flap snijmaten & palletspecs',
-                lblRfqComp: 'Bedrijfsnaam', phRfqComp: 'bijv. Pharma Logistics NV', lblRfqEmail: 'Contact E-mail',
-                lblRfqWebhook: 'Optionele Webhook URL (Leeg laten voor E-mailclient)',
-                lblRfqSpec: 'Gegenereerde CCRM & Verpakkingsspecificatie', btnCopyRfqSpec: '📋 Kopieer Spec',
-                btnCancel: 'Annuleren', btnSendRfq: 'Verstuur RFQ naar Krautz-Temax →',
-                footerCopy: '© 2026 Krautz-Temax NV. Alle rechten voorbehouden. CCRM Cold Chain Risk Management & 3D Thermal Packaging Technology.',
-                footerVisit: 'Bezoek onze officiële website op',
-                lblLength: 'Lengte (X)', lblWidth: 'Breedte (Z)', lblHeight: 'Hoogte (Y)',
-                lblBaseMode: 'Plaatsing (Pallet of Betonvloer):', lblBaseModeShort: 'Plaatsing:',
-                modePallet: '🪵 Op Pallet', modePalletSub: '+15 cm Bruine Pallet',
-                modeFloor: '🏭 Direct op Vloer', modeFloorSub: 'Op Betonvloer',
-                lblEmptyPalletWt: 'Leeg Palletgewicht (kg)',
-                optTare13: '13.5 kg — Zwaar Droog Hout', optTare25: '25.0 kg — Standaard EPAL Pallet', optTare10: '10.0 kg — Farma / Kunststof Pallet',
-                lblThermalBlanket: 'Temax Thermische Hoes & Koeling:', lblInsulationGrade: 'Isolatiegraad',
-                optGradeNone: 'Geen (0 cm Wand)', optGrade1000: 'Temax-1000 (1.5 cm)', optGrade2000: 'Temax-2000 (2.2 cm)',
-                optGrade4000: 'Temax-4000 (3.0 cm)', optGradeVip: 'VIP/EPS Box (5.0 cm)',
-                lblTempZone: 'Temp Zone / PCM', optZoneAmb: 'Omgeving (0% Koeling)', optZoneChill: '+2°C tot +8°C (12% PCM)', optZoneFroz: '-20°C Diepvries (18% Gel/Droogijs)',
-                lblStackPattern: 'Stapelpatroon:', btnColStack: '🧱 Kolomstapel', btnColStackSub: 'Gecentreerd Verticaal',
-                btnBrickStack: '🔀 Verbandstapel', btnBrickStackSub: 'Wisselende Lagen',
-                lblCartonProtection: 'Karton Stabilisatie & Bescherming:',
-                lblSheetCarton: 'Tussenlegvellen (Sheet Carton)', lblSheetCartonSub: '0.4 cm carton tussen elke laag', lblSheetShort: 'Tussenlegvellen Tussen Lagen',
-                lblCornerGuards: 'Carton Hoeklatten (Corner Guards)', lblCornerGuardsSub: '4× hoekprofielen op de stapelhoeken', lblCornerShort: 'Carton Hoeklatten (4 Hoeken)',
-                lblUnitSpecsBadge: 'Stukspecs', lblUnitWeight: 'Stukgewicht (kg)', lblMaxPayload: 'Max Draaggewicht (kg)',
-                lblOrderQty: 'Totale Orderhoeveelheid (Dozen):',
-                optViewFull: 'Weergave: 1 Volle Pallet', optViewPartial: 'Weergave: Restant Pallet', optViewAll: 'Weergave: Alle Pallets',
-                lblAutoRotate: 'Auto-Optimaliseer 3D Rotatie', lblAutoRotateSub: 'Test alle 6 oriëntaties voor max fit',
-                lblSqueeze: 'Klem / Compressie', lblSqueezeSub: '10% spanningstolerantie',
-                lblQuickPresets: 'Snelle Laadpresets', btnPresetEuro: 'Europallet (120×80×100)', btnPresetBlock: 'Blokpallet (120×100×120)',
-                kpiUnits: 'DOZEN OP PALLET', kpiFill: 'VOLUMEVULLING', kpiWeight: 'BRUTO GEWICHT', kpiMatrix: '3D RASTERMATRIX',
-                viewportTitle: '3D Perspectief & Doorsnede', btnShowAllPallets: 'Toon Alle Pallets',
-                btnGoCcrm: 'CCRM & 2-Flap SOP →', btnGoTruck: 'Truck / ULD →',
-                btnResetView: 'Reset Weergave', lbl3dDims: '3D Maten', lblExplode: 'Explodeer',
-                lblCutY: 'Verticale Laagdoorsnede (Hoogte)', lblCutYShort: 'Hoogtedoorsnede (Y-As)', lblCutX: 'Doorsnede (X-Vlak)',
-                legUnit: 'Unit', legThermal: 'Temax Thermisch / PCM', legDunnage: 'Karton Stabilisatie', legBrownPallet: 'Bruine Pallet',
-                lblEngineVersion: 'Krautz-Temax 3D Thermal & CCRM Engine v9.4',
-                blanket1Title: 'FLAP / DEKEN 1 — Lengte-omslag', blanket1Desc: 'Bedekt Voor + Boven + Achter + 15cm vloeroverlap',
-                blanket2Title: 'FLAP / DEKEN 2 — Dwars-omslag', blanket2Desc: 'Bedekt Links + Boven + Rechts + sluit Flap 1 af',
-                loggerTitle: 'QA Datalogger Plaatsing:',
-                loggerText: 'Plaats de datalogger midden-boven op de lading (warmste luchtzone). Plaats sensoren nooit direct tegen PCM-koelelementen of droogijs.',
-                sopStages: [
-                    'Stap 1/5: Leg de thermische vloerpad op de pallet',
-                    'Stap 2/5: Plaats en stapel de dozen op de pallet',
-                    'Stap 3/5: Leg Flap / Deken 1 in de lengte (Voor -> Boven -> Achter)',
-                    'Stap 4/5: Wikkel Flap / Deken 2 haaks over Deken 1',
-                    'Stap 5/5: Sluit de 15cm naden en fixeer de isolatie'
-                ],
-                sopShort: ['1. Vloerpad', '2. Lading', '3. Flap 1', '4. Flap 2', '5. Fixeren']
-            },
-            de: {
-                headerSubtitle: 'Temax Isolieranfrage, CCRM-Berechnung & 3D-Palettierung',
-                tabCcrm: 'CCRM & Formular', tabDual: 'Box & 3D-Palette', tabPuzzle: 'Volumen-Puzzle',
-                tabSphere: 'Kugeldichte 3D', tabIrregular: 'Unregelmäßiger Scan', tabTruck: 'LKW / Luftfracht ULD',
-                tabCalc: 'Rechner', tabLocalAi: 'Lokale Docs', tabThermal: 'ROI & Vergleich',
-                tabManual: 'Handbuch & SOP',
-                btnCopySpec: 'Spec Kopieren', btnShare: 'Formular-Link', btnSpec: 'Spec PDF', btnQuote: 'Angebot Anfordern',
-                ccrmBannerTitle: 'TEMAX ISOLIERANFRAGE (Dok.Nr. F05.008) → CCRM-BERECHNUNGSBLATT',
-                badgeAutosave: 'Auto-Save Aktiv', badgeSaved: 'Lokal Gespeichert ✓',
-                ccrmBannerDesc: 'Senden Sie den Online-Formularlink an Ihren Kunden, sichern/laden Sie JSON-Profile oder starten Sie CCRM & SOP.',
-                optSavedProfiles: 'Gespeicherte Profile...', btnSaveProfile: 'Profil Speichern',
-                btnSaveJson: 'JSON Speichern', btnLoadJson: 'JSON Laden',
-                btnCopyFormLink: 'Kundenformular-Link Kopieren', btnExportCsv: 'CCRM Exportieren (.CSV)', btnReset: 'Reset',
-                lblScenarioBar: 'Schnelle Kühlketten-Szenarien:', lblDryIceTitle: '🧊 Trockeneis / PCM Transportverlust',
-                lblCustomerInputForm: 'Kunden-Eingabeformular', lblTemaxRequestTitle: 'Temax Isolieranfrage-Formular',
-                btnPage1: 'Seite 1: Kundendaten', btnPage2: 'Seite 2: Sendung & Temp',
-                lblCompany: 'Firma *', lblContactName: 'Ansprechpartner *', lblAddress: 'Adresse',
-                lblPlace: 'PLZ & Ort', lblEmail: 'E-Mail-Adresse *', lblPhone: 'Telefonnummer *',
-                lblShipRef: 'Ihre Sendungsreferenz *', lblShipRefHint: '(Für alle weiteren CCRM-Unterlagen)',
-                btnNextPage2: 'Weiter: Seite 2 (Sendung & Temperaturen) →',
-                sec1ShipDetails: '1. Sendungsdetails', lblCmLength: 'Länge (cm)', lblCmWidth: 'Breite (cm)', lblCmHeight: 'Höhe (cm)',
-                lblTotalWeight: 'Gesamtgewicht (kg)', sec2TempDetails: '2. Produkttemperatur & Spez. Wärmekapazität (c)',
-                optProductPreset: 'Produkttyp Vorlage...', optPresetPharma: 'Wasser / Pharma Flüssig (4186 J/kg·K)',
-                optPresetMeat: 'Frischfleisch / Fisch / Molkerei (3650 J/kg·K)', optPresetFruit: 'Obst & Gemüse (3800 J/kg·K)',
-                optPresetChoc: 'Schokolade / Süßwaren (2100 J/kg·K)', optPresetChem: 'Chemikalien / Harze (1850 J/kg·K)',
-                lblStartTp: 'Start Tp (°C)', lblMinTmi: 'Min Tmi (°C)', lblMaxTma: 'Max Tma (°C)', lblSpecHeat: 'c (J/kg·K)',
-                lblActivePcm: 'Aktiver PCM / Latentpuffer (kg)', lblPcmTemp: 'PCM Phasenwechsel Temp (°C)',
-                lblCpFormula: 'Fühlbar Q = m·c·ΔT + Latentplateau Q_pcm = m_pcm·210 kJ/kg', btnResetWater: 'Reset Wasser (4186)',
-                sec3EnvProfile: '3. Umgebungsprofil', btnEnvSingle: 'A. Einzelne Spitze', btnEnvChain: 'B. Gesamte Kühlkette (10 Schritte)',
-                lblSingleDesc: 'Extreme Sommer- und/oder Winter-Außentemperatur und Dauer eingeben:',
-                lblSummerExc: '☀️ SOMMER Spitze', lblWinterExc: '❄️ WINTER Spitze',
-                lblOuterC: 'Außen °C', lblHours: 'Stunden', lbl10StepsTitle: '10-Schritte Kühlketten-Transport- / Lagerprofil',
-                btnLoadExampleChain: 'Brüssel→Orlando Beispiel Laden', btnBackPage1: '← Seite 1', btnExecCcrm: 'CCRM-Berechnung Starten ✓',
-                lblTempCurveTitle: 'Außen- vs. Paletten-Innentemperatur-Grafik',
-                lblTempCurveDesc: 'Maus über Grafik für exakte Stundenwerte & Marge • X: 2h • Y: 2°C',
-                btnCurveSummer: 'Sommer', btnCurveWinter: 'Winter', lblHoverChart: 'Über Grafik fahren',
-                legExternal: 'Außentemperatur (°C)', legInternal: 'Innere Paletten- / Produkttemp (°C)',
-                legMax: 'Max. Grenzwert (Tma)', legMin: 'Min. Grenzwert (Tmi)', legSafeBand: 'Sicherer Bereich',
-                lblCcrmSheetTitle: 'CCRM Internes Berechnungsblatt (Seite 1 & 2 Ergebnis)',
-                lblCcrmSheetSub: 'Automatisch verknüpft mit Sendungsreferenz & thermischer Barriere-Engine',
-                btnNewRef: 'Neue Ref #', lblCalcDate: 'Berechnungsdatum', lblCalcRef: 'Berechnung Ref #',
-                lblLinkedShipRef: 'Kunden-Sendungsref', lblHandledBy: 'Bearbeitet Von (Manager)',
-                lblRecommendedTemax: 'Empfohlene Krautz-Temax Isolierung', btnApplyTo3D: 'Auf 3D-Palette & Zuschnitt Anwenden ✓',
-                lblTwoBlanketsTitle: '2-Bahnen Zuschnitt & Standard-Rollenbedarf',
-                optRoll1: 'Rolle 1: 1.25 m × 12.5 m (15.625 m²)', optRoll2: 'Rolle 2: 3.00 m × 10.0 m (30.00 m²)',
-                btnCutTicket: '🖨️ Zuschnittschein', lblAnimatedSopTitle: 'Bewegliche 3D-SOP: 5 Schritte Palettierung & Isolierung',
-                btnPrevSop: '← Zurück', btnAutoSop: 'Auto', btnNextSop: 'Weiter →', btnReset3D: 'Reset 3D',
-                legSopPallet: 'Palette', legSopCargo: 'Ladung', legSopFlap1: 'Isolierung / Bahn 1', legSopFlap2: 'Bahn 2', legSopSeal: 'Band / Fixierung',
-                lblDragHint: 'Ziehen zum Drehen • Scrollen zum Zoomen',
-                manBannerTitle: 'KRAUTZ-TEMAX CCRM & 3D LOGISTICS — BENUTZER- & WARTUNGSHANDBUCH',
-                manBannerSub: 'Vollständiges Handbuch mit Index, Start/Stopp-Abläufen, Wartung & PDF-Export.',
-                btnExportManualPdf: 'Handbuch PDF Exportieren / Drucken', manIndexTitle: 'Inhaltsverzeichnis (Index)', manUpgradeTitle: 'Handbuch-Notizen Bearbeiten',
-                outerTitle: 'Außenverpackung / Palettenmaß', innerTitle: 'Innenkartons, Gewicht & Auftrag',
-                puzzleTitle: 'Mehrboxen 3D Volumen-Puzzle', puzzleSub: 'Packt Batch 1 und füllt Batch 2 in den Restraum.',
-                pzSec1: '1. Außenverpackung / Palettenmaß (cm)', pzSec2: '2. Erster Karton-Batch (Primär)', pzSec3: '3. Zweiter Kartontyp (Restraum)',
-                lblQty: 'Menge', lblLengthShort: 'Länge', lblWidthShort: 'Breite', lblHeightShort: 'Höhe',
-                btnRecalcPuzzle: '3D-Platzierung Neu Berechnen', pzViewTitle: '3D Multi-SKU Platzierung & Querschnitt',
-                pzViewSub: 'Zeigt Batch 1 + Zweiten Batch 2 mit Karton auf Palette oder Boden',
-                legBatch1: 'Batch 1', legBatch2: 'Batch 2',
-                sphereTitle: 'Kugeldichte 3D-Engine', sphereSub: 'Raster vs. Hexagonal (FCC) im 3D-Raum.',
-                spSec1: '1. Außenmaß Behälter (cm)', spSec2: '2. Kugel- & Packgeometrie',
-                lblSphereDiam: 'Kugeldurchmesser (cm)', lblSpherePattern: '3D-Packmuster:',
-                btnFcc: '🔷 Hexagonal (FCC)', btnFccSub: 'Max. Dichte (~74%)', btnGrid: '🟦 Kubisches Raster', btnGridSub: 'Ausgerichtet (~52%)',
-                btnCalcSphere: 'Kugelpackung Berechnen', spViewTitle: '3D Kugelgitter & Querschnitt',
-                spViewSub: 'Schieberegler nutzen, um versetzte Lagen zu öffnen', legSphere: 'Gepackte Kugel',
-                irrTitle: 'Unregelmäßiger 3D-Objektscan', irrSub: '.STL / .OBJ 3D-Scan hochladen oder Volumen eingeben.',
-                lblUploadScan: '3D-Scan Hochladen (.STL / .OBJ)', btnClearFile: 'Datei Löschen',
-                lblScanDefault: 'Nutzt parametrisches Scanmodell (oder eigenen 3D-Scan laden).',
-                irrSec1: '1. Parameter Gescanntes Objekt', lblScanVol: 'Scanvolumen (cm³)', lblVoidPct: 'Konturspielraum (%)',
-                irrSec2: '2. Ziel-Masterboxgröße (cm)', btnCalcIrr: 'Unregelmäßigen 3D-Fit Berechnen',
-                irrViewTitle: '3D Unregelmäßiger Scan & Querschnitt', irrViewSub: 'Zeigt unregelmäßige Einheiten im Außenmaß',
-                legIrr: 'Gescannte Einheit',
-                truckTitle: 'Kühltrailer, TEMAX Dock & ULD 3D', truckSub: 'Multi-LKW-Planer, 1kg/2kg Gewichte, Achslast & Verbrauch / 100 km.',
-                trSec1: '1. LKW-, Kühl- & Luftfracht-ULD-Vorlagen', trPre136: '13.6m Kühltrailer', trPre40: '40\' HC Kühlcontainer',
-                trPre20: '20\' Std Kühlcontainer', trPre75: '7.5T Koffer-LKW', trPrePmcMain: 'PMC ULD (Hauptdeck)', trPrePmcLow: 'PMC ULD (Unterdeck)',
-                trSec2: '2. Auftragskartons & Produktgewicht (1 kg / 2 kg)', btnDual3dLink: 'Dual 3D →',
-                lblOrderBoxesShort: 'Auftragsmenge (Kartons)', lblProdUnitWt: 'Produkt-Stückgewicht', lblCustomBoxWt: 'Kartonsgewicht (kg)',
-                lblLoadMode: 'Trailer-Lademodus', optLoadOrder: 'Auftragspaletten Laden', optLoadFull: 'Max. Trailerkapazität Füllen',
-                btnPrevTruck: '← Vorheriger', btnNextTruck: 'Nächster →', trSec3: '3. Gewichtsverteilung',
-                btnFront60: 'Vorne (60%)', btnBal50: 'Ausgewogen (50%)', btnRear40: 'Hinten (40%)', lblNoseBias: 'Vorderlast-Anteil (%)',
-                trSec4: '4. Gas / Diesel Verbrauch pro 100 km', lblFuelType: 'Kraftstoffart', optDiesel: '🛢️ Diesel', optGas: '⛽ Benzin / Gas',
-                lblBaseFuel: 'Leer-Verbrauch (L / 100 km)', lblFuelPer10t: '+L/100km / 10t', lblRouteKm: 'Strecke (km)', lblFuelPrice: 'Kraftstoff (€ / L)',
-                trSec5: '5. Innenmaße Trailer / ULD & Nutzlast', lblMaxVehKg: 'Max. Gesetzliche Nutzlast (kg)',
-                lblDoubleStack: 'Doppelstapelung Erlauben', lblDoubleStackSub: '2. Ebene falls Höhe ausreicht',
-                lblRotatePallets: 'Paletten Auto-Drehen (80×120 vs 120×80)', lblRotatePalletsSub: 'Maximiert Bodenpaletten',
-                trSec6: '6. Trailer-, Kühl- & Maßstabdetails', lblShowPerson: '🧍 1.80m Person', lblShowDock: '🏭 TEMAX Dock',
-                lblShowReefer: '❄️ Thermo King', lblShowPvc: '🧱 PVC / Trennwand', btnRecalcFleet: 'Flottenladung Neu Berechnen',
-                trViewTitle: '3D Kühltrailer am TEMAX Dock & 1.80m Maßstab',
-                trViewSub: 'Angedocktes Heck mit TEMAX-Schild, Thermo King, 3-Achser, PVC-Wänden, Kartons & 1.80m Person',
-                lblTierCut: 'Ebenenschnitt (Höhe)', lblLenCut: 'Längenschnitt (X-Ebene)',
-                legCargoBoxes: 'Ladekarton', legTemaxWrap: 'Temax Thermohaube', legWoodPallet: '13.5kg Holzpalette',
-                legPerson180: '1.80m Person', legCogBeam: 'Schwerpunkt (CoG)',
-                calcTitle: 'Multi-Methoden Logistikrechner', calcSub: 'Formeln wechseln oder Normalen Rechner nutzen.',
-                calcSec1: '1. Berechnungsmethode', optCalcThermal: 'Thermische Warmtelast (Q = m·c·ΔT & U·A·ΔT)',
-                optCalcPallet: 'Palletfit (Ausrichtungen vs. Verbund)', optCalcFuel: 'Verbrauch / 100 km (Linear vs. Kühlung/Schwer)',
-                optCalcNormal: 'Normaler Rechner (Standardrechnen & Tastenfeld)', calcSec2: '2. Produkt- & Ladeparameter',
-                lblUnitWeightShort: 'Stückgewicht (kg)', lblDeltaT: 'ΔT (°C)', lblTransitHrs: 'Transportstunden (h)',
-                lblSpecHeatShort: 'Spez. Wärme c (J/kg·K)', lblTareShort: 'Palettengewicht (kg)', lblNormalCalc: 'Normaler Rechner',
-                btnClearCalc: 'Löschen', lblResultColon: 'Ergebnis:', btnCalcAllMethods: 'Alle Methoden Berechnen',
-                lblCalcBreakdown: 'Aufschlüsselung Berechnungsmethode', lblCalcHistory: 'Verlauf Normaler Rechner',
-                localAiTitle: 'Offline Lokale Docs, Kalibrierung & Qualifikation', localAiSub: 'Browser IndexedDB-Tresor & Kundenbrief-Generator.',
-                lblMatchStyle: 'Stil früherer Dokumente & E-Mails übernehmen',
-                lblStyleTemplate: 'Stilvorlage E-mail / Brief ({{company}}, {{shipRef}}, {{grade}}, {{startTemp}}, {{outerTemp}}, {{hours}})',
-                laiSec1: '1. Kalibrierungs- / Qualifikationsparameter', lblCustReq: 'Kunde / Anfrage', lblDocType: 'Dokumenttyp',
-                optDocQual: 'Thermische Qualifikation & Kalibratie', optDocIso: 'ISO Dokumentationspaket', optDocLetter: 'Testbericht & Kundenbrief',
-                lblStartC: 'Start °C', lblSafeRange: 'Sicherer Bereich', laiSec2: '2. Offline Tresordateien & E-Mails',
-                btnAddFolder: '+ Ordner / Dateien', btnResetVault: 'Tresor Reset', phFilterDocs: 'Filter ISO, Kal, Brief, E-Mail...',
-                btnGenStyleDoc: 'Dokument Im Stil Erstellen', lblGenOutTitle: 'Erstellte Qualifikation / E-mail-Entwurf',
-                lblVaultReady: 'Offline IndexedDB-Tresor und Generator bereit', btnSendEmailApp: '✉️ In E-Mail-App Öffnen',
-                btnSaveTxt: '⬇ Speichern .TXT', btnCopyOut: '📋 Text Kopieren',
-                roiTitle: 'Lager- & Luftfracht-DIM-ROI Einstellungen', lblShipMode: 'Versandart',
-                optModeAir: '✈️ Luftfracht (DIM /6000)', optModeRoad: '🚛 Straße / See LTL', lblFreightRate: 'Frachtrate (€ / kg)',
-                roiCompTitle: 'Flache Temax vs. Starre EPS-Schaum ROI', lblBasedOrder: 'Basierend auf Auftragsmenge',
-                cutSummaryTitle: 'Rollenausbeute Übersicht', lblCrossWrapSys: '2-Bahnen Kreuzwickelsystem',
-                gradeTableTitle: 'Vergleich Temax Isolierstufen', lblSimRoute: 'Simuliert auf Aktueller Route',
-                thGrade: 'Stufe', thWall: 'Wand', thRval: 'R-Wert', thSummer: 'Sommerspitze', thWinter: 'Wintertief', thStatus: 'Status',
-                rfqTitle: 'Krautz-Temax Verpackungsangebot Anfordern', rfqSub: 'Inkl. CCRM-Validierung, 2-Bahnen-Zuschnitt & Palettendaten',
-                lblRfqComp: 'Firmenname', phRfqComp: 'z. B. Pharma Logistics NV', lblRfqEmail: 'Kontakt E-mail',
-                lblRfqWebhook: 'Optionale Webhook-URL (Leer lassen für E-mail-Programm)',
-                lblRfqSpec: 'Generierte CCRM & Verpackungsspezifikation', btnCopyRfqSpec: '📋 Spec Kopieren',
-                btnCancel: 'Abbrechen', btnSendRfq: 'RFQ an Krautz-Temax Senden →',
-                footerCopy: '© 2026 Krautz-Temax NV. Alle Rechte vorbehalten. CCRM Cold Chain Risk Management & 3D Thermal Packaging Technology.',
-                footerVisit: 'Besuchen Sie unsere offizielle Website auf',
-                lblLength: 'Länge (X)', lblWidth: 'Breite (Z)', lblHeight: 'Höhe (Y)',
-                lblBaseMode: 'Platzierung (Palette / Boden):', lblBaseModeShort: 'Platzierung:',
-                modePallet: '🪵 Palettiert', modePalletSub: '+15 cm Holzpalette',
-                modeFloor: '🏭 Direct auf Boden', modeFloorSub: 'Auf Betonboden',
-                lblEmptyPalletWt: 'Leeres Palettengewicht (kg)',
-                optTare13: '13.5 kg — Schweres Trockenholz', optTare25: '25.0 kg — Standard EPAL Palette', optTare10: '10.0 kg — Pharma / Kunststoffpalette',
-                lblThermalBlanket: 'Temax Thermohaube & Kühlmittel:', lblInsulationGrade: 'Isolierstufe',
-                optGradeNone: 'Keine (0 cm Wand)', optGrade1000: 'Temax-1000 (1.5 cm)', optGrade2000: 'Temax-2000 (2.2 cm)',
-                optGrade4000: 'Temax-4000 (3.0 cm)', optGradeVip: 'VIP/EPS Box (5.0 cm)',
-                lblTempZone: 'Temp-Zone / PCM', optZoneAmb: 'Umgebung (0% Kühlung)', optZoneChill: '+2°C bis +8°C (12% PCM)', optZoneFroz: '-20°C Tiefkühl (18% Gel/Trockeneis)',
-                lblStackPattern: 'Stapelmuster:', btnColStack: '🧱 Säulenstapel', btnColStackSub: 'Zentriert Verticaal',
-                btnBrickStack: '🔀 Im Verbund', btnBrickStackSub: 'Wechselnde Lagen',
-                lblCartonProtection: 'Kartonstabilisierung & Kantenschutz:',
-                lblSheetCarton: 'Zwischenlagenkarton (Sheet Carton)', lblSheetCartonSub: '0.4 cm Karton zwischen jeder Lage', lblSheetShort: 'Zwischenlagenkarton Zwischen Lagen',
-                lblCornerGuards: 'Karton Hoeklatten (Kantenschutz)', lblCornerGuardsSub: '4× Kantenschutzprofile an den Ecken', lblCornerShort: 'Karton Hoeklatten (4 Ecken)',
-                lblUnitSpecsBadge: 'Stückdaten', lblUnitWeight: 'Stückgewicht (kg)', lblMaxPayload: 'Max. Nutzlast (kg)',
-                lblOrderQty: 'Gesamtauftragsmenge (Kartons):',
-                optViewFull: 'Ansicht: 1 Volle Palette', optViewPartial: 'Ansicht: Restpalette', optViewAll: 'Ansicht: Alle Paletten',
-                lblAutoRotate: 'Auto-Optimierung 3D-Drehung', lblAutoRotateSub: 'Testet alle 6 Ausrichtungen',
-                lblSqueeze: 'Klemmung / Kompression', lblSqueezeSub: '10% Kompressionstoleranz',
-                lblQuickPresets: 'Schnellvorlagen', btnPresetEuro: 'Europallet (120×80×100)', btnPresetBlock: 'Blockpalette (120×100×120)',
-                kpiUnits: 'EINHEITEN / PALETTE', kpiFill: 'VOLUMENAUSLASTUNG', kpiWeight: 'BRUTTOGEWICHT', kpiMatrix: '3D-RASTERMATRIX',
-                viewportTitle: '3D-Perspektive & Querschnitt', btnShowAllPallets: 'Alle Paletten Zeigen',
-                btnGoCcrm: 'CCRM & 2-Bahnen SOP →', btnGoTruck: 'LKW / ULD →',
-                btnResetView: 'Ansicht Zurücksetzen', lbl3dDims: '3D Maße', lblExplode: 'Explodieren',
-                lblCutY: 'Vertikaler Ebenenschnitt (Höhe)', lblCutYShort: 'Höhenschnitt (Y-Achse)', lblCutX: 'Querschnitt (X-Ebene)',
-                legUnit: 'Einheit', legThermal: 'Temax Thermisch / PCM', legDunnage: 'Kartonstabilisierung', legBrownPallet: 'Holzpalette',
-                lblEngineVersion: 'Krautz-Temax 3D Thermal & CCRM Engine v9.4',
-                blanket1Title: 'BAHN / DECKE 1 — Längswicklung', blanket1Desc: 'Bedeckt Vorne + Oben + Hinten + 15cm Bodenüberlappung',
-                blanket2Title: 'BAHN / DECKE 2 — Querwicklung', blanket2Desc: 'Bedeckt Links + Oben + Rechts + fixiert Bahn 1',
-                loggerTitle: 'QA-Datenlogger-Platzierung:',
-                loggerText: 'Platzieren Sie den Datenlogger mittig oben auf der Ladung (wärmste Luftzone). Sensoren niemals direkt auf PCM-Akkus oder Trockeneis legen.',
-                sopStages: [
-                    'Schritt 1/5: Thermobodenmatte auf Palette legen',
-                    'Schritt 2/5: Ware auf die Palette stapeln',
-                    'Schritt 3/5: Bahn / Decke 1 längs überlegen (Vorne -> Oben -> Hinten)',
-                    'Schritt 4/5: Bahn / Decke 2 quer darüberwickeln',
-                    'Schritt 5/5: 15cm Überlappung versiegeln & fixieren'
-                ],
-                sopShort: ['1. Bodenmatte', '2. Ladung', '3. Bahn 1', '4. Bahn 2', '5. Fixieren']
             }
         };
 
         function applyLanguage(lang) {
             currentLang = I18N[lang] ? lang : 'en';
-            const dict = I18N[currentLang];
+            const dict = I18N[currentLang] || I18N.en;
             document.documentElement.lang = currentLang;
             document.querySelectorAll('[data-i18n]').forEach(el => {
                 const key = el.getAttribute('data-i18n');
                 if (dict[key]) el.innerText = dict[key];
+                else if (I18N.en[key]) el.innerText = I18N.en[key];
             });
             document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
                 const key = el.getAttribute('data-i18n-placeholder');
                 if (dict[key]) el.setAttribute('placeholder', dict[key]);
+                else if (I18N.en[key]) el.setAttribute('placeholder', I18N.en[key]);
             });
             calculateAll();
             renderLocalAiDocList();
@@ -3770,7 +3899,7 @@
             const activeTl = ccrmCurveSeason === 'winter' ? (chosenSim?.winterTimeline || []) : (chosenSim?.summerTimeline || []);
 
             packedState.ccrm = {
-                calcDate: document.getElementById('ccrm-calc-date')?.value || '2026-12-03',
+                calcDate: document.getElementById('ccrm-calc-date')?.value || '2026-12-07',
                 calcRef: document.getElementById('ccrm-calc-ref')?.value || 'CCRM-2026-4091',
                 managerName: document.getElementById('ccrm-manager-name')?.value || 'Manager',
                 company, contact, address, place, email, phone, shipRef,
@@ -3806,14 +3935,16 @@
             const s = packedState.dual.summary || {};
             const c = packedState.ccrm || {};
             const t = packedState.thermal || {};
+            const catItem = selectedCatalogItem;
             const summary = [
                 `KRAUTZ-TEMAX SPEC & CUT SHEET (${c.calcRef})`,
                 `Client: ${c.company} | Ship Ref: ${c.shipRef}`,
+                catItem ? `Selected 2025 Catalog SKU: ${catItem.ref} — ${catItem.title}` : '',
                 `Grade: ${c.chosenSpecName} (R-${c.chosenRValue?.toFixed(2)}) | ${c.predictedEndTemp?.toFixed(1)}°C / ${c.minWinterTemp?.toFixed(1)}°C`,
                 `Flap 1: ${c.blanketA?.l}×${c.blanketA?.w} cm | Flap 2: ${c.blanketB?.l}×${c.blanketB?.w} cm`,
                 `Rolls (${c.rollSpec?.label}): ${c.rollsNeededOrder || 1} / pallet | Total Area: ${c.totalBlanketsM2?.toFixed(2)} m²`,
                 `Pallet: ${s.unitsOnPallet} units @ ${s.unitWeightKg ?? 1}kg | Gross: ${s.grossPalletKg?.toFixed(1)}kg | Order: ${s.totalPalletsNeeded} pallets | DIM Saved: ${t.dimSavingsKg || 0}kg`
-            ].join('\n');
+            ].filter(Boolean).join('\n');
             navigator.clipboard?.writeText(summary);
             const lbl = document.getElementById('copyCombinedLabel');
             if (lbl) {
@@ -3870,6 +4001,7 @@ ol { font-size: 13px; line-height: 1.6; }
 </html>`);
             win.document.close();
         }
+
         function applyRecommendedTemaxTo3D() {
             const c = packedState.ccrm;
             if (!c || !c.chosenSpecKey) return;
@@ -4207,6 +4339,7 @@ ol { font-size: 13px; line-height: 1.6; }
             clearTimeout(resizeDebounceTimer);
             resizeDebounceTimer = setTimeout(() => {
                 updateSop3DScene();
+                updateFinder3DScene();
                 if (packedState.ccrm) {
                     drawCcrmTemperatureChart(packedState.ccrm.timeline, packedState.ccrm.minTemp ?? 2, packedState.ccrm.maxTemp ?? 8);
                     if (packedState.ccrm.blanketA) {
@@ -4234,6 +4367,15 @@ ol { font-size: 13px; line-height: 1.6; }
                 v.camera.aspect = v.container.clientWidth / v.container.clientHeight;
                 v.camera.updateProjectionMatrix();
                 v.renderer.setSize(v.container.clientWidth, v.container.clientHeight);
+            }
+            if (key === 'finder') {
+                const it = selectedCatalogItem || TEMAX_2025_CATALOG[1];
+                const scaleDown = it.l > 300 ? 0.28 : 1.0;
+                const maxDim = Math.max(60, it.l * scaleDown, it.w * scaleDown, it.h * scaleDown);
+                v.camera.position.set(maxDim * 1.45, maxDim * 1.15, maxDim * 1.65);
+                v.controls.target.set(0, (it.h * scaleDown) * 0.48, 0);
+                v.controls.update();
+                return;
             }
             if (key === 'sop') {
                 const c = packedState.ccrm || { L: 120, W: 80, H: 100 };
@@ -4869,6 +5011,7 @@ ol { font-size: 13px; line-height: 1.6; }
             setTimeout(() => {
                 handleResize();
                 if (tabId === 'pack-ccrm') { calculateCcrmEngine(); updateSop3DScene(); resetCamera('sop'); }
+                if (tabId === 'pack-finder') { runInsulationFinder(); resetCamera('finder'); }
                 if (tabId === 'pack-dual') resetCamera('dual');
                 if (tabId === 'pack-puzzle') resetCamera('puzzle');
                 if (tabId === 'pack-sphere') resetCamera('sphere');
@@ -6225,12 +6368,17 @@ ol { font-size: 13px; line-height: 1.6; }
             const s = packedState.dual.summary || {};
             const c = packedState.ccrm || {};
             const trFuel = packedState.truck.fuel || {};
+            const catItem = selectedCatalogItem;
+            const grade = document.getElementById('finder-grade')?.value || 'Temax-4000';
+            const catPrice = catItem ? getCatalogItemPrice(catItem, grade) : null;
+
             const text = [
                 `KRAUTZ-TEMAX CCRM & INSULATION RFQ`,
                 `----------------------------------------`,
                 `CCRM Ref: ${c.calcRef} (${c.calcDate}) | Manager: ${c.managerName}`,
                 `Customer: ${c.company} (${c.phone})`,
                 `Shipment Ref: ${c.shipRef}`,
+                catItem ? `2025 Catalog SKU: ${catItem.ref} — ${catItem.title} (€${catPrice.price.toFixed(2)} ex-works, ${catPrice.grade})` : '',
                 `Dimensions & Mass: ${c.L} x ${c.W} x ${c.H} cm | ${c.massKg} kg (Cp: ${c.cp} J/kg·K)`,
                 `Thermal Limits: Start ${c.startTemp}°C | Min ${c.minTemp}°C / Max ${c.maxTemp}°C`,
                 `CCRM Recommended Grade: ${c.chosenSpecName} (${c.predictedEndTemp?.toFixed(1)}°C / ${c.minWinterTemp?.toFixed(1)}°C)`,
@@ -6385,6 +6533,7 @@ ol { font-size: 13px; line-height: 1.6; }
 
         function calculateAll() {
             calculateCcrmEngine();
+            runInsulationFinder();
             calculateDualBoxAndVisualizer();
             calculatePuzzle();
             calculateSpheres();
@@ -6404,6 +6553,7 @@ ol { font-size: 13px; line-height: 1.6; }
             loadVaultFromIndexedDB();
             evaluateNormalCalc(false);
             init3DViewer('sop', 'canvas-sop');
+            init3DViewer('finder', 'canvas-finder');
             init3DViewer('dual', 'canvas-dual');
             init3DViewer('puzzle', 'canvas-puzzle');
             init3DViewer('sphere', 'canvas-sphere');
@@ -6414,6 +6564,7 @@ ol { font-size: 13px; line-height: 1.6; }
             calculateAll();
             startMasterRenderLoop();
             resetCamera('sop');
+            resetCamera('finder');
             resetCamera('dual');
             resetCamera('puzzle');
             resetCamera('sphere');
